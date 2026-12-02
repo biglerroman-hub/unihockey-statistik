@@ -157,6 +157,13 @@ svg.field{display:block;width:100%;height:auto;max-height:72vh;margin:0 auto}
 .seg3{display:grid;grid-template-columns:repeat(3,auto);background:var(--panel);border-radius:10px;padding:3px}
 .seg3 button{min-height:38px;min-width:44px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--mut);font:600 14px Barlow,sans-serif}
 .seg3 button.on{background:var(--court);color:#fff}
+.sec line{stroke:rgba(255,255,255,.28);stroke-width:.6;stroke-dasharray:2 2}
+svg text.sv,svg text.sl{fill:#fff;text-anchor:middle;font-family:'Barlow Condensed',Barlow,sans-serif;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:.6}
+svg text.sv{font-weight:700}svg text.sl{font-family:Barlow,sans-serif;font-weight:600}
+svg text.hot{fill:#17181a;stroke:none}
+.sg{cursor:pointer}.sg text{pointer-events:none}.sg.dim{opacity:.4}.sg.sel rect{stroke:#fff;stroke-width:2.2}
+.fbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#25272a;color:#fff;border-radius:0 0 14px 14px;padding:10px 14px;margin:0 0 4px}
+.fbar b{color:var(--teal)}.fbar small{display:block;font-size:12px;opacity:.75;margin-top:2px}.fbar button{flex:none;min-height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--teal);color:var(--onteal);font:600 14px Barlow,sans-serif}
 .zsel{text-align:center;font-size:14px;color:var(--mut);margin:8px 0 0}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
@@ -335,7 +342,15 @@ async function boot(){
 }
 
 /* ---------- Spielfeld ---------- */
-function fieldSvg(id){const r='M0 200V30Q0 0 30 0H170Q200 0 200 30V200Z';return `<defs><clipPath id="${id}"><path d="${r}"/></clipPath></defs><path class="court" d="${r}"/><g class="ln" clip-path="url(#${id})"><rect x="75" y="28.5" width="50" height="40"/><rect x="87.5" y="35" width="25" height="10"/><circle cx="100" cy="200" r="30"/><line x1="0" y1="199.4" x2="200" y2="199.4"/><path d="${r}" stroke-width="2"/></g><circle class="dot" cx="15" cy="35" r="1.6"/><circle class="dot" cx="185" cy="35" r="1.6"/><circle class="dot" cx="15" cy="165" r="1.6"/><circle class="dot" cx="185" cy="165" r="1.6"/><path class="goal" d="M92 35V29.5Q92 27.5 94 27.5H106Q108 27.5 108 29.5V35Z"/>`}
+const secOn=()=>{try{return localStorage.getItem('uh-sect')!=='0'}catch(e){return true}};
+const SECT=[['behind','Hinter dem Tor',0,0,200,35],['left','Links',0,35,65,135],['lslot','Slot nah',65,35,135,85],['hslot','Slot hoch',65,85,135,135],['right','Rechts',135,35,200,135],['lback','Hinten links',0,135,100,200],['rback','Hinten rechts',100,135,200,200]];
+const sectorOf=(x,y)=>{for(const s of SECT)if(x>=s[2]&&x<s[4]&&y>=s[3]&&y<s[5])return s[0];return y<35?'behind':y>=135?(x<100?'lback':'rback'):x<65?'left':x>=135?'right':y<85?'lslot':'hslot'};
+const secLines='<g class="sec"><line x1="0" y1="35" x2="200" y2="35"/><line x1="65" y1="35" x2="65" y2="135"/><line x1="135" y1="35" x2="135" y2="135"/><line x1="65" y1="85" x2="135" y2="85"/><line x1="0" y1="135" x2="200" y2="135"/><line x1="100" y1="135" x2="100" y2="200"/></g>';
+function sectorSvg(evs,fid,sel){const sh=evs.filter(e=>e.k==='shot'),n=sh.length,c={},g={};for(const e of sh){const k=sectorOf(+e.x,+e.y);c[k]=(c[k]||0)+1;if(e.res==='goal')g[k]=(g[k]||0)+1}
+  const max=Math.max(1,...Object.values(c));const r='M0 200V30Q0 0 30 0H170Q200 0 200 30V200Z';
+  return `<svg class="field" viewBox="0 0 200 200" role="img" aria-label="Schüsse nach Sektor"><defs><clipPath id="${fid}"><path d="${r}"/></clipPath></defs><path class="court" d="${r}"/><g clip-path="url(#${fid})">${SECT.map(([k,l,x1,y1,x2,y2])=>{const v=c[k]||0,a=v?(.18+v/max*.72).toFixed(2):0,cx=(x1+x2)/2,cy=(y1+y2)/2,sm=y2-y1<40,hot=v/max>.55;
+    return `<g class="sg ${sel===k?'sel':''} ${sel&&sel!==k?'dim':''}" data-act="secF" data-k="${k}" role="button" aria-label="${l} filtern"><rect x="${x1+1}" y="${y1+1}" width="${x2-x1-2}" height="${y2-y1-2}" rx="4" fill="rgba(79,186,173,${a})" stroke="rgba(255,255,255,.35)" stroke-width=".6"/><text class="sv ${hot?'hot':''}" x="${cx}" y="${sm?cy-3:cy-2}" font-size="${sm?11:16}">${v}</text><text class="sl ${hot?'hot':''}" x="${cx}" y="${sm?cy+5:cy+9}" font-size="${sm?5.2:6}">${n?Math.round(v/n*100):0}% · ${l}${sm&&g[k]?` · ${g[k]} ${g[k]===1?'Tor':'Tore'}`:''}</text>${!sm&&g[k]?`<text class="sl ${hot?'hot':''}" x="${cx}" y="${cy+16}" font-size="5.6">${g[k]} ${g[k]===1?'Tor':'Tore'}</text>`:''}</g>`}).join('')}</g><path class="goal" d="M92 35V29.5Q92 27.5 94 27.5H106Q108 27.5 108 29.5V35Z"/></svg>`}
+function fieldSvg(id){const r='M0 200V30Q0 0 30 0H170Q200 0 200 30V200Z';return `<defs><clipPath id="${id}"><path d="${r}"/></clipPath></defs><path class="court" d="${r}"/><g class="ln" clip-path="url(#${id})"><rect x="75" y="28.5" width="50" height="40"/><rect x="87.5" y="35" width="25" height="10"/><circle cx="100" cy="200" r="30"/><line x1="0" y1="199.4" x2="200" y2="199.4"/><path d="${r}" stroke-width="2"/></g>${secOn()?secLines:''}<circle class="dot" cx="15" cy="35" r="1.6"/><circle class="dot" cx="185" cy="35" r="1.6"/><circle class="dot" cx="15" cy="165" r="1.6"/><circle class="dot" cx="185" cy="165" r="1.6"/><path class="goal" d="M92 35V29.5Q92 27.5 94 27.5H106Q108 27.5 108 29.5V35Z"/>`}
 function marks(evs){return evs.filter(e=>e.k==='shot').map(e=>{const x=+e.x,y=+e.y,c=RESL[e.res]?e.res:'save';return c==='block'?`<rect class="m block" x="${x-2.5}" y="${y-2.5}" width="5" height="5" transform="rotate(45 ${x} ${y})"/>`:`<circle class="m ${c}" cx="${x}" cy="${y}" r="3.2"/>`}).join('')}
 const legend=`<div class="legend"><span><i style="background:var(--red);border-color:var(--red)"></i>Tor</span><span><i style="background:#fff"></i>Gehalten</span><span><i style="background:#ffb000"></i>Pfosten/Latte</span><span><i></i>Daneben</span><span><i style="border-style:dashed"></i>Drüber</span><span><i style="background:#8a9196;border-radius:2px"></i>Geblockt</span></div>`;
 
@@ -404,7 +419,7 @@ function live(g){
   let body='';
   if(t==='shot'){
     body=`<div class="fieldbox"><svg class="field" id="field" viewBox="0 0 200 200" role="img" aria-label="Angriffshälfte – tippen um Schuss zu erfassen">${fieldSvg('ck')}${marks(ev)}</svg></div>
-    <p class="hint">Tippe auf den Ort, von wo geschossen wurde – das gegnerische Tor ist oben.</p>
+    <div class="sh" style="margin:8px 0 0"><p class="hint" style="margin:0;text-align:left">Tippe auf den Ort, von wo geschossen wurde – das gegnerische Tor ist oben.</p><button class="chip ${secOn()?'on':''}" data-act="secToggle" aria-pressed="${secOn()}" style="flex:none">Sektoren ${secOn()?'ein':'aus'}</button></div>
     <div class="kpis" style="margin-top:14px">${kpi(sh.length,'Schüsse')}${kpi(sh.filter(e=>e.res==='goal'||e.res==='save').length,'aufs Tor')}${kpi(usGoals(g),'Tore')}</div>${legend}`;
   }else if(t==='fo'){
     const rk=rankMap(g,true),ps=players().filter(p=>p.pos!=='Torhüter').sort((a,b)=>(rk.has(a.id)?rk.get(a.id):999)-(rk.has(b.id)?rk.get(b.id):999)||(b.pos==='Center')-(a.pos==='Center')||byNr(a,b));
@@ -429,10 +444,11 @@ function live(g){
   ${t==='shot'||t==='fo'?`<div class="onf"><span>Auf dem Feld</span>${(()=>{let h='';for(let b=1;b<=g.lineup.blocks;b++)h+=`<button class="chip ${g.onField===b?'on':''}" data-act="onf" data-v="${b}">B${b}</button>`;return h})()}</div>`:''}${body}<div class="endbar"><button class="btn red wide" data-act="finish">Spiel beenden · Statistik</button></div></main>`;
 }
 const kpi=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;
-function calc(games,pid){
+function calc(games,pid,sec){
   const P={},t={sh:0,g:0,a:0,on:0,fw:0,fl:0,pm:0,bl:{},types:{},res:{},z:Array(ZN.length).fill(0),zg:Array(ZN.length).fill(0),ev:[]};
   const row=id=>P[id]||(P[id]={id,sh:0,g:0,a:0,on:0,fw:0,fl:0,pm:0});
   for(const g of games)for(const e of g.events){
+    if(sec&&e.k==='shot'&&sectorOf(+e.x,+e.y)!==sec)continue;
     const isG=e.k==='shot'&&e.res==='goal',isGA=e.k==='ga';
     if(e.bl){const B=t.bl[e.bl]||(t.bl[e.bl]={gf:0,ga:0,sh:0,on:0,fw:0,fl:0,pl:new Set()});blockPlayers(g,e.bl).forEach(x=>B.pl.add(x));
       if(isGA)B.ga++;else if(e.k==='fo'){if(e.w)B.fw++;else B.fl++}else{B.sh++;if(isG)B.gf++;if(isG||e.res==='save')B.on++}
@@ -451,18 +467,19 @@ function calc(games,pid){
 }
 function bars(list,max){return `<div class="bars">${list.map(([l,n,g])=>`<div class="r"><span>${esc(l)}</span><span class="bar"><i class="g" style="width:${max?g/max*100:0}%"></i><i style="width:${max?(n-g)/max*100:0}%"></i></span><span class="v">${n}${g?` · ${g} T`:''}</span></div>`).join('')}</div>`}
 function statsBlock(games,fid,o={}){
-  const{t,rows}=calc(games,o.pid),fo=t.fw+t.fl,zmax=Math.max(1,...t.z.slice(0,9)),omax=Math.max(1,...t.z.slice(9));
+  const F=secOn()?V.secF:null,base=calc(games,o.pid),B0=base.t,{t,rows}=F?calc(games,o.pid,F):base,pmMap=Object.fromEntries(base.rows.map(r=>[r.id,r.pm])),SL_=F&&SECT.find(x=>x[0]===F),fo=t.fw+t.fl,zmax=Math.max(1,...t.z.slice(0,9)),omax=Math.max(1,...t.z.slice(9));
   const types=TYPES.map(k=>[k,(t.types[k]||[0])[0],(t.types[k]||[0,0])[1]]).filter(r=>r[1]);
   const res=RES.map(([k,l])=>[l,t.res[k]||0,k==='goal'?t.res[k]||0:0]).filter(r=>r[1]);
-  const k=o.pid?`${o.gp!=null?kpi(o.gp,'Spiele'):''}${kpi(t.g,'Tore')}${kpi(t.a,'Assists')}${kpi(t.g+t.a,'Punkte')}${kpi(`<span class="${pmCls(t.pm)}">${fpm(t.pm)}</span>`,'Plus/Minus')}${kpi(t.sh,'Schüsse')}${kpi(t.on,'aufs Tor')}${kpi(pct(t.g,t.on),'Schussquote (Tore/aufs Tor)')}${fo?kpi(`${t.fw}:${t.fl}`,`Bullys · ${pct(t.fw,fo)} gewonnen`):''}`
+  const k=o.pid?`${o.gp!=null?kpi(o.gp,'Spiele'):''}${kpi(t.g,'Tore')}${kpi(t.a,'Assists')}${kpi(t.g+t.a,'Punkte')}${kpi(`<span class="${pmCls(B0.pm)}">${fpm(B0.pm)}</span>`,'Plus/Minus')}${kpi(t.sh,'Schüsse')}${kpi(t.on,'aufs Tor')}${kpi(pct(t.g,t.on),'Schussquote (Tore/aufs Tor)')}${fo?kpi(`${t.fw}:${t.fl}`,`Bullys · ${pct(t.fw,fo)} gewonnen`):''}`
     :`${kpi(t.g,'Tore')}${kpi(t.sh,'Schüsse')}${kpi(t.on,'aufs Tor')}${kpi(pct(t.g,t.on),'Schussquote (Tore/aufs Tor)')}${kpi(`${t.fw}:${t.fl}`,`Bullys · ${pct(t.fw,fo)} gewonnen`)}`;
-  return `<section><div class="kpis">${k}</div></section>
-  <section><h2>Schusskarte</h2><p class="note" style="margin:2px 0 10px">Von wo geschossen wurde – Tor oben.</p><div class="fieldbox"><svg class="field" viewBox="0 0 200 200" role="img" aria-label="Schusskarte">${fieldSvg(fid)}${marks(t.ev)}</svg></div>${legend}</section>
+  return `${F?`<div class="fbar"><span>Filter: <b>${SL_[1]}</b><small>Nur Schüsse aus diesem Sektor. Bullys, Plus/Minus und Blöcke zählen alles.</small></span><button data-act="secF" data-k="">Entfernen</button></div>`:''}<section><div class="kpis">${k}</div></section>
+  <section><div class="sh" style="margin-bottom:0"><h2>Schusskarte</h2><button class="chip ${secOn()?'on':''}" data-act="secToggle" aria-pressed="${secOn()}">Sektoren ${secOn()?'ein':'aus'}</button></div><p class="note" style="margin:2px 0 10px">Von wo geschossen wurde – Tor oben.</p><div class="fieldbox"><svg class="field" viewBox="0 0 200 200" role="img" aria-label="Schusskarte">${fieldSvg(fid)}${marks(t.ev)}</svg></div>${legend}</section>
+  ${secOn()?`<section><h2>Sektoren</h2><p class="note" style="margin:2px 0 10px">Schüsse pro Sektor, Anteil und Tore. <b>Tippe auf einen Sektor</b>, um die Statistik darauf zu filtern – nochmals tippen hebt den Filter auf.</p><div class="fieldbox">${sectorSvg(B0.ev,fid+'s',F)}</div></section>`:''}
   <section><h2>Wo aufs Tor</h2><p class="note" style="margin:2px 0 12px">Aus Sicht des Schützen · türkis im Tor, grau daneben/drüber · Zahl = Schüsse, darunter Tore.</p>${goalGrid((i,st,c)=>{const n=t.z[i],a=i<9?n/zmax*.75:n/omax*.7,col=i<9?'79,186,173':'120,128,135';return `<div class="${c}" style="${st};${n?`background-color:rgba(${col},${Math.max(.12,a).toFixed(2)});`:''}${a>.4?(i<9?'color:#17181a':'color:#fff'):''}" title="${ZN[i]}"><span>${n||i<9?`<b>${n}</b>`:''}${t.zg[i]?t.zg[i]+' T':''}</span></div>`})}</section>
   <section><h2>Schussart</h2><div style="margin-top:10px">${types.length?bars(types,Math.max(...types.map(r=>r[1]))):'<p class="note">Keine Schussarten erfasst.</p>'}</div></section>
   <section><h2>Wohin</h2><div style="margin-top:10px">${res.length?bars(res,Math.max(...res.map(r=>r[1]))):'<p class="note">Keine Schüsse erfasst.</p>'}</div></section>
-  ${o.pid||!Object.keys(t.bl).length?'':`<section><h2>Blöcke</h2><p class="note" style="margin:2px 0 0">Plus/Minus = Tore minus Gegentore, während der Block auf dem Feld stand (ohne Über-/Unterzahl).</p><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Block</th><th>Spieler</th><th>+</th><th>−</th><th>+/−</th><th>S</th><th>aT</th><th>Bully</th><th>B%</th></tr></thead><tbody>${Object.keys(t.bl).sort().map(b=>{const B=t.bl[b],d=B.gf-B.ga;return `<tr><td><b>Block ${b}</b></td><td style="white-space:normal;min-width:7em">${games.length===1?[...B.pl].map(id=>'#'+esc(pl(id).nr)).join(' '):B.pl.size+' Spieler'}</td><td>${B.gf}</td><td>${B.ga}</td><td class="${pmCls(d)}"><b>${fpm(d)}</b></td><td>${B.sh}</td><td>${B.on}</td><td>${B.fw+B.fl?B.fw+':'+B.fl:'–'}</td><td>${pct(B.fw,B.fw+B.fl)}</td></tr>`}).join('')}</tbody></table></div></section>`}
-  ${o.pid?'':`<section><h2>Spieler</h2><p class="note" style="margin:2px 0 0">Tippe auf einen Spieler für seine Einzelstatistik.</p><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Nr</th><th>Spieler</th><th>T</th><th>A</th><th>P</th><th>+/−</th><th>S</th><th>aT</th><th>Quote</th><th>Bully</th><th>B%</th></tr></thead><tbody>${rows.map(r=>{const p=pl(r.id);return `<tr data-act="openPlayer" data-id="${esc(r.id)}" data-sc="${o.sc}"><td>${esc(p.nr)}</td><td>${esc(short(p))} ›</td><td>${r.g}</td><td>${r.a}</td><td><b>${r.g+r.a}</b></td><td class="${pmCls(r.pm)}">${fpm(r.pm)}</td><td>${r.sh}</td><td>${r.on}</td><td>${pct(r.g,r.on)}</td><td>${r.fw+r.fl?r.fw+':'+r.fl:'–'}</td><td>${pct(r.fw,r.fw+r.fl)}</td></tr>`}).join('')||'<tr><td colspan="11">Keine Daten</td></tr>'}</tbody></table></div><p class="note">T Tore · A Assists · P Punkte · +/− Plus/Minus · S Schüsse · aT aufs Tor · Quote Tore pro Schuss aufs Tor · Bully gewonnen:verloren</p></section>`}`;
+  ${o.pid||!Object.keys(B0.bl).length?'':`<section><h2>Blöcke</h2><p class="note" style="margin:2px 0 0">Plus/Minus = Tore minus Gegentore, während der Block auf dem Feld stand (ohne Über-/Unterzahl).</p><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Block</th><th>Spieler</th><th>+</th><th>−</th><th>+/−</th><th>S</th><th>aT</th><th>Bully</th><th>B%</th></tr></thead><tbody>${Object.keys(B0.bl).sort().map(b=>{const B=B0.bl[b],d=B.gf-B.ga;return `<tr><td><b>Block ${b}</b></td><td style="white-space:normal;min-width:7em">${games.length===1?[...B.pl].map(id=>'#'+esc(pl(id).nr)).join(' '):B.pl.size+' Spieler'}</td><td>${B.gf}</td><td>${B.ga}</td><td class="${pmCls(d)}"><b>${fpm(d)}</b></td><td>${B.sh}</td><td>${B.on}</td><td>${B.fw+B.fl?B.fw+':'+B.fl:'–'}</td><td>${pct(B.fw,B.fw+B.fl)}</td></tr>`}).join('')}</tbody></table></div></section>`}
+  ${o.pid?'':`<section><h2>Spieler</h2><p class="note" style="margin:2px 0 0">Tippe auf einen Spieler für seine Einzelstatistik.</p><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Nr</th><th>Spieler</th><th>T</th><th>A</th><th>P</th><th>+/−</th><th>S</th><th>aT</th><th>Quote</th><th>Bully</th><th>B%</th></tr></thead><tbody>${rows.map(r=>{const p=pl(r.id);return `<tr data-act="openPlayer" data-id="${esc(r.id)}" data-sc="${o.sc}"><td>${esc(p.nr)}</td><td>${esc(short(p))} ›</td><td>${r.g}</td><td>${r.a}</td><td><b>${r.g+r.a}</b></td><td class="${pmCls(pmMap[r.id]||0)}">${fpm(pmMap[r.id]||0)}</td><td>${r.sh}</td><td>${r.on}</td><td>${pct(r.g,r.on)}</td><td>${r.fw+r.fl?r.fw+':'+r.fl:'–'}</td><td>${pct(r.fw,r.fw+r.fl)}</td></tr>`}).join('')||'<tr><td colspan="11">Keine Daten</td></tr>'}</tbody></table></div><p class="note">T Tore · A Assists · P Punkte · +/− Plus/Minus · S Schüsse · aT aufs Tor · Quote Tore pro Schuss aufs Tor · Bully gewonnen:verloren</p></section>`}`;
 }
 function lineupHtml(g,edit){
   const sl=g.lineup.slots,cell=(k,area,lab)=>{const p=sl[k]&&pl(sl[k]);const inner=p?`<b>${esc(p.nr)}</b><span>${esc(p.last)}</span>`:`<b>${edit?'+':'–'}</b>`;
@@ -592,7 +609,7 @@ function act(a,d,el){
   const g=S.games[V.gid];
   switch(a){
     case 'close':closeModal();break;
-    case 'home':V.v='home';render();scrollTo(0,0);break;
+    case 'home':V.secF=null;V.v='home';render();scrollTo(0,0);break;
     case 'editTeam':modal(`<form data-act="saveName" novalidate>${head('Teamname')}<label class="f"><span>Name</span><input class="in" name="name" maxlength="60" value="${esc(S.team.name)}"></label><div class="acts"><button class="btn red">Speichern</button></div></form>`);break;
     case 'saveName':{const n=String(new FormData(el).get('name')||'').trim();if(n){S.team.name=n;saveTeam()}closeModal();break}
     case 'addPlayer':modal(playerForm(null));break;
@@ -602,7 +619,7 @@ function act(a,d,el){
     case 'delPlayer':S.team.players=S.team.players.filter(p=>p.id!==d.id);if(V.pid===d.id)V.v='home';saveTeam();closeModal();toast('Spieler gelöscht');break;
     case 'newGame':modal(gameForm());break;
     case 'startGame':startGame(el);break;
-    case 'openGame':if(S.games[d.id]){V.gid=d.id;V.v=S.games[d.id].status==='live'?'live':'stats';V.tab='shot';render();scrollTo(0,0)}break;
+    case 'openGame':V.secF=null;if(S.games[d.id]){V.gid=d.id;V.v=S.games[d.id].status==='live'?'live':'stats';V.tab='shot';render();scrollTo(0,0)}break;
     case 'season':V.v='season';V.season=V.season||curSeason();render();scrollTo(0,0);break;
     case 'pickSeason':V.season=d.s;render();break;
     case 'tab':V.tab=d.t;render();break;
@@ -633,7 +650,9 @@ function act(a,d,el){
     case 'reload':location.reload();break;
     case 'members':V.v='members';render();loadMembers();scrollTo(0,0);break;
     case 'refreshMembers':loadMembers();break;
-    case 'team':setCur(d.id);V.v='home';V.sel=null;saveLocal();render();scrollTo(0,0);break;
+    case 'secToggle':{const on=!secOn();try{localStorage.setItem('uh-sect',on?'1':'0')}catch(e){}if(!on)V.secF=null;render();toast(on?'Sektoren eingeblendet':'Sektoren ausgeblendet');break}
+    case 'secF':V.secF=!d.k||V.secF===d.k?null:d.k;render();if(V.secF)toast('Gefiltert: '+SECT.find(x=>x[0]===V.secF)[1]);break;
+    case 'team':V.secF=null;setCur(d.id);V.v='home';V.sel=null;saveLocal();render();scrollTo(0,0);break;
     case 'setAcc':{const m=members.find(x=>x.id===d.id);if(!m)break;const v=d.a,old=memAcc.slice();memAcc=memAcc.filter(a=>!(a.user_id===d.id&&a.team_id===d.t));if(v)memAcc.push({user_id:d.id,team_id:d.t,access:v});
       const wasPend=m.role==='pending'&&!!v;if(wasPend)m.role='member';render();
       (v?sb.from('team_members').upsert({user_id:d.id,team_id:d.t,access:v}):sb.from('team_members').delete().eq('user_id',d.id).eq('team_id',d.t)).then(({error})=>{
