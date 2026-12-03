@@ -332,7 +332,7 @@ function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if
 function saveLocal(){try{if(me)localStorage.setItem(LS,JSON.stringify({uid:me.id,teams:S.teams,games:S.games,acc,cur}))}catch(e){}}
 function normTeamRow(r){return{id:String(r.id),name:String(r.name||'Team'),sort:+r.sort||0,players:normTeam(r.data||r).players}}
 function normTeam(d){return{name:String(d&&d.name||'Mein Team'),players:Array.isArray(d&&d.players)?d.players.filter(p=>p&&p.id).map(p=>({id:String(p.id),first:String(p.first||''),last:String(p.last||''),nr:String(p.nr||''),pos:String(p.pos||'')})):[]}}
-function normGame0(id,d){d=d||{};return{id:String(id),team:String(d.team||''),gk:d.gk?String(d.gk):null,opp:String(d.opp||'Gegner'),date:String(d.date||today()),season:String(d.season||seasonOf(d.date)),home:d.home!==false,oppBase:0,oppGoals:0,period:PER.includes(String(d.period))?String(d.period):'1',status:d.status==='done'?'done':'live',lineup:normLineup(d.lineup),onField:isUnit(d.onField)?d.onField:Math.min(5,Math.max(0,+d.onField||0)),created:+d.created||0,events:Array.isArray(d.events)?d.events.filter(e=>e&&(e.k==='fo'||e.k==='shot'||e.k==='ga'||e.k==='oshot'||e.k==='to'||e.k==='tw'||e.k==='pen')).map(e=>({...e,id:String(e.id||uid()),pid:String(e.pid||''),x:+e.x||0,y:+e.y||0,res:RESL[e.res]?e.res:(e.k==='shot'?'save':undefined),type:e.k==='to'?(TO_TYPES.includes(e.type)?e.type:null):e.k==='tw'?(TW_TYPES.includes(e.type)?e.type:null):TYPES.includes(e.type)?e.type:TYPE_OLD[e.type]||null,zone:Number.isInteger(e.zone)&&e.zone>=0&&e.zone<ZN.length?e.zone:null,bl:isUnit(e.bl)?e.bl:Number.isInteger(e.bl)&&e.bl>=0&&e.bl<=5?e.bl:null,side:e.k==='pen'?(e.side==='opp'?'opp':'us'):undefined,code:e.k==='pen'&&PEN_CODES.includes(e.code)?e.code:undefined,reason:e.k==='pen'&&PEN_REASONS.includes(e.reason)?e.reason:undefined,drawn:e.k==='pen'&&e.drawn?String(e.drawn):undefined,ast:e.k==='shot'&&e.res==='goal'&&e.ast?String(e.ast):null,gk:e.gk?String(e.gk):null,blk:e.k==='oshot'&&e.res==='block'&&e.blk?String(e.blk):null,dfl:(e.k==='oshot'||e.k==='shot')&&['opp','us','unk'].includes(e.dfl)?e.dfl:null,dflp:(e.k==='oshot'||e.k==='shot')&&e.dfl==='us'&&e.dflp?String(e.dflp):null,dx:(e.k==='oshot'||e.k==='shot')&&e.dfl&&e.dx!=null?+e.dx:null,dy:(e.k==='oshot'||e.k==='shot')&&e.dfl&&e.dy!=null?+e.dy:null})):[]}}
+function normGame0(id,d){d=d||{};return{id:String(id),team:String(d.team||''),gk:d.gk?String(d.gk):null,opp:String(d.opp||'Gegner'),date:String(d.date||today()),season:String(d.season||seasonOf(d.date)),home:d.home!==false,oppBase:0,oppGoals:0,period:PER.includes(String(d.period))?String(d.period):'1',status:d.status==='done'?'done':'live',lineup:normLineup(d.lineup),luAll:Array.isArray(d.luAll)?[...new Set(d.luAll.map(String))]:null,onField:isUnit(d.onField)?d.onField:Math.min(5,Math.max(0,+d.onField||0)),created:+d.created||0,events:Array.isArray(d.events)?d.events.filter(e=>e&&(e.k==='fo'||e.k==='shot'||e.k==='ga'||e.k==='oshot'||e.k==='to'||e.k==='tw'||e.k==='pen')).map(e=>({...e,id:String(e.id||uid()),pid:String(e.pid||''),x:+e.x||0,y:+e.y||0,res:RESL[e.res]?e.res:(e.k==='shot'?'save':undefined),type:e.k==='to'?(TO_TYPES.includes(e.type)?e.type:null):e.k==='tw'?(TW_TYPES.includes(e.type)?e.type:null):TYPES.includes(e.type)?e.type:TYPE_OLD[e.type]||null,zone:Number.isInteger(e.zone)&&e.zone>=0&&e.zone<ZN.length?e.zone:null,bl:isUnit(e.bl)?e.bl:Number.isInteger(e.bl)&&e.bl>=0&&e.bl<=5?e.bl:null,side:e.k==='pen'?(e.side==='opp'?'opp':'us'):undefined,code:e.k==='pen'&&PEN_CODES.includes(e.code)?e.code:undefined,reason:e.k==='pen'&&PEN_REASONS.includes(e.reason)?e.reason:undefined,drawn:e.k==='pen'&&e.drawn?String(e.drawn):undefined,ast:e.k==='shot'&&e.res==='goal'&&e.ast?String(e.ast):null,gk:e.gk?String(e.gk):null,on:Array.isArray(e.on)?e.on.map(String):null,blk:e.k==='oshot'&&e.res==='block'&&e.blk?String(e.blk):null,dfl:(e.k==='oshot'||e.k==='shot')&&['opp','us','unk'].includes(e.dfl)?e.dfl:null,dflp:(e.k==='oshot'||e.k==='shot')&&e.dfl==='us'&&e.dflp?String(e.dflp):null,dx:(e.k==='oshot'||e.k==='shot')&&e.dfl&&e.dx!=null?+e.dx:null,dy:(e.k==='oshot'||e.k==='shot')&&e.dfl&&e.dy!=null?+e.dy:null})):[]}}
 const isGAev=e=>e.k==='ga'||(e.k==='oshot'&&e.res==='goal');
 const oppCount=g=>g.oppBase+g.events.filter(isGAev).length;
 function normGame(id,d){const g=normGame0(id,d),ga=g.events.filter(isGAev).length;g.oppBase=d&&d.oppBase!=null?Math.max(0,+d.oppBase||0):Math.max(0,(+(d&&d.oppGoals)||0)-ga);g.oppGoals=g.oppBase+ga;return g}
@@ -554,9 +554,9 @@ function calc(games,pid,sec){
     if(sec&&e.k==='shot'&&sectorOf(+e.x,+e.y)!==sec)continue;
     if(e.k==='pen'){if(e.side==='us'){if(!pid||e.pid===pid){t.penUs.push(e);if(e.pid){const r=row(e.pid);r.pn++;r.pim+=PIM[e.code]||0}}}else if(!pid||e.drawn===pid){t.penOpp.push(e);if(e.drawn)row(e.drawn).dr++}continue}
     const isG=e.k==='shot'&&e.res==='goal',isGA=isGAev(e);
-    if(e.bl){const U=isUnit(e.bl),B=U?(t.st[e.bl]||(t.st[e.bl]={gf:0,ga:0,sh:0,on:0,fw:0,fl:0,to:0,tw:0,pl:new Set()})):(t.bl[e.bl]||(t.bl[e.bl]={gf:0,ga:0,sh:0,on:0,fw:0,fl:0,to:0,tw:0,pl:new Set()}));(U?unitPlayers(g,e.bl):blockPlayers(g,e.bl)).forEach(x=>B.pl.add(x));
+    if(e.bl){const U=isUnit(e.bl),B=U?(t.st[e.bl]||(t.st[e.bl]={gf:0,ga:0,sh:0,on:0,fw:0,fl:0,to:0,tw:0,pl:new Set()})):(t.bl[e.bl]||(t.bl[e.bl]={gf:0,ga:0,sh:0,on:0,fw:0,fl:0,to:0,tw:0,pl:new Set()}));onOf(g,e).forEach(x=>B.pl.add(x));
       if(isGA)B.ga++;else if(e.k==='to')B.to++;else if(e.k==='tw')B.tw++;else if(e.k==='fo'){if(e.w)B.fw++;else B.fl++}else if(e.k==='shot'){B.sh++;if(isG)B.gf++;if(isG||e.res==='save')B.on++}
-      if((isG||isGA)&&!U)for(const id of blockPlayers(g,e.bl)){if(pid&&id!==pid)continue;row(id).pm+=isG?1:-1;if(pid)t.pm+=isG?1:-1}}
+      if((isG||isGA)&&!U)for(const id of onOf(g,e)){if(pid&&id!==pid)continue;row(id).pm+=isG?1:-1;if(pid)t.pm+=isG?1:-1}}
     if(e.k==='shot'&&e.dfl==='us'&&e.dflp&&(!pid||e.dflp===pid)){const r=row(e.dflp);r.df++;t.dfUs++;if(e.res==='goal')r.dfg++}
     if(e.k==='oshot'&&e.res==='block'&&e.blk&&e.blk!=='opp'&&(!pid||e.blk===pid)){t.bk++;row(e.blk).bk++}
     if(e.k==='tw'){if(!pid||e.pid===pid){t.tw++;t.wev.push(e);if(e.type)t.wtypes[e.type]=(t.wtypes[e.type]||0)+1;if(e.pid)row(e.pid).tw++}continue}
@@ -633,7 +633,7 @@ const PENK={'2':'p2','2+2':'p4','5':'p5','10':'p10','MS':'red','PS':'psc'};
 const posK=pid=>{const p=pl(pid).pos;return p==='Torhüter'?'G':p==='Verteidiger'?'D':'F'};
 function scoreGame(g){
   const R_={},add=(pid,k,n=1)=>{if(!pid||pid==='opp')return;const r=R_[pid]||(R_[pid]={t:0,it:{}});r.it[k]=(r.it[k]||0)+n;r.t+=PV[k]*n};
-  let lu=[...new Set(activeSlots(g).map(([,v])=>v))];
+  let lu=[...new Set([...(g.luAll||[]),...(g.luAll&&g.luAll.length?[]:activeSlots(g).map(([,v])=>v))])];
   if(!lu.length)lu=[...new Set(g.events.flatMap(e=>[e.pid,e.ast,e.gk,e.blk,e.drawn]).filter(x=>x&&x!=='opp'))];
   const onF=bl=>isUnit(bl)?[...unitPlayers(g,bl)]:typeof bl==='number'&&bl>0?[...blockPlayers(g,bl)]:[];
   const goals={},gks=new Set([g.lineup.slots.G1].filter(Boolean));
@@ -642,11 +642,11 @@ function scoreGame(g){
     if(e.k==='shot'){const goal=e.res==='goal',bp=isUnit(e.bl)&&e.bl[0]==='b',pen=e.type==='Penalty';
       if(goal){add(e.pid,'goal'+posK(e.pid));goals[e.pid]=(goals[e.pid]||0)+1;if(bp)add(e.pid,'shg');if(pen)add(e.pid,'psg');
         if(e.ast){add(e.ast,'ast'+posK(e.ast));if(bp)add(e.ast,'sha')}
-        lu.forEach(x=>add(x,'tg'));onF(e.bl).forEach(x=>add(x,'pmP'))}
+        lu.forEach(x=>add(x,'tg'));onOf(g,e).forEach(x=>add(x,'pmP'))}
       if(goal||e.res==='save')add(e.pid,'sog');
       if(e.res==='post')add(e.pid,'post');if(e.res==='wide'||e.res==='over')add(e.pid,'wide');
       if(pen&&!goal)add(e.pid,'psm')}
-    else if(e.k==='oshot'||e.k==='ga'){if(isGAev(e)){lu.forEach(x=>add(x,'tga'));onF(e.bl).forEach(x=>add(x,'pmM'));add(e.gk,'gaG')}
+    else if(e.k==='oshot'||e.k==='ga'){if(isGAev(e)){lu.forEach(x=>add(x,'tga'));onOf(g,e).forEach(x=>add(x,'pmM'));add(e.gk,'gaG')}
       if(e.k==='oshot'&&e.res==='save')add(e.gk,'sv');if(e.k==='oshot'&&e.res==='block'&&e.blk)add(e.blk,'blk')}
     else if(e.k==='fo')add(e.pid,e.w?'fow':'fol');
     else if(e.k==='tw')add(e.pid,'tw');else if(e.k==='to')add(e.pid,'to');
@@ -780,7 +780,11 @@ function renderSheet(html){const sh=$('#modal .sheet');if(sh){const top=sh.scrol
 const perChips=d=>d.edit?`<div class="lab" style="margin-top:4px">Drittel</div><div class="chips">${PER.map(p=>`<button class="chip ${d.p===p?'on':''}" data-act="d" data-k="p" data-v="${p}">${p==='V'?'Verlängerung':p+'. Drittel'}</button>`).join('')}</div>`:'';
 const editActs=act=>`<p class="err" id="serr"></p><div class="acts"><button class="btn ghost" data-act="delEvSheet">Löschen</button><button class="btn red" data-act="${act}">Speichern</button></div>`;
 function pickPos(id){const f=$('#'+id);if(!f)return;f.addEventListener('click',ev=>{const r=f.getBoundingClientRect(),vb=f.viewBox.baseVal;draft.x=Math.round(Math.min(vb.width,Math.max(0,(ev.clientX-r.left)/r.width*vb.width))*10)/10;draft.y=Math.round(Math.min(vb.height,Math.max(0,(ev.clientY-r.top)/r.height*vb.height))*10)/10;sheetR()})}
-function put(g,ev){const D=draft;if(D&&D.edit){const i=g.events.findIndex(e=>e.id===D.edit);if(i>=0){const o=g.events[i];ev.id=o.id;ev.ts=o.ts;ev.p=D.p||o.p;g.events[i]=ev;edFlag=true;return}}g.events.push(ev)}
+const onSnap=(g,bl)=>isUnit(bl)?[...unitPlayers(g,bl)].filter(Boolean):typeof bl==='number'&&bl>0?[...blockPlayers(g,bl)]:[];
+function seen(g){g.luAll=[...new Set([...(g.luAll||[]),...activeSlots(g).map(([,v])=>v)])]}
+const onOf=(g,e)=>Array.isArray(e.on)?e.on:onSnap(g,e.bl);
+function stamp(g,ev,old){ev.on=old&&old.bl===ev.bl&&Array.isArray(old.on)?old.on:onSnap(g,ev.bl);seen(g);return ev}
+function put(g,ev){const D=draft;if(D&&D.edit){const i=g.events.findIndex(e=>e.id===D.edit);if(i>=0){const o=g.events[i];ev.id=o.id;ev.ts=o.ts;ev.p=D.p||o.p;g.events[i]=stamp(g,ev,o);edFlag=true;return}}g.events.push(stamp(g,ev))}
 function penSheet(){const d=draft,g=S.games[V.gid];renderSheet(`${head(d.edit?'Strafe bearbeiten':'Strafe erfassen')}${perChips(d)}
   <div class="side" style="margin-top:8px"><button class="${d.side==='us'?'on':''}" data-act="d" data-k="side" data-v="us">Strafe ${esc(S.team.name)}</button><button class="${d.side==='opp'?'on':''}" data-act="d" data-k="side" data-v="opp">Strafe Gegner</button></div>
   ${d.side==='us'?`<div class="lab">Wer hat die Strafe kassiert?</div>${groupedChips(g,{act:'d',k:'pid',sel:d.pid,pre:`<button class="pchip ${!d.pid?'on':''}" data-act="d" data-k="pid" data-v="__none"><b>–</b><span>Bankstrafe</span></button>`})}`
@@ -861,12 +865,12 @@ function act(a,d,el){
     case 'ball':V.ball=d.s;render();break;
     case 'gk':g.gk=d.id;saveGame(g);render();toast('Im Tor: #'+pl(d.id).nr+' '+pl(d.id).last);break;
     case 'period':g.period=d.p;saveGame(g);render();break;
-    case 'opp':if(+d.d>0&&!hasLineup(g)){g.events.push({id:uid(),k:'ga',bl:null,gk:curGk(g),p:g.period,ts:Date.now()});saveGame(g);render();toast('Gegentor erfasst')}else if(+d.d>0){draft={bl:g.onField||null};gaSheet()}else{let i=-1;g.events.forEach((e,j)=>{if(isGAev(e))i=j});if(i>=0){markDel(g,g.events[i].id);g.events.splice(i,1)}else g.oppBase=Math.max(0,g.oppBase-1);saveGame(g);render()}break;
+    case 'opp':if(+d.d>0&&!hasLineup(g)){g.events.push(stamp(g,{id:uid(),k:'ga',bl:null,gk:curGk(g),p:g.period,ts:Date.now()}));saveGame(g);render();toast('Gegentor erfasst')}else if(+d.d>0){draft={bl:g.onField||null};gaSheet()}else{let i=-1;g.events.forEach((e,j)=>{if(isGAev(e))i=j});if(i>=0){markDel(g,g.events[i].id);g.events.splice(i,1)}else g.oppBase=Math.max(0,g.oppBase-1);saveGame(g);render()}break;
     case 'gab':draft.bl=parseUnit(d.v);gaSheet();break;
-    case 'saveGA':{if(draft.bl==null){$('#serr').textContent='Bitte wählen, welcher Block auf dem Feld war.';break}g.events.push({id:uid(),k:'ga',bl:draft.bl,gk:curGk(g),p:g.period,ts:Date.now()});saveGame(g);closeModal();toast('Gegentor erfasst');break}
+    case 'saveGA':{if(draft.bl==null){$('#serr').textContent='Bitte wählen, welcher Block auf dem Feld war.';break}g.events.push(stamp(g,{id:uid(),k:'ga',bl:draft.bl,gk:curGk(g),p:g.period,ts:Date.now()}));saveGame(g);closeModal();toast('Gegentor erfasst');break}
     case 'onf':{const b=parseUnit(d.v);g.onField=g.onField===b?0:b;saveGame(g);render();break}
     case 'fsel':V.sel=d.id;render();break;
-    case 'fo':{if(!V.sel||!S.team.players.some(p=>p.id===V.sel)){toast('Zuerst Spieler wählen');break}const w=d.w==='1';g.events.push({id:uid(),k:'fo',pid:V.sel,w,bl:g.onField||blockNum(g,V.sel)||null,p:g.period,ts:Date.now()});saveGame(g);render();toast(`Bully ${w?'gewonnen':'verloren'} · #${pl(V.sel).nr}`);break}
+    case 'fo':{if(!V.sel||!S.team.players.some(p=>p.id===V.sel)){toast('Zuerst Spieler wählen');break}const w=d.w==='1';g.events.push(stamp(g,{id:uid(),k:'fo',pid:V.sel,w,bl:g.onField||blockNum(g,V.sel)||null,p:g.period,ts:Date.now()}));saveGame(g);render();toast(`Bully ${w?'gewonnen':'verloren'} · #${pl(V.sel).nr}`);break}
     case 'd':{let v=d.v;if(d.k==='zone')v=+v;if(v==='__none')v=null;const D=draft;if(d.k==='bl'){D.bl=parseUnit(v);D.blT=true;sheetR();break}if(d.k==='gk'){D.gk=v;sheetR();break}if(d.k==='p'){D.p=v;sheetR();break}if(d.k==='side'&&D.kind==='pen'){D.side=v;D.pid=null;D.drawn=null;sheetR();break}if(d.k==='w'){D.w=v==='1';sheetR();break}if(d.k==='dfl'){D.dfl=v==='none'?null:v;if(D.dfl!=='us')D.dflp=null;if(!D.dfl){D.dx=null;D.dy=null}sheetR();break}D[d.k]=D[d.k]===v?null:v;if(d.k==='pid'&&D.pid&&!D.blT&&!g.onField)D.bl=blockNum(g,D.pid)||null;
       if(d.k==='res'){if(D.res==='block'||(['wide','over'].includes(D.res)&&D.zone!=null&&D.zone<9)||(['goal','save'].includes(D.res)&&D.zone>=9))D.zone=null;if(D.res!=='goal')D.ast=null;if(D.res!=='block')D.blk=null;if(D.res==='block'){D.dfl=null;D.dflp=null;D.dx=null;D.dy=null}}
       if(d.k==='zone'&&D.zone!=null){if(D.zone>=9){if(D.res!=='post')D.res=D.zone>=17?'over':'wide';D.ast=null}else if(['wide','over','block'].includes(D.res))D.res=null}
@@ -880,8 +884,8 @@ function act(a,d,el){
       else if(e.k==='fo')draft={...b,kind:'fo',pid:e.pid,w:!!e.w};
       else draft={...b,kind:'ga',gk:e.gk};
       sheetR();break}
-    case 'saveFo':{const D=draft,i=g.events.findIndex(e=>e.id===D.edit);if(i<0){closeModal();break}if(!D.pid){$('#serr').textContent='Bitte den Spieler wählen.';break}Object.assign(g.events[i],{pid:D.pid,w:D.w,bl:D.bl,p:D.p});saveGame(g);closeModal();toast('Eintrag geändert');break}
-    case 'saveGaE':{const D=draft,i=g.events.findIndex(e=>e.id===D.edit);if(i<0){closeModal();break}Object.assign(g.events[i],{bl:D.bl,gk:D.gk,p:D.p});saveGame(g);closeModal();toast('Eintrag geändert');break}
+    case 'saveFo':{const D=draft,i=g.events.findIndex(e=>e.id===D.edit);if(i<0){closeModal();break}if(!D.pid){$('#serr').textContent='Bitte den Spieler wählen.';break}{const o={...g.events[i]};Object.assign(g.events[i],{pid:D.pid,w:D.w,bl:D.bl,p:D.p});stamp(g,g.events[i],o)};saveGame(g);closeModal();toast('Eintrag geändert');break}
+    case 'saveGaE':{const D=draft,i=g.events.findIndex(e=>e.id===D.edit);if(i<0){closeModal();break}{const o={...g.events[i]};Object.assign(g.events[i],{bl:D.bl,gk:D.gk,p:D.p});stamp(g,g.events[i],o)};saveGame(g);closeModal();toast('Eintrag geändert');break}
     case 'delEvSheet':{const id=draft&&draft.edit;$('#modal').hidden=true;$('#modal').innerHTML='';draft=null;if(id)act('delEv',{id});toast('Eintrag gelöscht');break}
     case 'saveTo':{const D=draft;put(g,{id:uid(),k:D.kind,pid:D.pid||'',x:D.x,y:D.y,type:D.type,bl:D.bl,p:g.period,ts:Date.now()});saveGame(g);closeModal();toast(BALL[D.kind].one+' erfasst'+(D.pid?' · #'+pl(D.pid).nr:''));break}
     case 'saveShot':{if(draft.side==='opp'){if(!draft.res){$('#serr').textContent='Bitte wählen, wohin der Schuss ging.';break}
@@ -890,7 +894,7 @@ function act(a,d,el){
       put(g,{id:uid(),k:'shot',pid:draft.pid,x:draft.x,y:draft.y,type:draft.type,res:draft.res,zone:draft.zone,ast:draft.res==='goal'?draft.ast:null,bl:draft.bl,dfl:draft.dfl||null,dflp:draft.dfl==='us'?draft.dflp:null,dx:draft.dfl?draft.dx:null,dy:draft.dfl?draft.dy:null,p:g.period,ts:Date.now()});saveGame(g);const res=draft.res;closeModal();toast(res==='goal'?'Tor! Erfasst':'Schuss erfasst');break}
     case 'undo':if(g.events.length){const e=g.events.pop();markDel(g,e.id);if(e.k==='ga')g.oppGoals=Math.max(0,g.oppGoals-1);saveGame(g);render();toast('Rückgängig gemacht')}break;
     case 'delEv':{const e=g.events.find(e=>e.id===d.id);if(e)markDel(g,e.id);if(e&&e.k==='ga')g.oppGoals=Math.max(0,g.oppGoals-1);}g.events=g.events.filter(e=>e.id!==d.id);saveGame(g);render();break;
-    case 'finish':g.status='done';saveGame(g);V.v='stats';render();scrollTo(0,0);break;
+    case 'finish':g.status='done';if(g.events.length)seen(g);saveGame(g);V.v='stats';render();scrollTo(0,0);break;
     case 'resume':g.status='live';saveGame(g);V.v='live';render();scrollTo(0,0);break;
     case 'askDelGame':confirmBox('Spiel löschen?','Alle Einträge dieses Spiels werden endgültig gelöscht.','delGame',d.id);break;
     case 'delGame':dropGame(d.id);V.v='home';closeModal();toast('Spiel gelöscht');break;
