@@ -202,6 +202,12 @@ svg text.tl{fill:#fff;font:600 8px Barlow,sans-serif;opacity:.9}
 .block.ppc{background:#1f6f66}.block.bpc{background:#5a2f2e}
 .penb{width:auto!important;padding:0 12px;margin-right:auto;font:600 15px Barlow,sans-serif!important}
 .stsec{border-top:3px solid #25272a;margin-top:18px}
+.ptsec{border-top:3px solid var(--teal);margin-top:6px}
+.pdet{border-bottom:1px solid var(--line)}.pdet summary{display:flex;align-items:center;gap:12px;padding:10px 4px;cursor:pointer;list-style:none;min-height:52px}.pdet summary::-webkit-details-marker{display:none}
+.pdet summary .nm{flex:1}.pdet summary b{font:700 26px/1 'Barlow Condensed',sans-serif}.pdet summary::after{content:'▾';color:var(--mut)}.pdet[open] summary::after{content:'▴'}
+.pdet .rk{width:28px;height:28px;border-radius:50%;background:#25272a;color:var(--teal);display:grid;place-items:center;font:700 15px 'Barlow Condensed',sans-serif;flex:none}
+.pitems{list-style:none;margin:0 0 10px;padding:0 4px 0 44px}.pitems li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:15px;border-bottom:1px dashed var(--line)}.pitems li:last-child{border:0}.pitems b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rules{margin-top:14px;background:var(--panel);border-radius:12px;padding:10px 14px}.rules summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}.rules .pitems{padding:6px 0 0}
 .zsel{text-align:center;font-size:14px;color:var(--mut);margin:8px 0 0}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
@@ -238,7 +244,7 @@ const TYPES=['Geschlagen','Gezogen','Handgelenk','Direkt','Backhand','Ablenker',
 const TYPE_OLD={Schlagschuss:'Geschlagen','Rückhand':'Backhand'};
 const RES=[['goal','Tor'],['save','Gehalten'],['post','Pfosten/Latte'],['wide','Daneben'],['over','Drüber'],['block','Geblockt']];
 const RESL=Object.fromEntries(RES);
-const PEN_CODES=['2','2+2','5','10','MS'];const PEN_L={'2':"2'",'2+2':"2+2'",'5':"5'",'10':"10'",'MS':'Matchstrafe'};const PIM={'2':2,'2+2':4,'5':5,'10':10,'MS':5};const PPC=new Set(['2','2+2','5','MS']);
+const PEN_CODES=['2','2+2','5','10','MS','PS'];const PEN_L={'2':"2'",'2+2':"2+2'",'5':"5'",'10':"10'",'MS':'Matchstrafe (Rote Karte)','PS':'Penalty verursacht'};const PIM={'2':2,'2+2':4,'5':5,'10':10,'MS':5,'PS':0};const PPC=new Set(['2','2+2','5','MS']);
 const PEN_REASONS=['Stockschlag','Behinderung','Halten','Stockhalten','Hoher Stock','Fuss/Kicken','Unkorrekter Körpereinsatz','Spielverzögerung','Unsportlichkeit','Andere'];
 const TO_TYPES=['Fehlpass','Zweikampf verloren','Ballannahme/Technik','Abgefangen'];
 const TW_TYPES=['Pass abgefangen','Zweikampf gewonnen','Pressing','Loser Ball'];
@@ -481,7 +487,7 @@ function overview(){
   <div class="rec2"><div><b>${n}</b><span>Spiele</span></div><div><b>${w}</b><span>Siege</span></div><div><b>${d}</b><span>Unent.</span></div><div><b>${l}</b><span>Niederl.</span></div><div><b>${gf}:${ga}</b><span>Tore ${diff>0?'+':''}${diff}</span></div></div>
   ${form.length?`<div class="formrow"><span>Form</span>${form.map(g=>{const r=resOf(g);return `<button class="fd ${r}" data-act="openGame" data-id="${esc(g.id)}" title="${RESN[r]} gegen ${esc(g.opp)} ${usGoals(g)}:${g.oppGoals}" aria-label="${RESN[r]} gegen ${esc(g.opp)}">${r}</button>`}).join('')}<small>letzte ${form.length} Spiele</small></div>`:''}
   <div class="kpis">${kpi(avg(gf),'Tore pro Spiel')}${kpi(avg(ga),'Gegentore pro Spiel')}${kpi(n?(t.sh/gs.length).toFixed(0):'–','Schüsse pro Spiel')}${kpi(pct(t.g,t.on),'Schussquote')}${kpi(pct(t.fw,fo),'Bullys gewonnen')}${(()=>{const ppO=t.penOpp.filter(e=>PPC.has(e.code)).length,bpS=t.penUs.filter(e=>PPC.has(e.code)).length,sm=(p,f)=>Object.entries(t.st).filter(([k])=>k.startsWith(p)).reduce((a,[,B])=>a+B[f],0);return (ppO?kpi(pct(sm('pp','gf'),ppO),'Powerplay'):'')+(bpS?kpi(pct(Math.max(0,bpS-sm('bp','ga')),bpS),'Boxplay'):'')})()}${t.tw?kpi((t.tw/gs.length).toFixed(1).replace('.0',''),'Balleroberungen pro Spiel'):''}${t.to?kpi((t.to/gs.length).toFixed(1).replace('.0',''),'Ballverluste pro Spiel'):''}${(()=>{const G=Object.values(t.gk),sv=G.reduce((a,b)=>a+b.sv,0),ga_=G.reduce((a,b)=>a+b.ga,0);return sv+ga_?kpi(pct(sv,sv+ga_),'Fangquote Torhüter'):''})()}</div>
-  ${top.length?`<h3 class="h3">Topskorer</h3><ol class="tops">${top.map((r,i)=>`<li data-act="openPlayer" data-id="${esc(r.id)}" data-sc="season" data-s="${esc(hs)}"><span class="rk">${i+1}</span><span class="nm">${nm(r.id)}</span><span class="pos">${r.g} T · ${r.a} A</span><b>${r.g+r.a}</b></li>`).join('')}</ol>`:''}
+  ${scoreSection(gs,'top')}${top.length?`<h3 class="h3">Topskorer</h3><ol class="tops">${top.map((r,i)=>`<li data-act="openPlayer" data-id="${esc(r.id)}" data-sc="season" data-s="${esc(hs)}"><span class="rk">${i+1}</span><span class="nm">${nm(r.id)}</span><span class="pos">${r.g} T · ${r.a} A</span><b>${r.g+r.a}</b></li>`).join('')}</ol>`:''}
   <div class="lead2">${lc('Torschütze',sc,sc?sc.g:'',sc?pct(sc.g,sc.on)+' Schussquote':'')}${lc('Bestes Plus/Minus',pm&&pm.pm>0?pm:null,pm?fpm(pm.pm):'')}${lc('Bully-Spezialist',bu,bu?pct(bu.fw,bu.fw+bu.fl):'',bu?`${bu.fw}:${bu.fl} gewonnen`:'')}${lc('Meiste Schüsse',sh,sh?sh.sh:'',sh?sh.on+' aufs Tor':'')}${(()=>{const bk=best(rows.filter(r=>r.bk>0),r=>r.bk);return lc('Meiste Blocks',bk,bk?bk.bk:'','geblockte Gegner-Schüsse')})()}${(()=>{const tw=best(rows.filter(r=>r.tw>0),r=>r.tw);return lc('Meiste Balleroberungen',tw,tw?tw.tw:'',tw&&tw.to?`${tw.to} ${tw.to===1?'Ballverlust':'Ballverluste'}`:'')})()}</div>
   ${last?`<h3 class="h3">Letztes Spiel</h3><button class="lastg" data-act="openGame" data-id="${esc(last.id)}"><span class="fd ${resOf(last)}">${resOf(last)}</span><span class="nm">${last.home?'':'@ '}<b>${esc(last.opp)}</b><small>${fmtDate(last.date)}</small></span><b class="sc">${usGoals(last)}:${last.oppGoals}</b></button>`:''}
   </section>`;
@@ -616,6 +622,54 @@ function oppBlock(t,fid,title){if(!t.os)return '';
   <h3 class="h3">Wo aufs Tor (Gegner)</h3>${goalGrid((i,st,c)=>{const n=t.oz[i],a=i<9?n/zmax*.75:n/omax*.7,col=i<9?'217,83,79':'120,128,135';return `<div class="${c}" style="${st};${n?`background-color:rgba(${col},${Math.max(.12,a).toFixed(2)});`:''}${a>.4?'color:#fff':''}" title="${ZN[i]}"><span>${n||i<9?`<b>${n}</b>`:''}${t.ozg[i]?t.ozg[i]+' T':''}</span></div>`})}
   ${types.length?`<h3 class="h3">Schussart (Gegner)</h3>${bars(types,Math.max(...types.map(r=>r[1])))}`:''}
   ${res.length?`<h3 class="h3">Wohin (Gegner)</h3>${bars(res,Math.max(...res.map(r=>r[1])))}`:''}</section>`}
+/* ---------- Punkte-Rangliste ---------- */
+const PR=[['goalG','Tor (Torhüter)',100],['goalD','Tor (Verteidiger)',70],['goalF','Tor (Stürmer/Center)',60],['astG','Assist (Torhüter)',55],['astD','Assist (Verteidiger)',50],['astF','Assist (Stürmer/Center)',40],
+ ['so','Shutout (Torhüter)',40],['shg','Tor in Unterzahl',20],['hat','Hattrick',20],['win','Spiel gewonnen',15],['winOT','Sieg nach Verlängerung',10],['blk','Geblockter Schuss',10],['sha','Assist in Unterzahl',10],['zero','Zu Null gespielt',10],
+ ['lu','Im Line-up',5],['sog','Schuss aufs Tor',5],['psg','Tor durch Penalty',5],['tg','Teamtor',5],['drawn','Strafe Gegner ausgelöst',5],['pmP','Plus/Minus + (auf dem Feld bei Tor)',5],['sv','Save (Torhüter)',4],['tw','Balleroberung',2],['fow','Bully gewonnen',2],
+ ['post','Schuss an Latte/Pfosten',-1],['fol','Bully verloren',-2],['to','Ballverlust',-2],['wide','Schuss neben/über das Tor',-5],['psm','Penalty verschossen',-5],['tga','Teamgegentor',-5],['pmM','Plus/Minus − (auf dem Feld bei Gegentor)',-5],
+ ['p2',"2-Min-Strafe",-10],['gaG','Tor kassiert (Torhüter)',-15],['loss','Spiel verloren',-15],['psc','Penalty verschuldet',-35],['p4',"2+2-Min-Strafe",-50],['p5',"5-Min-Strafe",-50],['p10',"10-Min-Strafe",-70],['red','Rote Karte (Matchstrafe)',-125]];
+const PV=Object.fromEntries(PR.map(r=>[r[0],r[2]])),PLB=Object.fromEntries(PR.map(r=>[r[0],r[1]]));
+const PENK={'2':'p2','2+2':'p4','5':'p5','10':'p10','MS':'red','PS':'psc'};
+const posK=pid=>{const p=pl(pid).pos;return p==='Torhüter'?'G':p==='Verteidiger'?'D':'F'};
+function scoreGame(g){
+  const R_={},add=(pid,k,n=1)=>{if(!pid||pid==='opp')return;const r=R_[pid]||(R_[pid]={t:0,it:{}});r.it[k]=(r.it[k]||0)+n;r.t+=PV[k]*n};
+  let lu=[...new Set(activeSlots(g).map(([,v])=>v))];
+  if(!lu.length)lu=[...new Set(g.events.flatMap(e=>[e.pid,e.ast,e.gk,e.blk,e.drawn]).filter(x=>x&&x!=='opp'))];
+  const onF=bl=>isUnit(bl)?[...unitPlayers(g,bl)]:typeof bl==='number'&&bl>0?[...blockPlayers(g,bl)]:[];
+  const goals={},gks=new Set([g.lineup.slots.G1].filter(Boolean));
+  for(const e of g.events){
+    if(e.gk)gks.add(e.gk);
+    if(e.k==='shot'){const goal=e.res==='goal',bp=isUnit(e.bl)&&e.bl[0]==='b',pen=e.type==='Penalty';
+      if(goal){add(e.pid,'goal'+posK(e.pid));goals[e.pid]=(goals[e.pid]||0)+1;if(bp)add(e.pid,'shg');if(pen)add(e.pid,'psg');
+        if(e.ast){add(e.ast,'ast'+posK(e.ast));if(bp)add(e.ast,'sha')}
+        lu.forEach(x=>add(x,'tg'));onF(e.bl).forEach(x=>add(x,'pmP'))}
+      if(goal||e.res==='save')add(e.pid,'sog');
+      if(e.res==='post')add(e.pid,'post');if(e.res==='wide'||e.res==='over')add(e.pid,'wide');
+      if(pen&&!goal)add(e.pid,'psm')}
+    else if(e.k==='oshot'||e.k==='ga'){if(isGAev(e)){lu.forEach(x=>add(x,'tga'));onF(e.bl).forEach(x=>add(x,'pmM'));add(e.gk,'gaG')}
+      if(e.k==='oshot'&&e.res==='save')add(e.gk,'sv');if(e.k==='oshot'&&e.res==='block'&&e.blk)add(e.blk,'blk')}
+    else if(e.k==='fo')add(e.pid,e.w?'fow':'fol');
+    else if(e.k==='tw')add(e.pid,'tw');else if(e.k==='to')add(e.pid,'to');
+    else if(e.k==='pen'){if(e.side==='us')add(e.pid,PENK[e.code]);else add(e.drawn,'drawn')}
+  }
+  for(const pid in goals)if(goals[pid]>=3)add(pid,'hat');
+  if(g.status==='done'){const u=usGoals(g),o=g.oppGoals;lu.forEach(x=>add(x,'lu'));
+    if(u>o){const ot=g.events.some(e=>e.k==='shot'&&e.res==='goal'&&e.p==='V');lu.forEach(x=>add(x,ot?'winOT':'win'))}else if(u<o)lu.forEach(x=>add(x,'loss'));
+    if(o===0){lu.forEach(x=>add(x,'zero'));gks.forEach(x=>add(x,'so'))}}
+  return{R:R_,lu:new Set(lu)};
+}
+function scoreGames(games){const T={};for(const g of games){const {R:R_,lu}=scoreGame(g);const ids=new Set([...lu,...Object.keys(R_)]);for(const id of ids){const a=T[id]||(T[id]={id,t:0,gp:0,it:{}});a.gp++;const r=R_[id];if(r){a.t+=r.t;for(const k in r.it)a.it[k]=(a.it[k]||0)+r.it[k]}}}
+  return Object.values(T).sort((a,b)=>b.t-a.t||byNr(pl(a.id),pl(b.id)))}
+const avgP=a=>a.gp?(a.t/a.gp).toFixed(1):'–';
+const ptsCls=n=>n>0?'pos-pm':n<0?'neg-pm':'';
+const itemsList=a=>`<ul class="pitems">${PR.filter(([k])=>a.it[k]).map(([k,l,v])=>`<li><span>${l}${a.it[k]>1?` <span class="mut">${a.it[k]}×</span>`:''}</span><b class="${ptsCls(v)}">${v*a.it[k]>0?'+':''}${v*a.it[k]}</b></li>`).join('')}</ul>`;
+const rulesBox=()=>`<details class="rules"><summary>So werden die Punkte vergeben</summary><ul class="pitems">${PR.map(([,l,v])=>`<li><span>${l}</span><b class="${ptsCls(v)}">${v>0?'+':''}${v}</b></li>`).join('')}</ul><p class="note">Teamtor, Teamgegentor, Im Line-up, Sieg/Niederlage und Zu Null gelten für alle Spieler in der Aufstellung des Spiels. Plus/Minus gilt für die Spieler des Blocks bzw. der PP-/BP-Linie auf dem Feld. Sieg, Niederlage, Line-up und Shutout zählen, sobald das Spiel beendet ist.</p></details>`;
+function scoreSection(games,mode){const A=scoreGames(games);if(!A.length)return '';
+  if(mode==='game')return `<section class="ptsec"><h2>Punkte-Rangliste</h2><p class="note" style="margin:2px 0 10px">Tippe auf einen Spieler für alle seine Punkte.</p>${A.map((a,i)=>`<details class="pdet"><summary><span class="rk">${i+1}</span><span class="nm">#${esc(pl(a.id).nr)} ${esc(short(pl(a.id)))}</span><b class="${ptsCls(a.t)}">${a.t}</b></summary>${itemsList(a)}</details>`).join('')}${rulesBox()}</section>`;
+  const list=mode==='top'?A.slice(0,5):A;
+  return `<section class="ptsec"><div class="sh" style="margin-bottom:6px"><h2>Punkte-Rangliste</h2>${mode==='top'?'<button class="btn ghost sm" data-act="season">Alle</button>':''}</div><div class="scroll"><table><thead><tr><th>#</th><th>Spieler</th><th>Spiele</th><th>Punkte</th><th>Ø/Spiel</th></tr></thead><tbody>${list.map((a,i)=>`<tr data-act="openPlayer" data-id="${esc(a.id)}" data-sc="season"><td>${i+1}</td><td>#${esc(pl(a.id).nr)} ${esc(short(pl(a.id)))} ›</td><td>${a.gp}</td><td><b class="${ptsCls(a.t)}">${a.t}</b></td><td>${avgP(a)}</td></tr>`).join('')}</tbody></table></div>${mode==='top'?'':rulesBox()}</section>`}
+function playerScore(games,pid,mode){const a=scoreGames(games).find(x=>x.id===pid);if(!a)return '';
+  return `<section class="ptsec"><h2>Punkte</h2><div class="kpis" style="margin-top:10px">${kpi(`<span class="${ptsCls(a.t)}">${a.t}</span>`,'Punkte total')}${mode==='season'?kpi(avgP(a),'Ø Punkte pro Spiel')+kpi(a.gp,'Spiele'):''}</div><details class="pdet" open><summary><span class="nm">Alle Punkte${mode==='season'?' der Saison':' in diesem Spiel'}</span></summary>${itemsList(a)}</details>${rulesBox()}</section>`}
 function statsBlock(games,fid,o={}){
   const F=secOn()?V.secF:null,base=calc(games,o.pid),B0=base.t,{t,rows}=F?calc(games,o.pid,F):base,pmMap=Object.fromEntries(base.rows.map(r=>[r.id,r.pm])),SL_=F&&SECT.find(x=>x[0]===F),fo=t.fw+t.fl,zmax=Math.max(1,...t.z.slice(0,9)),omax=Math.max(1,...t.z.slice(9));
   const types=TYPES.map(k=>[k,(t.types[k]||[0])[0],(t.types[k]||[0,0])[1]]).filter(r=>r[1]);
@@ -648,13 +702,13 @@ function playerView(){
   const per=games.length&&V.psc==='season'?`<section><h2>Alle Spiele</h2><p class="note" style="margin:2px 0 0">Tippe auf ein Spiel für die Einzelansicht.</p><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Datum</th><th>Gegner</th><th>T</th><th>A</th><th>+/−</th><th>S</th><th>aT</th><th>Bully</th></tr></thead><tbody>${games.map(g=>{const c=calc([g],V.pid).t;return `<tr data-act="openPlayer" data-id="${esc(V.pid)}" data-sc="game" data-g="${esc(g.id)}"><td>${fmtDate(g.date)}</td><td>${esc(g.opp)} ›</td><td>${c.g}</td><td>${c.a}</td><td class="${pmCls(c.pm)}">${fpm(c.pm)}</td><td>${c.sh}</td><td>${c.on}</td><td>${c.fw+c.fl?c.fw+':'+c.fl:'–'}</td></tr>`}).join('')}</tbody></table></div></section>`:'';
   return `<header class="top"><div class="wrap"><div class="row"><button class="btn ghost sm" data-act="back">‹ Zurück</button>${exists&&canEdit()?`<button class="btn ghost sm" data-act="editPlayer" data-id="${esc(p.id)}">Bearbeiten</button>`:''}</div>
   <div class="kick" style="margin-top:14px">#${esc(p.nr)}${p.pos?' · '+esc(p.pos):''}</div><h1>${esc(p.first)} ${esc(p.last)}</h1><div class="sub">${sub}</div></div></header>
-  <main class="wrap">${V.psc==='season'?extra:''}${games.length?statsBlock(games,'cp',{pid:V.pid,gp:V.psc==='season'?games.length:null})+per:'<section><div class="empty">Noch keine Daten für diesen Spieler in dieser Saison.</div></section>'}${V.psc==='game'?extra:''}<div class="pad"></div></main>`;
+  <main class="wrap">${V.psc==='season'?extra:''}${games.length?playerScore(games,V.pid,V.psc==='season'?'season':'game')+statsBlock(games,'cp',{pid:V.pid,gp:V.psc==='season'?games.length:null})+per:'<section><div class="empty">Noch keine Daten für diesen Spieler in dieser Saison.</div></section>'}${V.psc==='game'?extra:''}<div class="pad"></div></main>`;
 }
 function gameStats(g){
   return `<header class="top"><div class="wrap"><div class="row"><button class="btn ghost sm" data-act="home">‹ Übersicht</button>${canEdit()?`<button class="btn ghost sm" data-act="resume">${g.status==='live'?'Erfassen':'Weiter erfassen'}</button>`:g.status==='live'?'<span class="badge" style="font-size:14px;padding:6px 10px">Live</span>':''}</div>
   <div class="kick" style="margin-top:14px">${fmtDate(g.date)} · ${g.home?'Heimspiel':'Auswärts'} · Saison ${esc(g.season)}</div>
   <div class="score" style="margin-top:4px"><div class="l"><span class="tn">${esc(S.team.name)}</span><b>${usGoals(g)}</b></div><span class="c">:</span><div><span class="tn">${esc(g.opp)}</span><b>${g.oppGoals}</b></div></div></div></header>
-  <main class="wrap">${statsBlock([g],'cg',{sc:'game'})}${hasLineup(g)?`<section><h2>Aufstellung</h2>${lineupHtml(g,false)}</section>`:''}
+  <main class="wrap">${scoreSection([g],'game')}${statsBlock([g],'cg',{sc:'game'})}${hasLineup(g)?`<section><h2>Aufstellung</h2>${lineupHtml(g,false)}</section>`:''}
   <section><div class="acts"><button class="btn" data-act="copy">Zusammenfassung kopieren</button>${canEdit()?`<button class="btn ghost" data-act="askDelGame" data-id="${esc(g.id)}">Spiel löschen</button>`:''}</div></section><div class="pad"></div></main>`;
 }
 function season(){
@@ -665,7 +719,7 @@ function season(){
   <div class="kick" style="margin-top:14px">Saisonstatistik</div><h1>${esc(S.team.name)} · ${esc(V.season)}</h1>
   <div class="rec"><span><b>${gs.length}</b>Spiele</span><span><b>${w}-${d}-${l}</b>Siege-Unent.-Niederl.</span><span><b>${gf}:${ga}</b>Torverhältnis</span></div></div></header>
   <main class="wrap"><section style="padding-bottom:0"><div class="chips">${ss.map(s=>`<button class="chip ${s===V.season?'on':''}" data-act="pickSeason" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></section>
-  ${gs.length?statsBlock(gs,'cs',{sc:'season'})+`<section><h2>Alle Spiele</h2><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Datum</th><th>Gegner</th><th>Res.</th><th>S</th><th>Bully</th></tr></thead><tbody>${gs.map(g=>{const c=calc([g]).t;return `<tr data-act="openGame" data-id="${esc(g.id)}"><td>${fmtDate(g.date)}</td><td>${esc(g.opp)}</td><td><b>${usGoals(g)}:${g.oppGoals}</b></td><td>${c.sh}</td><td>${pct(c.fw,c.fw+c.fl)}</td></tr>`}).join('')}</tbody></table></div></section>`
+  ${gs.length?scoreSection(gs,'season')+statsBlock(gs,'cs',{sc:'season'})+`<section><h2>Alle Spiele</h2><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Datum</th><th>Gegner</th><th>Res.</th><th>S</th><th>Bully</th></tr></thead><tbody>${gs.map(g=>{const c=calc([g]).t;return `<tr data-act="openGame" data-id="${esc(g.id)}"><td>${fmtDate(g.date)}</td><td>${esc(g.opp)}</td><td><b>${usGoals(g)}:${g.oppGoals}</b></td><td>${c.sh}</td><td>${pct(c.fw,c.fw+c.fl)}</td></tr>`}).join('')}</tbody></table></div></section>`
   :'<section><div class="empty">In dieser Saison wurden noch keine Spiele erfasst.</div></section>'}<div class="pad"></div></main>`;
 }
 
