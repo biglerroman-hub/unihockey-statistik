@@ -208,6 +208,9 @@ svg text.tl{fill:#fff;font:600 8px Barlow,sans-serif;opacity:.9}
 .pdet .rk{width:28px;height:28px;border-radius:50%;background:#25272a;color:var(--teal);display:grid;place-items:center;font:700 15px 'Barlow Condensed',sans-serif;flex:none}
 .pitems{list-style:none;margin:0 0 10px;padding:0 4px 0 44px}.pitems li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:15px;border-bottom:1px dashed var(--line)}.pitems li:last-child{border:0}.pitems b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .rules{margin-top:14px;background:var(--panel);border-radius:12px;padding:10px 14px}.rules summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}.rules .pitems{padding:6px 0 0}
+.ausb{display:inline-block;margin-left:8px;font:600 11px/1 Barlow,sans-serif;padding:4px 7px;border-radius:999px;background:var(--panel);color:var(--mut);vertical-align:2px}
+.srch li{cursor:pointer}.srch .nm small{display:block;color:var(--mut);font-size:13px;white-space:normal}
+select.in{appearance:auto}
 .zsel{text-align:center;font-size:14px;color:var(--mut);margin:8px 0 0}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
@@ -295,7 +298,8 @@ const parseUnit=v=>isUnit(v)?v:+v;
 const played=(g,pid)=>activeSlots(g).some(([,v])=>v===pid)||g.events.some(e=>e.pid===pid||e.ast===pid||e.gk===pid||e.blk===pid||e.dflp===pid||e.drawn===pid);
 const LS='uhstats-cache-v2';
 const EMPTY_T=()=>({id:null,name:'',sort:0,players:[]});
-let S={team:EMPTY_T(),teams:{},games:{}};
+let S={team:EMPTY_T(),teams:{},games:{},club:{}};
+let CUR_G=null;
 let cur=null,acc={},memAcc=[],loaded=false;
 let V={v:'home',gid:null,tab:'shot',sel:null,season:null,auth:'login'};
 let draft=null,sb=null,me=null,booted=false,sync='loading',members=[],tt;
@@ -318,8 +322,14 @@ const curSeason=()=>seasonOf(today());
 const fmtDate=s=>{const p=String(s||'').split('-');return p.length===3?`${+p[2]}.${+p[1]}.${p[0]}`:esc(s)};
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 const byNr=(a,b)=>(+a.nr||0)-(+b.nr||0);
-const players=()=>S.team.players.slice().sort(byNr);
-const pl=id=>S.team.players.find(p=>p.id===id)||{id,nr:'–',first:'',last:'Gelöschter Spieler',pos:''};
+const players=()=>{const ids=new Set(S.team.players.map(p=>p.id));if(CUR_G&&CUR_G.team===cur)(CUR_G.guests||[]).forEach(id=>ids.add(id));return [...ids].map(pl).sort(byNr)};
+const rosterE=id=>S.team.players.find(p=>p.id===id);
+function guestNr(id){for(const g of gamesSorted())if(g.nums&&g.nums[id])return g.nums[id];return ''}
+const teamNrs=id=>teamList().map(t=>{const r=t.players.find(p=>p.id===id);return r?{t,nr:r.nr,aus:r.aus}:null}).filter(Boolean);
+function pl(id){const c=S.club[id],r=rosterE(id),gn=CUR_G&&CUR_G.nums&&CUR_G.nums[id];
+  let base=c||r;if(!base)for(const t of Object.values(S.teams)){const x=t.players.find(p=>p.id===id);if(x){base=x;break}}
+  if(!base)return {id,nr:'–',first:'',last:'Gelöschter Spieler',pos:''};
+  return {id,first:base.first,last:base.last,pos:(c&&c.pos)||base.pos||'',nr:String(gn||(r&&r.nr)||guestNr(id)||'–'),aus:r?!!r.aus:true,home:c?c.home:null,inRoster:!!r}}
 const short=p=>(p.first?p.first[0]+'. ':'')+p.last;
 const usGoals=g=>g.events.filter(e=>e.k==='shot'&&e.res==='goal').length;
 const gamesSorted=()=>Object.values(S.games).filter(g=>g.team===cur).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.created||0)-(a.created||0));
@@ -328,11 +338,12 @@ let edFlag=false;
 function toast(m){if(edFlag){m='Eintrag geändert';edFlag=false}const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
 
 /* ---------- Speichern: Supabase + Zwischenspeicher auf dem Handy ---------- */
-function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.teams&&me&&d.uid===me.id){S.teams={};for(const id in d.teams)S.teams[id]=normTeamRow(d.teams[id]);S.games={};for(const id in d.games||{})S.games[id]=normGame(id,d.games[id]);acc=d.acc||{};setCur(d.cur||localStorage.getItem('uh-cur'))}}catch(e){}}
-function saveLocal(){try{if(me)localStorage.setItem(LS,JSON.stringify({uid:me.id,teams:S.teams,games:S.games,acc,cur}))}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.teams&&me&&d.uid===me.id){S.teams={};for(const id in d.teams)S.teams[id]=normTeamRow(d.teams[id]);S.games={};for(const id in d.games||{})S.games[id]=normGame(id,d.games[id]);S.club={};for(const id in d.club||{})S.club[id]=normClub(d.club[id]);acc=d.acc||{};setCur(d.cur||localStorage.getItem('uh-cur'))}}catch(e){}}
+function saveLocal(){try{if(me)localStorage.setItem(LS,JSON.stringify({uid:me.id,teams:S.teams,games:S.games,club:S.club,acc,cur}))}catch(e){}}
 function normTeamRow(r){return{id:String(r.id),name:String(r.name||'Team'),sort:+r.sort||0,players:normTeam(r.data||r).players}}
-function normTeam(d){return{name:String(d&&d.name||'Mein Team'),players:Array.isArray(d&&d.players)?d.players.filter(p=>p&&p.id).map(p=>({id:String(p.id),first:String(p.first||''),last:String(p.last||''),nr:String(p.nr||''),pos:String(p.pos||'')})):[]}}
-function normGame0(id,d){d=d||{};return{id:String(id),team:String(d.team||''),gk:d.gk?String(d.gk):null,opp:String(d.opp||'Gegner'),date:String(d.date||today()),season:String(d.season||seasonOf(d.date)),home:d.home!==false,oppBase:0,oppGoals:0,period:PER.includes(String(d.period))?String(d.period):'1',status:d.status==='done'?'done':'live',lineup:normLineup(d.lineup),luAll:Array.isArray(d.luAll)?[...new Set(d.luAll.map(String))]:null,onField:isUnit(d.onField)?d.onField:Math.min(5,Math.max(0,+d.onField||0)),created:+d.created||0,events:Array.isArray(d.events)?d.events.filter(e=>e&&(e.k==='fo'||e.k==='shot'||e.k==='ga'||e.k==='oshot'||e.k==='to'||e.k==='tw'||e.k==='pen')).map(e=>({...e,id:String(e.id||uid()),pid:String(e.pid||''),x:+e.x||0,y:+e.y||0,res:RESL[e.res]?e.res:(e.k==='shot'?'save':undefined),type:e.k==='to'?(TO_TYPES.includes(e.type)?e.type:null):e.k==='tw'?(TW_TYPES.includes(e.type)?e.type:null):TYPES.includes(e.type)?e.type:TYPE_OLD[e.type]||null,zone:Number.isInteger(e.zone)&&e.zone>=0&&e.zone<ZN.length?e.zone:null,bl:isUnit(e.bl)?e.bl:Number.isInteger(e.bl)&&e.bl>=0&&e.bl<=5?e.bl:null,side:e.k==='pen'?(e.side==='opp'?'opp':'us'):undefined,code:e.k==='pen'&&PEN_CODES.includes(e.code)?e.code:undefined,reason:e.k==='pen'&&PEN_REASONS.includes(e.reason)?e.reason:undefined,drawn:e.k==='pen'&&e.drawn?String(e.drawn):undefined,ast:e.k==='shot'&&e.res==='goal'&&e.ast?String(e.ast):null,gk:e.gk?String(e.gk):null,on:Array.isArray(e.on)?e.on.map(String):null,blk:e.k==='oshot'&&e.res==='block'&&e.blk?String(e.blk):null,dfl:(e.k==='oshot'||e.k==='shot')&&['opp','us','unk'].includes(e.dfl)?e.dfl:null,dflp:(e.k==='oshot'||e.k==='shot')&&e.dfl==='us'&&e.dflp?String(e.dflp):null,dx:(e.k==='oshot'||e.k==='shot')&&e.dfl&&e.dx!=null?+e.dx:null,dy:(e.k==='oshot'||e.k==='shot')&&e.dfl&&e.dy!=null?+e.dy:null})):[]}}
+function normTeam(d){return{name:String(d&&d.name||'Mein Team'),players:Array.isArray(d&&d.players)?d.players.filter(p=>p&&p.id).map(p=>({id:String(p.id),first:String(p.first||''),last:String(p.last||''),nr:String(p.nr||''),pos:String(p.pos||''),aus:!!p.aus})):[]}}
+function normClub(r){return{id:String(r.id),first:String(r.first||''),last:String(r.last||''),pos:String(r.pos||''),home:r.home_team!=null?String(r.home_team):r.home!=null?String(r.home):null}}
+function normGame0(id,d){d=d||{};return{id:String(id),team:String(d.team||''),guests:Array.isArray(d.guests)?[...new Set(d.guests.map(String))]:[],nums:d.nums&&typeof d.nums==='object'?Object.fromEntries(Object.entries(d.nums).filter(([,v])=>/^\d{1,2}$/.test(String(v))).map(([k,v])=>[String(k),String(v)])):{},gk:d.gk?String(d.gk):null,opp:String(d.opp||'Gegner'),date:String(d.date||today()),season:String(d.season||seasonOf(d.date)),home:d.home!==false,oppBase:0,oppGoals:0,period:PER.includes(String(d.period))?String(d.period):'1',status:d.status==='done'?'done':'live',lineup:normLineup(d.lineup),luAll:Array.isArray(d.luAll)?[...new Set(d.luAll.map(String))]:null,onField:isUnit(d.onField)?d.onField:Math.min(5,Math.max(0,+d.onField||0)),created:+d.created||0,events:Array.isArray(d.events)?d.events.filter(e=>e&&(e.k==='fo'||e.k==='shot'||e.k==='ga'||e.k==='oshot'||e.k==='to'||e.k==='tw'||e.k==='pen')).map(e=>({...e,id:String(e.id||uid()),pid:String(e.pid||''),x:+e.x||0,y:+e.y||0,res:RESL[e.res]?e.res:(e.k==='shot'?'save':undefined),type:e.k==='to'?(TO_TYPES.includes(e.type)?e.type:null):e.k==='tw'?(TW_TYPES.includes(e.type)?e.type:null):TYPES.includes(e.type)?e.type:TYPE_OLD[e.type]||null,zone:Number.isInteger(e.zone)&&e.zone>=0&&e.zone<ZN.length?e.zone:null,bl:isUnit(e.bl)?e.bl:Number.isInteger(e.bl)&&e.bl>=0&&e.bl<=5?e.bl:null,side:e.k==='pen'?(e.side==='opp'?'opp':'us'):undefined,code:e.k==='pen'&&PEN_CODES.includes(e.code)?e.code:undefined,reason:e.k==='pen'&&PEN_REASONS.includes(e.reason)?e.reason:undefined,drawn:e.k==='pen'&&e.drawn?String(e.drawn):undefined,ast:e.k==='shot'&&e.res==='goal'&&e.ast?String(e.ast):null,gk:e.gk?String(e.gk):null,on:Array.isArray(e.on)?e.on.map(String):null,blk:e.k==='oshot'&&e.res==='block'&&e.blk?String(e.blk):null,dfl:(e.k==='oshot'||e.k==='shot')&&['opp','us','unk'].includes(e.dfl)?e.dfl:null,dflp:(e.k==='oshot'||e.k==='shot')&&e.dfl==='us'&&e.dflp?String(e.dflp):null,dx:(e.k==='oshot'||e.k==='shot')&&e.dfl&&e.dx!=null?+e.dx:null,dy:(e.k==='oshot'||e.k==='shot')&&e.dfl&&e.dy!=null?+e.dy:null})):[]}}
 const isGAev=e=>e.k==='ga'||(e.k==='oshot'&&e.res==='goal');
 const oppCount=g=>g.oppBase+g.events.filter(isGAev).length;
 function normGame(id,d){const g=normGame0(id,d),ga=g.events.filter(isGAev).length;g.oppBase=d&&d.oppBase!=null?Math.max(0,+d.oppBase||0):Math.max(0,(+(d&&d.oppGoals)||0)-ga);g.oppGoals=g.oppBase+ga;return g}
@@ -340,7 +351,7 @@ const goalies=()=>players().filter(p=>p.pos==='Torhüter');
 const curGk=g=>g.gk||g.lineup.slots.G1||(goalies()[0]||{}).id||null;
 const pend={},delIds={};
 function markDel(g,id){(delIds[g.id]||(delIds[g.id]=new Set())).add(id)}
-function saveTeam(){saveLocal();if(cur)queue('t:'+cur)}
+function saveTeam(){if(S.team&&S.team.players)S.team.players.forEach(r=>{const c=S.club[r.id];if(c){r.first=c.first;r.last=c.last;r.pos=c.pos}});saveLocal();if(cur)queue('t:'+cur)}
 function saveGame(g){g.oppGoals=oppCount(g);saveLocal();queue('g:'+g.id)}
 function dropGame(id){delete S.games[id];saveLocal();queue('g:'+id)}
 function queue(key){if(!sb||!canEdit())return;const p=pend[key]||(pend[key]={});clearTimeout(p.t);p.t=setTimeout(()=>flush(key),350);setSync('saving')}
@@ -365,7 +376,8 @@ async function flush(key){
 const SYNC={loading:'Lade Daten …',ok:'Synchronisiert – live auf allen Handys',saving:'Speichert …',offline:'Keine Verbindung – wird automatisch nachgeholt',denied:'Keine Berechtigung zum Speichern',ro:'Nur ansehen – du hast Leserechte'};
 function setSync(s){sync=s;const el=$('#sync');if(el)el.textContent=SYNC[!canEdit()&&s==='ok'?'ro':s]}
 async function loadAll(){
-  const [tm,t,g]=await Promise.all([sb.from('team_members').select('team_id,access').eq('user_id',me.id),sb.from('teams').select('id,name,sort,data'),sb.from('games').select('id,team_id,data')]);
+  const [tm,t,g,pc]=await Promise.all([sb.from('team_members').select('team_id,access').eq('user_id',me.id),sb.from('teams').select('id,name,sort,data'),sb.from('games').select('id,team_id,data'),sb.from('players').select('id,first,last,pos,home_team')]);
+  if(!pc.error){S.club={};for(const r of pc.data||[])S.club[r.id]=normClub(r);clubOk=true}
   if(tm.error||t.error||g.error){setSync('offline');return}
   acc={};for(const r of tm.data||[])acc[r.team_id]=r.access;
   const teams={};for(const r of t.data||[])teams[r.id]=pend['t:'+r.id]&&S.teams[r.id]?S.teams[r.id]:normTeamRow(r);S.teams=teams;
@@ -373,12 +385,13 @@ async function loadAll(){
   for(const r of g.data||[])if(!keep[r.id])keep[r.id]=normGame(r.id,{...r.data,team:r.team_id});
   S.games=keep;loaded=true;setCur(cur||localStorage.getItem('uh-cur'));saveLocal();render();if(!Object.keys(pend).length)setSync('ok');
 }
-let chan=null;
+let chan=null,clubOk=false;
 function subscribe(){
   if(chan)sb.removeChannel(chan);
   chan=sb.channel('uh-live')
     .on('postgres_changes',{event:'*',schema:'public',table:'games'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id||pend['g:'+id])return;
       if(m.eventType==='DELETE')delete S.games[id];else S.games[id]=normGame(id,{...m.new.data,team:m.new.team_id});saveLocal();render()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'players'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id)return;if(m.eventType==='DELETE')delete S.club[id];else S.club[id]=normClub(m.new);saveLocal();render()})
     .on('postgres_changes',{event:'*',schema:'public',table:'teams'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id||pend['t:'+id])return;
       if(m.eventType==='DELETE')delete S.teams[id];else S.teams[id]=normTeamRow(m.new);setCur(cur);saveLocal();render()})
     .subscribe();
@@ -402,7 +415,7 @@ async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   booted=true;
   if(session)await startSession();else render();
-  sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){me=null;S={team:EMPTY_T(),teams:{},games:{}};acc={};cur=null;loaded=false;if(chan){sb.removeChannel(chan);chan=null}V={...V,v:'home',auth:'login'};render()}});
+  sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){me=null;S={team:EMPTY_T(),teams:{},games:{},club:{}};acc={};cur=null;loaded=false;if(chan){sb.removeChannel(chan);chan=null}V={...V,v:'home',auth:'login'};render()}});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&MEMBER(me.role)){loadAll();if(isAdmin())loadMembers()}});
 }
 
@@ -440,6 +453,19 @@ function authView(){
   <p class="err" id="ferr"></p><button class="btn red wide" id="authbtn">${su?'Konto erstellen':'Anmelden'}</button></form>
   <p class="note" style="margin-top:16px">${su?'Nach der Registrierung gibt dich der Sportchef für dein Team frei.':'Passwort vergessen? Der Admin deines Teams kann es dir neu setzen.'}</p><div class="pad"></div></main></div>`;
 }
+async function mergePlayers(a,b){const rep=v=>v===b?a:v;let nt=0,ng=0;
+  for(const t of Object.values(S.teams)){const ib=t.players.findIndex(p=>p.id===b);if(ib<0)continue;if(t.players.some(p=>p.id===a))t.players.splice(ib,1);else t.players[ib].id=a;nt++;
+    await sb.from('teams').update({data:{players:clone(t.players)}}).eq('id',t.id)}
+  for(const g of Object.values(S.games)){let ch=false;
+    for(const e of g.events){for(const f of ['pid','ast','gk','blk','dflp','drawn'])if(e[f]===b){e[f]=a;ch=true}if(Array.isArray(e.on)&&e.on.includes(b)){e.on=[...new Set(e.on.map(rep))];ch=true}}
+    for(const k in g.lineup.slots)if(g.lineup.slots[k]===b){g.lineup.slots[k]=a;ch=true}
+    if(g.guests.includes(b)){g.guests=[...new Set(g.guests.map(rep))];ch=true}
+    if(g.nums[b]){if(!g.nums[a])g.nums[a]=g.nums[b];delete g.nums[b];ch=true}
+    if(g.luAll&&g.luAll.includes(b)){g.luAll=[...new Set(g.luAll.map(rep))];ch=true}
+    if(g.gk===b){g.gk=a;ch=true}
+    if(ch){ng++;g.oppGoals=oppCount(g);queueGame(g)}}
+  await sb.from('players').delete().eq('id',b);delete S.club[b];saveLocal();closeModal();toast(`Zusammengeführt: ${nt} Kader, ${ng} Spiele angepasst`)}
+function queueGame(g){saveLocal();const key='g:'+g.id,p=pend[key]||(pend[key]={});clearTimeout(p.t);p.t=setTimeout(()=>flush(key),350);setSync('saving')}
 function membersView(){
   const tl=teamList(),pend_=members.filter(m=>m.role==='pending'),accFor=(u,t)=>(memAcc.find(a=>a.user_id===u&&a.team_id===t)||{}).access||'';
   const row=m=>{const self=m.id===me.id;return `<li><div class="who"><b>${esc(m.first)} ${esc(m.last)}</b>${self?' <span class="mut">(du)</span>':''}<small>${esc(m.email||'')}</small></div>
@@ -452,6 +478,7 @@ function membersView(){
   ${pend_.length?`<section><h2>Neu – wartet auf Freigabe <span class="mut">${pend_.length}</span></h2><p class="note" style="margin:4px 0 0">Gib der Person Zugriff auf mindestens ein Team, dann ist sie freigegeben.</p><ul class="list mem" style="margin-top:10px">${pend_.map(row).join('')}</ul></section>`:''}
   <section><h2>Alle Mitglieder <span class="mut">${members.filter(m=>m.role!=='pending').length}</span></h2><ul class="list mem" style="margin-top:10px">${members.filter(m=>m.role!=='pending').map(row).join('')}</ul></section>
   <section><div class="sh"><h2>Teams <span class="mut">${tl.length}</span></h2><button class="btn sm" data-act="addTeam">+ Team</button></div><ul class="list mem">${tl.map(t=>`<li><div class="who"><b>${esc(t.name)}</b><small>${t.players.length} Spieler · ${Object.values(S.games).filter(g=>g.team===t.id).length} Spiele</small></div><span style="display:flex;gap:8px"><button class="btn ghost sm" data-act="renTeam" data-id="${esc(t.id)}">Umbenennen</button><button class="btn ghost sm" data-act="askDelTeam" data-id="${esc(t.id)}">Löschen</button></span></li>`).join('')}</ul></section>
+  <section><div class="sh"><h2>Spielerverzeichnis <span class="mut">${Object.keys(S.club).length}</span></h2><button class="btn sm" data-act="mergeSheet">Zusammenführen</button></div><p class="note" style="margin:0">Alle Spieler des Vereins. Wurde ein Spieler doppelt erfasst, führst du die beiden Einträge hier zusammen – alle Statistiken landen dann beim richtigen Spieler.</p></section>
   <section><p class="note">Neue Mitglieder registrieren sich selbst über den Link zur App und erscheinen dann oben unter «Neu». Ein Konto ganz löschen kannst du in Supabase unter Authentication › Users.</p></section><div class="pad"></div></main>`;
 }
 
@@ -462,7 +489,8 @@ function render(){
   if(V.v==='members'&&!isAdmin())V.v='home';
   if(V.v==='live'&&!canEdit())V.v='stats';
   if(V.v==='members'){$('#app').innerHTML=membersView();return}
-  const g=S.games[V.gid];if((V.v==='live'||V.v==='stats')&&!g)V.v='home';if(V.v==='player'&&!V.pid)V.v='home';
+  const g=S.games[V.gid];if((V.v==='live'||V.v==='stats')&&!g)V.v='home';
+  CUR_G=(V.v==='live'||V.v==='stats'||(V.v==='player'&&V.psc==='game'))&&g?g:null;if(V.v==='player'&&!V.pid)V.v='home';
   const a=$('#app');
   a.innerHTML=V.v==='live'?live(g):V.v==='stats'?gameStats(g):V.v==='season'?season():V.v==='player'?playerView():home();
   const f=$('#field');if(f)f.addEventListener('click',onField);
@@ -503,7 +531,7 @@ function home(){
   :`<div class="empty">${canEdit()?'Noch keine Spiele. Tippe auf + um ein Spiel zu erfassen.':'Noch keine Spiele erfasst.'}</div>`}
   </section>
   <section><div class="sh"><button class="kbtn" data-act="kader" aria-expanded="${!!V.kader}"><h2>Kader <span class="mut">${ps.length}</span></h2><span class="chev">${V.kader?'▴':'▾'}</span></button>${canEdit()?'<button class="btn sm" data-act="addPlayer">+ Spieler</button>':''}</div>
-  ${!V.kader?'':ps.length?`<ul class="list">${ps.map(p=>`<li data-act="openPlayer" data-id="${esc(p.id)}" data-sc="season"><span class="nr">${esc(p.nr)}</span><span class="nm">${esc(p.first)} <b>${esc(p.last)}</b></span><span class="pos">${esc(p.pos)}</span></li>`).join('')}</ul>`
+  ${!V.kader?'':ps.length?`<ul class="list">${ps.map(p=>`<li data-act="openPlayer" data-id="${esc(p.id)}" data-sc="season"><span class="nr">${esc(p.nr)}</span><span class="nm">${esc(p.first)} <b>${esc(p.last)}</b>${p.aus?`<span class="ausb">Aushilfe${p.home&&S.teams[p.home]?' · '+esc(S.teams[p.home].name):''}</span>`:''}</span><span class="pos">${esc(p.pos)}</span></li>`).join('')}</ul>`
   :`<div class="empty">${canEdit()?'Noch keine Spieler. Erfasse deinen Kader mit «+ Spieler».':'Noch keine Spieler erfasst.'}</div>`}
   </section><div class="pad"></div></main>
   ${canEdit()?'<button class="fab" data-act="newGame" aria-label="Neues Spiel erfassen">+</button>':''}`;
@@ -536,7 +564,10 @@ function live(g){
     const used=new Set(activeSlots(g).map(([,v])=>v)),free=players().filter(p=>!used.has(p.id));
     body=`<div class="sh"><h2>Aufstellung</h2><div class="stepper">Blöcke <button data-act="blocks" data-d="-1" aria-label="Block entfernen">−</button><b>${g.lineup.blocks}</b><button data-act="blocks" data-d="1" aria-label="Block hinzufügen">+</button></div></div>
     <p class="note" style="margin:0">Tippe auf eine Position, um einen Spieler einzuteilen. Spieler aus der Aufstellung erscheinen beim Erfassen zuerst, mit Blocknummer.</p>
-    ${lineupHtml(g,true)}<section><h2>Nicht eingeteilt <span class="mut">${free.length}</span></h2><p style="margin:8px 0 0">${free.map(p=>`#${esc(p.nr)} ${esc(short(p))}`).join(' · ')||'<span class="mut">Alle Spieler sind eingeteilt.</span>'}</p></section>`;
+    ${lineupHtml(g,true)}<section><div class="sh"><h2>Aushilfen & Nummern</h2></div><p class="note" style="margin:0 0 10px">Spieler aus anderen Teams für dieses Spiel einsetzen oder für dieses Spiel eine andere Nummer vergeben.</p>
+    ${(g.guests||[]).length||Object.keys(g.nums).length?`<ul class="list">${[...new Set([...(g.guests||[]),...Object.keys(g.nums)])].map(id=>{const p=pl(id),isG=(g.guests||[]).includes(id);return `<li><span class="nr">${esc(p.nr)}</span><span class="nm" data-act="gameNr" data-id="${esc(id)}" role="button">${esc(p.first)} <b>${esc(p.last)}</b><small style="display:block;color:var(--mut);font-size:13px">${isG?'Aushilfe'+(p.home&&S.teams[p.home]?' · '+esc(S.teams[p.home].name):''):'Nummer nur in diesem Spiel'}</small></span>${isG?`<button class="btn ghost sm" data-act="rmGuest" data-id="${esc(id)}">Entfernen</button>`:''}</li>`}).join('')}</ul>`:''}
+    <div class="acts" style="margin-top:10px"><button class="btn ghost" data-act="addGuest">+ Aushilfe</button><button class="btn ghost" data-act="pickNr">Nummer ändern</button></div></section>
+    <section><h2>Nicht eingeteilt <span class="mut">${free.length}</span></h2><p style="margin:8px 0 0">${free.map(p=>`#${esc(p.nr)} ${esc(short(p))}`).join(' · ')||'<span class="mut">Alle Spieler sind eingeteilt.</span>'}</p></section>`;
   }else{
     body=ev.length?`<p class="note" style="margin:0 0 10px">Tippe auf einen Eintrag, um ihn zu ändern oder zu löschen.</p><button class="btn ghost wide" data-act="undo">Letzten Eintrag rückgängig</button><ul class="evl" style="margin-top:10px">${ev.slice().reverse().map(e=>{const p=pl(e.pid),bt=isUnit(e.bl)?' · '+UL(e.bl):e.bl?' · Block '+e.bl:e.bl===0?' · Über-/Unterzahl':'';if(e.k==='pen'){const pp=e.pid?pl(e.pid):null,dp=e.drawn?pl(e.drawn):null;return `<li><span class="p">${esc(e.p||'')}</span><span class="ico ${e.side==='us'?'lost':'goal'}"></span><span class="t" data-act="editEv" data-id="${esc(e.id)}" role="button" title="Eintrag ändern">Strafe ${e.side==='us'?esc(S.team.name):'Gegner'} · ${PEN_L[e.code]||''}${e.reason?' · '+esc(e.reason):''}${e.side==='us'?(pp?`<br><span class="pos">#${esc(pp.nr)} ${esc(short(pp))}</span>`:'<br><span class="pos">Bankstrafe</span>'):dp?`<br><span class="pos">Herausgeholt von #${esc(dp.nr)} ${esc(short(dp))}</span>`:''}</span><button data-act="delEv" data-id="${esc(e.id)}" aria-label="Eintrag löschen">×</button></li>`}if(e.k==='to'||e.k==='tw'){const tp=e.pid?pl(e.pid):null;return `<li><span class="p">${esc(e.p||'')}</span><span class="ico ${e.k==='to'?'tov':'goal'}"></span><span class="t" data-act="editEv" data-id="${esc(e.id)}" role="button" title="Eintrag ändern">${BALL[e.k].one} · ${THIRDS.find(x=>x[0]===thirdOf(+e.y))[1]}${e.type?' · '+esc(e.type):''}${bt}${tp?`<br><span class="pos">#${esc(tp.nr)} ${esc(short(tp))}</span>`:''}</span><button data-act="delEv" data-id="${esc(e.id)}" aria-label="Eintrag löschen">×</button></li>`}if(e.k==='oshot'){const gkp=e.gk?pl(e.gk):null;return `<li><span class="p">${esc(e.p||'')}</span><span class="ico ${e.res==='goal'?'lost':'opp'}"></span><span class="t" data-act="editEv" data-id="${esc(e.id)}" role="button" title="Eintrag ändern">Gegner-Schuss · ${esc(RESL[e.res])}${e.type?' · '+esc(e.type):''}${e.zone!=null?' · '+ZN[e.zone]:''}${e.dfl?' · abgelenkt von '+(e.dfl==='opp'?'Gegenspieler':e.dfl==='us'?(e.dflp?'#'+esc(pl(e.dflp).nr)+' '+esc(short(pl(e.dflp))):'unserem Spieler'):'unbekannt'):''}${e.blk?' · geblockt von '+(e.blk==='opp'?'Gegenspieler':'#'+esc(pl(e.blk).nr)+' '+esc(short(pl(e.blk)))):''}${bt}${gkp?`<br><span class="pos">Im Tor: #${esc(gkp.nr)} ${esc(short(gkp))}</span>`:''}</span><button data-act="delEv" data-id="${esc(e.id)}" aria-label="Eintrag löschen">×</button></li>`}if(e.k==='ga')return `<li><span class="p">${esc(e.p||'')}</span><span class="ico lost"></span><span class="t" data-act="editEv" data-id="${esc(e.id)}" role="button" title="Eintrag ändern">Gegentor${bt}</span><button data-act="delEv" data-id="${esc(e.id)}" aria-label="Eintrag löschen">×</button></li>`;const txt=e.k==='fo'?`Bully ${e.w?'gewonnen':'verloren'}`:`Schuss · ${esc(RESL[e.res])}${e.type?' · '+esc(e.type):''}${e.zone!=null?' · '+ZN[e.zone]:''}${e.ast?' · Assist #'+esc(pl(e.ast).nr)+' '+esc(short(pl(e.ast))):''}${e.dfl?' · abgelenkt von '+(e.dfl==='opp'?'Gegenspieler':e.dfl==='us'?(e.dflp?'#'+esc(pl(e.dflp).nr)+' '+esc(short(pl(e.dflp))):'Mitspieler'):'unbekannt'):''}${bt}`;return `<li><span class="p">${esc(e.p||'')}</span><span class="ico ${e.k==='fo'?(e.w?'':'lost'):(e.res==='goal'?'goal':'')}"></span><span class="t" data-act="editEv" data-id="${esc(e.id)}" role="button" title="Eintrag ändern">${txt}<br><span class="pos">#${esc(p.nr)} ${esc(short(p))}</span></span><button data-act="delEv" data-id="${esc(e.id)}" aria-label="Eintrag löschen">×</button></li>`}).join('')}</ul>`:'<div class="empty">Noch keine Einträge in diesem Spiel.</div>';
   }
@@ -696,12 +727,14 @@ function playerView(){
   const p=pl(V.pid),exists=S.team.players.some(x=>x.id===V.pid);let games,sub,extra='';
   if(V.psc==='game'&&S.games[V.gid]){const g=S.games[V.gid];games=[g];sub=`Spiel gegen ${esc(g.opp)} · ${fmtDate(g.date)} · ${usGoals(g)}:${g.oppGoals}`;
     extra=`<section><button class="btn ghost wide" data-act="openPlayer" data-id="${esc(V.pid)}" data-sc="season" data-s="${esc(g.season)}">Ganze Saison ${esc(g.season)} ansehen</button></section>`}
-  else{V.psc='season';const all=gamesSorted(),ss=[...new Set([curSeason(),...all.map(g=>g.season)])].sort().reverse();
-    games=all.filter(g=>g.season===V.season&&played(g,V.pid));sub=`Saison ${esc(V.season)} · ${games.length} ${games.length===1?'Spiel':'Spiele'}`;
-    extra=`<section style="padding-bottom:0"><div class="chips">${ss.map(s=>`<button class="chip ${s===V.season?'on':''}" data-act="pickSeason" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></section>`}
-  const per=games.length&&V.psc==='season'?`<section><h2>Alle Spiele</h2><p class="note" style="margin:2px 0 0">Tippe auf ein Spiel für die Einzelansicht.</p><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Datum</th><th>Gegner</th><th>T</th><th>A</th><th>+/−</th><th>S</th><th>aT</th><th>Bully</th></tr></thead><tbody>${games.map(g=>{const c=calc([g],V.pid).t;return `<tr data-act="openPlayer" data-id="${esc(V.pid)}" data-sc="game" data-g="${esc(g.id)}"><td>${fmtDate(g.date)}</td><td>${esc(g.opp)} ›</td><td>${c.g}</td><td>${c.a}</td><td class="${pmCls(c.pm)}">${fpm(c.pm)}</td><td>${c.sh}</td><td>${c.on}</td><td>${c.fw+c.fl?c.fw+':'+c.fl:'–'}</td></tr>`}).join('')}</tbody></table></div></section>`:'';
+  else{V.psc='season';const multi=Object.values(S.games).some(g=>g.team!==cur&&played(g,V.pid));if(!multi)V.pall=false;
+    const all=V.pall?Object.values(S.games).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.created||0)-(a.created||0)):gamesSorted(),ss=[...new Set([curSeason(),...all.map(g=>g.season)])].sort().reverse();
+    games=all.filter(g=>g.season===V.season&&played(g,V.pid));sub=`Saison ${esc(V.season)} · ${games.length} ${games.length===1?'Spiel':'Spiele'}${V.pall?' · alle Teams':' · '+esc(S.team.name)}`;
+    extra=`<section style="padding-bottom:0">${multi?`<div class="side" style="margin-bottom:10px"><button class="${V.pall?'':'on'}" data-act="pall" data-v="0">Nur ${esc(S.team.name)}</button><button class="${V.pall?'on':''}" data-act="pall" data-v="1">Alle Teams</button></div>`:''}<div class="chips">${ss.map(s=>`<button class="chip ${s===V.season?'on':''}" data-act="pickSeason" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></section>
+    ${V.pall&&games.length?(()=>{const bt={};games.forEach(g=>(bt[g.team]=bt[g.team]||[]).push(g));return `<section><h2>Pro Team</h2><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Team</th><th>Nr</th><th>Sp.</th><th>T</th><th>A</th><th>P</th><th>Punkte</th></tr></thead><tbody>${Object.entries(bt).sort((a,b)=>((S.teams[a[0]]||{}).sort||0)-((S.teams[b[0]]||{}).sort||0)).map(([tid,gs])=>{const c=calc(gs,V.pid).t,sc=scoreGames(gs).find(x=>x.id===V.pid)||{t:0},tn=S.teams[tid],r=tn&&tn.players.find(x=>x.id===V.pid),gn=[...new Set(gs.map(g=>g.nums[V.pid]).filter(Boolean))];return `<tr><td><b>${esc(tn?tn.name:'?')}</b></td><td>${esc([r?r.nr:null,...gn].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(', ')||'–')}</td><td>${gs.length}</td><td>${c.g}</td><td>${c.a}</td><td><b>${c.g+c.a}</b></td><td>${sc.t}</td></tr>`}).join('')}</tbody></table></div></section>`})():''}`}
+  const per=games.length&&V.psc==='season'?`<section><h2>Alle Spiele</h2><p class="note" style="margin:2px 0 0">Tippe auf ein Spiel für die Einzelansicht.</p><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Datum</th><th>Gegner</th><th>T</th><th>A</th><th>+/−</th><th>S</th><th>aT</th><th>Bully</th></tr></thead><tbody>${games.map(g=>{const c=calc([g],V.pid).t;return `<tr data-act="openPlayer" data-id="${esc(V.pid)}" data-sc="game" data-g="${esc(g.id)}"><td>${fmtDate(g.date)}</td><td>${V.pall&&S.teams[g.team]?`<small class="mut">${esc(S.teams[g.team].name)}</small> `:''}${esc(g.opp)} ›</td><td>${c.g}</td><td>${c.a}</td><td class="${pmCls(c.pm)}">${fpm(c.pm)}</td><td>${c.sh}</td><td>${c.on}</td><td>${c.fw+c.fl?c.fw+':'+c.fl:'–'}</td></tr>`}).join('')}</tbody></table></div></section>`:'';
   return `<header class="top"><div class="wrap"><div class="row"><button class="btn ghost sm" data-act="back">‹ Zurück</button>${exists&&canEdit()?`<button class="btn ghost sm" data-act="editPlayer" data-id="${esc(p.id)}">Bearbeiten</button>`:''}</div>
-  <div class="kick" style="margin-top:14px">#${esc(p.nr)}${p.pos?' · '+esc(p.pos):''}</div><h1>${esc(p.first)} ${esc(p.last)}</h1><div class="sub">${sub}</div></div></header>
+  <div class="kick" style="margin-top:14px">${(()=>{const tn=teamNrs(V.pid);return tn.length?tn.map(x=>`${esc(x.t.name)} #${esc(x.nr)}`).join(' · '):'#'+esc(p.nr)})()}${p.pos?' · '+esc(p.pos):''}${p.home&&S.teams[p.home]?' · Stammteam '+esc(S.teams[p.home].name):''}</div><h1>${esc(p.first)} ${esc(p.last)}</h1><div class="sub">${sub}</div></div></header>
   <main class="wrap">${V.psc==='season'?extra:''}${games.length?playerScore(games,V.pid,V.psc==='season'?'season':'game')+statsBlock(games,'cp',{pid:V.pid,gp:V.psc==='season'?games.length:null})+per:'<section><div class="empty">Noch keine Daten für diesen Spieler in dieser Saison.</div></section>'}${V.psc==='game'?extra:''}<div class="pad"></div></main>`;
 }
 function gameStats(g){
@@ -727,14 +760,34 @@ function season(){
 function modal(html){const m=$('#modal');m.innerHTML=`<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">${html}</div>`;m.hidden=false;const i=m.querySelector('input.in');if(i&&!('ontouchstart' in window))i.focus()}
 function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML='';draft=null;render()}
 const head=t=>`<div class="shead"><h3>${t}</h3><button type="button" class="x" data-act="close" aria-label="Schliessen">×</button></div>`;
-function playerForm(p){
-  return `<form data-act="savePlayer" data-id="${p?esc(p.id):''}" novalidate>${head(p?'Spieler bearbeiten':'Neuer Spieler')}
+function playerForm(p){const r=p?rosterE(p.id):null,c=p?S.club[p.id]:null,home=c?c.home:(p?cur:cur);
+  return `<form data-act="savePlayer" data-id="${p?esc(p.id):''}" novalidate>${head(p?'Spieler bearbeiten':'Neuen Spieler anlegen')}
   <div class="g2"><label class="f"><span>Vorname</span><input class="in" name="first" value="${p?esc(p.first):''}" autocomplete="off" maxlength="40"></label><label class="f"><span>Nachname</span><input class="in" name="last" value="${p?esc(p.last):''}" autocomplete="off" maxlength="40"></label></div>
-  <label class="f" style="max-width:160px"><span>Nummer</span><input class="in" name="nr" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${p?esc(p.nr):''}"></label>
   <div class="lab">Position</div><div class="chips">${POS.map(x=>`<label class="rc"><input type="radio" name="pos" value="${x}" ${(p?p.pos:'Flügel')===x?'checked':''}><span class="chip">${x}</span></label>`).join('')}</div>
+  <label class="f" style="margin-top:14px"><span>Stammteam</span><select class="in" name="home">${teamList().map(t=>`<option value="${esc(t.id)}" ${home===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}<option value="" ${p&&!home?'selected':''}>– kein Stammteam –</option></select></label>
+  <p class="note" style="margin:-6px 0 14px">Name, Position und Stammteam gelten im ganzen Verein.</p>
+  <div class="g2"><label class="f"><span>Nummer in ${esc(S.team.name)}</span><input class="in" name="nr" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${r?esc(r.nr):''}"></label>
+  <div><div class="lab" style="margin-top:0">Rolle in ${esc(S.team.name)}</div><div class="chips"><label class="rc"><input type="radio" name="aus" value="0" ${!r||!r.aus?'checked':''}><span class="chip">Stamm</span></label><label class="rc"><input type="radio" name="aus" value="1" ${r&&r.aus?'checked':''}><span class="chip">Aushilfe</span></label></div></div></div>
+  ${p&&teamNrs(p.id).length>1?`<p class="note">In anderen Teams: ${teamNrs(p.id).filter(x=>x.t.id!==cur).map(x=>`${esc(x.t.name)} #${esc(x.nr)}`).join(' · ')}</p>`:''}
   <p class="err" id="ferr"></p>
-  <div class="acts">${p?`<button type="button" class="btn ghost" data-act="askDelPlayer" data-id="${esc(p.id)}">Löschen</button>`:''}<button class="btn red">Speichern</button></div></form>`;
+  <div class="acts">${p&&r?`<button type="button" class="btn ghost" data-act="askDelPlayer" data-id="${esc(p.id)}">Aus Kader entfernen</button>`:''}<button class="btn red">Speichern</button></div></form>`;
 }
+function addSheet(mode){V.addMode=mode;const g=S.games[V.gid];
+  modal(`${head(mode==='guest'?'Aushilfe für dieses Spiel':'Spieler zum Kader hinzufügen')}<label class="f"><span>Spieler im Verein suchen</span><input class="in" id="psearch" autocomplete="off" placeholder="Name oder Nummer"></label><div id="pres"></div>
+  ${mode==='guest'?'':`<div class="acts"><button class="btn ghost wide" data-act="newPlayer">Neuen Spieler anlegen</button></div>`}`);renderSearch()}
+function renderSearch(){const q=($('#psearch')||{}).value||'',g=S.games[V.gid],ql=q.trim().toLowerCase();
+  const inR=new Set(S.team.players.map(p=>p.id)),gu=new Set(V.addMode==='guest'&&g?g.guests:[]);
+  const list=Object.values(S.club).filter(c=>!inR.has(c.id)&&!gu.has(c.id)).filter(c=>!ql||(c.first+' '+c.last).toLowerCase().includes(ql)||teamNrs(c.id).some(x=>x.nr===ql)).sort((a,b)=>a.last.localeCompare(b.last)||a.first.localeCompare(b.first)).slice(0,40);
+  const el=$('#pres');if(!el)return;
+  el.innerHTML=list.length?`<ul class="list srch">${list.map(c=>`<li data-act="pickClub" data-id="${esc(c.id)}"><span class="nm">${esc(c.first)} <b>${esc(c.last)}</b><small>${c.home&&S.teams[c.home]?'Stammteam '+esc(S.teams[c.home].name):'kein Stammteam'}${teamNrs(c.id).length?' · '+teamNrs(c.id).map(x=>`${esc(x.t.name)} #${esc(x.nr)}`).join(', '):''}</small></span><span class="pos">${esc(c.pos)}</span><span class="chev">›</span></li>`).join('')}</ul>`
+    :`<p class="note">${Object.keys(S.club).length?'Kein passender Spieler gefunden.':clubOk?'Noch keine Spieler im Verzeichnis.':'Das Spielerverzeichnis ist noch nicht eingerichtet (update-spieler.sql ausführen).'}</p>`}
+function nrSheet(pid,mode){const p=pl(pid),g=S.games[V.gid],cn=mode==='guest'||mode==='game'?(g&&g.nums[pid])||'':'';
+  modal(`<form data-act="${mode==='roster'?'saveRosterAdd':'saveGameNr'}" data-id="${esc(pid)}" novalidate>${head(esc(p.first)+' '+esc(p.last))}
+  <p class="note" style="margin-top:0">${mode==='roster'?`Zum Kader von ${esc(S.team.name)} hinzufügen.`:mode==='guest'?'Spielt in diesem Spiel als Aushilfe mit.':'Abweichende Nummer nur für dieses Spiel.'}${p.home&&S.teams[p.home]?` Stammteam: ${esc(S.teams[p.home].name)}.`:''}</p>
+  <label class="f" style="max-width:200px"><span>${mode==='roster'?'Nummer in '+esc(S.team.name):'Nummer in diesem Spiel'}</span><input class="in" name="nr" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="${esc(cn)}"></label>
+  ${mode==='roster'?`<div class="lab">Rolle</div><div class="chips"><label class="rc"><input type="radio" name="aus" value="0" ${p.home===cur?'checked':''}><span class="chip">Stamm</span></label><label class="rc"><input type="radio" name="aus" value="1" ${p.home!==cur?'checked':''}><span class="chip">Aushilfe</span></label></div>`:''}
+  ${mode==='game'?'<p class="note">Leer lassen = normale Kadernummer.</p>':''}
+  <p class="err" id="ferr"></p><div class="acts">${mode==='guest-edit'?'':''}<button class="btn red">${mode==='roster'?'Hinzufügen':'Speichern'}</button></div></form>`)}
 const lastLineup=()=>gamesSorted().find(hasLineup);
 const lastBlocks=()=>{const l=lastLineup();return l?l.lineup.blocks:3};
 function gameForm(){
@@ -804,21 +857,25 @@ function onField(e){
 }
 
 /* ---------- Aktionen ---------- */
-function savePlayer(f){
-  const fd=new FormData(f),first=String(fd.get('first')||'').trim(),last=String(fd.get('last')||'').trim(),nr=String(fd.get('nr')||'').trim(),pos=String(fd.get('pos')||'Flügel');
+async function savePlayer(f){
+  const fd=new FormData(f),first=String(fd.get('first')||'').trim(),last=String(fd.get('last')||'').trim(),nr=String(fd.get('nr')||'').trim(),pos=String(fd.get('pos')||'Flügel'),home=String(fd.get('home')||'')||null,aus=fd.get('aus')==='1';
   const err=m=>{$('#ferr').textContent=m};
   if(!first||!last)return err('Bitte Vor- und Nachname eingeben.');
   if(!/^\d{1,2}$/.test(nr))return err('Bitte eine Nummer von 0 bis 99 eingeben.');
-  const id=f.dataset.id;
-  if(S.team.players.some(p=>p.nr===nr&&p.id!==id))return err(`Die Nummer ${nr} ist schon vergeben.`);
-  const p=S.team.players.find(p=>p.id===id);
-  if(p)Object.assign(p,{first,last,nr,pos});else S.team.players.push({id:uid(),first,last,nr,pos});
-  saveTeam();closeModal();toast(p?'Spieler gespeichert':'Spieler hinzugefügt');
+  let id=f.dataset.id;const isNew=!id;
+  if(S.team.players.some(p=>p.nr===nr&&p.id!==id))return err(`Die Nummer ${nr} ist in ${S.team.name} schon vergeben.`);
+  if(isNew){const dup=Object.values(S.club).find(c=>c.first.toLowerCase()===first.toLowerCase()&&c.last.toLowerCase()===last.toLowerCase());
+    if(dup)return err(`${first} ${last} gibt es schon im Verein${dup.home&&S.teams[dup.home]?' ('+S.teams[dup.home].name+')':''}. Bitte über «Spieler hinzufügen» suchen und auswählen.`);id=uid()}
+  const row={id,first,last,pos,home_team:home};
+  if(clubOk){const {error}=await sb.from('players').upsert(row);if(error)return err('Speichern fehlgeschlagen: '+error.message)}
+  S.club[id]=normClub(row);
+  const r=rosterE(id);if(r)Object.assign(r,{first,last,pos,nr,aus});else S.team.players.push({id,first,last,nr,pos,aus});
+  saveTeam();closeModal();toast(isNew?'Spieler angelegt':'Spieler gespeichert');
 }
 function startGame(f){
   const fd=new FormData(f),opp=String(fd.get('opp')||'').trim();
   if(!opp){$('#ferr').textContent='Bitte den Gegner eingeben.';return}
-  const date=String(fd.get('date')||today()),g={id:'g'+uid(),team:cur,opp,date,season:String(fd.get('season')||'').trim()||seasonOf(date),home:fd.get('home')!=='0',oppBase:0,oppGoals:0,period:'1',status:'live',created:Date.now(),events:[]};
+  const date=String(fd.get('date')||today()),g={id:'g'+uid(),team:cur,guests:[],nums:{},opp,date,season:String(fd.get('season')||'').trim()||seasonOf(date),home:fd.get('home')!=='0',oppBase:0,oppGoals:0,period:'1',status:'live',created:Date.now(),events:[]};
   const ll=lastLineup(),ids=new Set(S.team.players.map(p=>p.id));g.lineup=normLineup(ll?ll.lineup:null);g.lineup.blocks=Math.min(5,Math.max(1,+fd.get('blocks')||3));
   for(const k in g.lineup.slots)if(!ids.has(g.lineup.slots[k]))delete g.lineup.slots[k];
   S.games[g.id]=g;saveGame(g);V={...V,v:'live',gid:g.id,tab:'line',sel:null};closeModal();scrollTo(0,0);
@@ -828,8 +885,8 @@ function copySummary(g){
   const txt=`${S.team.name} – ${g.opp} ${usGoals(g)}:${g.oppGoals} (${fmtDate(g.date)})\nSchüsse ${t.sh}, aufs Tor ${t.on}, Tore ${t.g}, Bully ${t.fw}:${t.fl} (${pct(t.fw,t.fw+t.fl)})\n`+rows.map(r=>{const p=pl(r.id);return `#${p.nr} ${short(p)}: ${r.g} Tore, ${r.a} Assists, +/− ${fpm(r.pm)}, ${r.sh} Schüsse${r.fw+r.fl?`, Bully ${r.fw}:${r.fl}`:''}`}).join('\n');
   navigator.clipboard.writeText(txt).then(()=>toast('Kopiert'),()=>toast('Kopieren nicht möglich'));
 }
-const EDIT=new Set(['editTeam','saveName','addPlayer','editPlayer','savePlayer','askDelPlayer','delPlayer','newGame','startGame','period','opp','gab','saveGA','onf','fsel','fo','d','saveShot','undo','delEv','finish','resume','askDelGame','delGame','blocks','slot','assign','gk','saveTo','editEv','saveFo','saveGaE','delEvSheet','pen','savePen']);
-const ADMIN=new Set(['members','refreshMembers','setRole','askPw','setPw','setAcc','addTeam','saveNewTeam','renTeam','saveTeamName','askDelTeam','delTeam']);
+const EDIT=new Set(['editTeam','saveName','addPlayer','editPlayer','savePlayer','askDelPlayer','delPlayer','newGame','startGame','period','opp','gab','saveGA','onf','fsel','fo','d','saveShot','undo','delEv','finish','resume','askDelGame','delGame','blocks','slot','assign','gk','saveTo','editEv','saveFo','saveGaE','delEvSheet','pen','savePen','newPlayer','pickClub','addGuest','gameNr','pickNr','saveRosterAdd','saveGameNr','rmGuest']);
+const ADMIN=new Set(['mergeSheet','doMerge','askMerge','members','refreshMembers','setRole','askPw','setPw','setAcc','addTeam','saveNewTeam','renTeam','saveTeamName','askDelTeam','delTeam']);
 async function authAct(a,el){
   const fd=new FormData(el),email=String(fd.get('email')||'').trim(),pw=String(fd.get('pw')||''),err=m=>{$('#ferr').textContent=m},btn=$('#authbtn');
   if(!email||!pw)return err('Bitte E-Mail und Passwort eingeben.');
@@ -850,11 +907,26 @@ function act(a,d,el){
     case 'home':V.secF=null;V.v='home';render();scrollTo(0,0);break;
     case 'editTeam':modal(`<form data-act="saveName" novalidate>${head('Teamname')}<label class="f"><span>Name</span><input class="in" name="name" maxlength="60" value="${esc(S.team.name)}"></label><div class="acts"><button class="btn red">Speichern</button></div></form>`);break;
     case 'saveName':{const n=String(new FormData(el).get('name')||'').trim();if(n){S.team.name=n;saveTeam()}closeModal();break}
-    case 'addPlayer':modal(playerForm(null));break;
-    case 'editPlayer':modal(playerForm(S.team.players.find(p=>p.id===d.id)));break;
+    case 'addPlayer':addSheet('roster');break;
+    case 'newPlayer':modal(playerForm(null));break;
+    case 'pickClub':nrSheet(d.id,V.addMode==='guest'?'guest':'roster');break;
+    case 'addGuest':addSheet('guest');break;
+    case 'gameNr':V.addMode=(g.guests||[]).includes(d.id)?'guest':null;nrSheet(d.id,V.addMode?'guest':'game');break;
+    case 'pickNr':{V.addMode=null;modal(`${head('Nummer für dieses Spiel ändern')}<div class="pgrid">${players().map(p=>`<button class="pchip" data-act="gameNr" data-id="${esc(p.id)}"><b>${esc(p.nr)}</b><span>${esc(p.last)}</span></button>`).join('')}</div>`);break}
+    case 'saveRosterAdd':{const fd=new FormData(el),nr=String(fd.get('nr')||'').trim(),aus=fd.get('aus')==='1',id=el.dataset.id;
+      if(!/^\d{1,2}$/.test(nr)){$('#ferr').textContent='Bitte eine Nummer von 0 bis 99 eingeben.';break}
+      if(S.team.players.some(p=>p.nr===nr)){$('#ferr').textContent=`Die Nummer ${nr} ist in ${S.team.name} schon vergeben.`;break}
+      const c=S.club[id]||{};S.team.players.push({id,first:c.first||'',last:c.last||'',pos:c.pos||'',nr,aus});saveTeam();closeModal();toast(`${c.first||''} ${c.last||''} ist jetzt im Kader`);break}
+    case 'saveGameNr':{const nr=String(new FormData(el).get('nr')||'').trim(),id=el.dataset.id,isG=V.addMode==='guest'&&!(g.guests||[]).includes(id)||(g.guests||[]).includes(id);
+      if(nr&&!/^\d{1,2}$/.test(nr)){$('#ferr').textContent='Bitte eine Nummer von 0 bis 99 eingeben.';break}
+      if(isG&&!nr){$('#ferr').textContent='Bitte eine Nummer für die Aushilfe eingeben.';break}
+      if(nr&&players().some(p=>p.id!==id&&p.nr===nr)){$('#ferr').textContent=`Die Nummer ${nr} trägt in diesem Spiel schon jemand.`;break}
+      if(isG&&!g.guests.includes(id))g.guests.push(id);if(nr)g.nums[id]=nr;else delete g.nums[id];V.addMode=null;saveGame(g);closeModal();toast(isG?'Aushilfe hinzugefügt':'Nummer gespeichert');break}
+    case 'rmGuest':{g.guests=g.guests.filter(x=>x!==d.id);delete g.nums[d.id];for(const k in g.lineup.slots)if(g.lineup.slots[k]===d.id)delete g.lineup.slots[k];saveGame(g);render();toast('Aushilfe entfernt');break}
+    case 'editPlayer':modal(playerForm(pl(d.id)));break;
     case 'savePlayer':savePlayer(el);break;
-    case 'askDelPlayer':confirmBox('Spieler löschen?','Bereits erfasste Statistiken bleiben erhalten und erscheinen als „Gelöschter Spieler“.','delPlayer',d.id);break;
-    case 'delPlayer':S.team.players=S.team.players.filter(p=>p.id!==d.id);if(V.pid===d.id)V.v='home';saveTeam();closeModal();toast('Spieler gelöscht');break;
+    case 'askDelPlayer':confirmBox('Aus dem Kader entfernen?','Der Spieler bleibt im Spielerverzeichnis des Vereins, und alle bisherigen Statistiken bleiben erhalten. Du kannst ihn jederzeit wieder hinzufügen.','delPlayer',d.id);break;
+    case 'delPlayer':S.team.players=S.team.players.filter(p=>p.id!==d.id);if(V.pid===d.id)V.v='home';saveTeam();closeModal();toast('Aus Kader entfernt');break;
     case 'newGame':modal(gameForm());break;
     case 'startGame':startGame(el);break;
     case 'openGame':V.secF=null;if(S.games[d.id]){V.gid=d.id;V.v=S.games[d.id].status==='live'?'live':'stats';V.tab='shot';render();scrollTo(0,0)}break;
@@ -870,7 +942,7 @@ function act(a,d,el){
     case 'saveGA':{if(draft.bl==null){$('#serr').textContent='Bitte wählen, welcher Block auf dem Feld war.';break}g.events.push(stamp(g,{id:uid(),k:'ga',bl:draft.bl,gk:curGk(g),p:g.period,ts:Date.now()}));saveGame(g);closeModal();toast('Gegentor erfasst');break}
     case 'onf':{const b=parseUnit(d.v);g.onField=g.onField===b?0:b;saveGame(g);render();break}
     case 'fsel':V.sel=d.id;render();break;
-    case 'fo':{if(!V.sel||!S.team.players.some(p=>p.id===V.sel)){toast('Zuerst Spieler wählen');break}const w=d.w==='1';g.events.push(stamp(g,{id:uid(),k:'fo',pid:V.sel,w,bl:g.onField||blockNum(g,V.sel)||null,p:g.period,ts:Date.now()}));saveGame(g);render();toast(`Bully ${w?'gewonnen':'verloren'} · #${pl(V.sel).nr}`);break}
+    case 'fo':{if(!V.sel||!players().some(p=>p.id===V.sel)){toast('Zuerst Spieler wählen');break}const w=d.w==='1';g.events.push(stamp(g,{id:uid(),k:'fo',pid:V.sel,w,bl:g.onField||blockNum(g,V.sel)||null,p:g.period,ts:Date.now()}));saveGame(g);render();toast(`Bully ${w?'gewonnen':'verloren'} · #${pl(V.sel).nr}`);break}
     case 'd':{let v=d.v;if(d.k==='zone')v=+v;if(v==='__none')v=null;const D=draft;if(d.k==='bl'){D.bl=parseUnit(v);D.blT=true;sheetR();break}if(d.k==='gk'){D.gk=v;sheetR();break}if(d.k==='p'){D.p=v;sheetR();break}if(d.k==='side'&&D.kind==='pen'){D.side=v;D.pid=null;D.drawn=null;sheetR();break}if(d.k==='w'){D.w=v==='1';sheetR();break}if(d.k==='dfl'){D.dfl=v==='none'?null:v;if(D.dfl!=='us')D.dflp=null;if(!D.dfl){D.dx=null;D.dy=null}sheetR();break}D[d.k]=D[d.k]===v?null:v;if(d.k==='pid'&&D.pid&&!D.blT&&!g.onField)D.bl=blockNum(g,D.pid)||null;
       if(d.k==='res'){if(D.res==='block'||(['wide','over'].includes(D.res)&&D.zone!=null&&D.zone<9)||(['goal','save'].includes(D.res)&&D.zone>=9))D.zone=null;if(D.res!=='goal')D.ast=null;if(D.res!=='block')D.blk=null;if(D.res==='block'){D.dfl=null;D.dflp=null;D.dx=null;D.dy=null}}
       if(d.k==='zone'&&D.zone!=null){if(D.zone>=9){if(D.res!=='post')D.res=D.zone>=17?'over':'wide';D.ast=null}else if(['wide','over','block'].includes(D.res))D.res=null}
@@ -908,6 +980,12 @@ function act(a,d,el){
     case 'refreshMembers':loadMembers();break;
     case 'menu':{const np=members.filter(m=>m.role==='pending').length;modal(`${head('Menü')}<div class="menu">${isAdmin()?`<button class="btn wide" data-act="members">Mitglieder & Teams${np?`<span class="newb">${np} neu</span>`:''}</button>`:''}${canEdit()?'<button class="btn ghost wide" data-act="editTeam">Team umbenennen</button>':''}<button class="btn ghost wide" data-act="secToggle">Sektoren ${secOn()?'ausblenden':'einblenden'}</button><button class="btn ghost wide" data-act="logout">Abmelden</button></div><p class="note">Angemeldet als ${esc(me.email)}</p>`);break}
     case 'kader':V.kader=!V.kader;render();break;
+    case 'pall':V.pall=d.v==='1';render();break;
+    case 'mergeSheet':{const opts=Object.values(S.club).sort((a,b)=>a.last.localeCompare(b.last)||a.first.localeCompare(b.first)).map(c=>`<option value="${esc(c.id)}">${esc(c.last)} ${esc(c.first)}${c.home&&S.teams[c.home]?' ('+esc(S.teams[c.home].name)+')':''}${teamNrs(c.id).length?' – '+teamNrs(c.id).map(x=>esc(x.t.name)+' #'+esc(x.nr)).join(', '):''}</option>`).join('');
+      modal(`<form data-act="askMerge" novalidate>${head('Spieler zusammenführen')}<label class="f"><span>Diesen Spieler behalten</span><select class="in" name="a">${opts}</select></label><label class="f"><span>Diesen Eintrag auflösen (wird in den oberen übernommen)</span><select class="in" name="b">${opts}</select></label><p class="note">Alle Einträge, Kader-Nummern und Statistiken des unteren Spielers gehen an den oberen. Der untere Eintrag wird danach gelöscht.</p><p class="err" id="ferr"></p><div class="acts"><button class="btn red">Weiter</button></div></form>`);break}
+    case 'askMerge':{const fd=new FormData(el),a=String(fd.get('a')),b=String(fd.get('b'));if(a===b){$('#ferr').textContent='Bitte zwei verschiedene Spieler wählen.';break}
+      const A=S.club[a],B=S.club[b];confirmBox('Wirklich zusammenführen?',`<b>${esc(B.first)} ${esc(B.last)}</b> wird in <b>${esc(A.first)} ${esc(A.last)}</b> übernommen und danach gelöscht. Das kann nicht rückgängig gemacht werden.`,'doMerge',a+'|'+b);break}
+    case 'doMerge':{const [a,b]=String(d.id).split('|');mergePlayers(a,b);break}
     case 'secToggle':{$('#modal').hidden=true;$('#modal').innerHTML='';const on=!secOn();try{localStorage.setItem('uh-sect',on?'1':'0')}catch(e){}if(!on)V.secF=null;render();toast(on?'Sektoren eingeblendet':'Sektoren ausgeblendet');break}
     case 'secF':V.secF=!d.k||V.secF===d.k?null:d.k;render();if(V.secF)toast('Gefiltert: '+SECT.find(x=>x[0]===V.secF)[1]);break;
     case 'team':V.secF=null;setCur(d.id);V.v='home';V.sel=null;saveLocal();render();scrollTo(0,0);break;
@@ -941,6 +1019,7 @@ function act(a,d,el){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='FORM')return;e.preventDefault();act(b.dataset.act,b.dataset,b)});
 document.addEventListener('submit',e=>{e.preventDefault();act(e.target.dataset.act,e.target.dataset,e.target)});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='psearch')renderSearch()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
 
 render();boot();
