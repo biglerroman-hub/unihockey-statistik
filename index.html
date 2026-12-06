@@ -506,6 +506,12 @@ function clubView(){
   <section class="ptsec"><h2>Punkte-Rangliste Verein</h2><div class="scroll" style="margin-top:8px"><table class="club"><thead><tr><th>#</th><th>Spieler</th><th>Stammteam</th><th>Sp.</th><th>Punkte</th><th>Ø/Spiel</th></tr></thead><tbody>${pt.map((a,i)=>`<tr data-act="clubPlayer" data-id="${esc(a.id)}"><td>${i+1}</td><td>${nm(a.id)}</td><td>${home(a.id)}</td><td>${a.gp}</td><td><b class="${ptsCls(a.t)}">${a.t}</b></td><td>${a.gp?(a.t/a.gp).toFixed(1):'–'}</td></tr>`).join('')}</tbody></table></div>${rulesBox()}</section>`
   :'<section><div class="empty">In dieser Saison gibt es noch keine Spiele.</div></section>'}<div class="pad"></div></main>`;
 }
+const appUrl=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+const SHARE_TXT='Statistik-App von Unihockey Emme: Öffne den Link, tippe auf «Registrieren» und melde dich mit deiner E-Mail an. Danach gebe ich dir Zugriff auf dein Team. Tipp: Über «Zum Home-Bildschirm» hast du die App wie eine normale App auf dem Handy.';
+async function shareApp(){const url=appUrl();
+  if(navigator.share){try{await navigator.share({title:'Unihockey Emme Statistik',text:SHARE_TXT,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const all=SHARE_TXT+'\n'+url;try{await navigator.clipboard.writeText(all);toast('Link und Text kopiert – jetzt einfügen und senden');return}catch(e){}
+  modal(`${head('App teilen')}<p class="note">Kopiere diesen Text und schick ihn weiter:</p><textarea class="in" rows="6" readonly style="width:100%">${esc(all)}</textarea>`);const ta=$('#modal textarea');if(ta){ta.focus();ta.select()}}
 function membersView(){
   const tl=teamList(),pend_=members.filter(m=>m.role==='pending'),accFor=(u,t)=>(memAcc.find(a=>a.user_id===u&&a.team_id===t)||{}).access||'';
   const row=m=>{const self=m.id===me.id;return `<li><div class="who"><b>${esc(m.first)} ${esc(m.last)}</b>${self?' <span class="mut">(du)</span>':''}<small>${esc(m.email||'')}</small></div>
@@ -514,6 +520,7 @@ function membersView(){
     <div class="acts" style="margin-top:8px;flex:1 1 100%"><button class="btn ghost sm" data-act="askPw" data-id="${esc(m.id)}">Passwort neu setzen</button></div>`}</li>`};
   return `<header class="top"><div class="wrap"><div class="row"><button class="btn ghost sm" data-act="home">‹ Übersicht</button><button class="btn ghost sm" data-act="refreshMembers">Aktualisieren</button></div><h1 style="margin-top:14px">Mitglieder & Teams</h1><div class="sub">Lege fest, wer welches Team sehen oder erfassen darf.</div></div></header>
   <main class="wrap">
+  <section class="share"><div class="sh"><h2>App teilen</h2><button class="btn red sm" data-act="shareApp">📤 Link teilen</button></div><p class="note" style="margin:4px 0 0">Schickt den Link zur App, zum Beispiel per WhatsApp oder Mail. Wer sich registriert, erscheint hier unter «Neu» und braucht deine Freigabe.</p><p class="note" style="margin:6px 0 0;word-break:break-all"><b>${esc(appUrl())}</b></p></section>
   <section><p class="note" style="margin:0"><b>Ansehen</b> = Statistiken dieses Teams sehen. <b>Erfassen</b> = Spiele, Kader und Blöcke dieses Teams bearbeiten (Trainer). <b>Sportchef</b> sieht und bearbeitet alle Teams und verwaltet die Mitglieder. <b>Gesperrt</b> = kein Zugriff.</p></section>
   ${pend_.length?`<section><h2>Neu – wartet auf Freigabe <span class="mut">${pend_.length}</span></h2><p class="note" style="margin:4px 0 0">Gib der Person Zugriff auf mindestens ein Team, dann ist sie freigegeben.</p><ul class="list mem" style="margin-top:10px">${pend_.map(row).join('')}</ul></section>`:''}
   <section><h2>Alle Mitglieder <span class="mut">${members.filter(m=>m.role!=='pending').length}</span></h2><ul class="list mem" style="margin-top:10px">${members.filter(m=>m.role!=='pending').map(row).join('')}</ul></section>
@@ -1090,6 +1097,7 @@ function act(a,d,el){
     case 'vmode':if(vFull)setFull(false);VW.mode=VW.mode==='float'?'dock':'float';vwSave();applyVwin();break;
     case 'vsize':VW.s=(VW.s+1)%VSZ.length;vwSave();vClamp();break;
     case 'vfull':setFull(!vFull);break;
+    case 'shareApp':if(isAdmin())shareApp();break;
     case 'voff':{VOFF=VOFFS[(VOFFS.indexOf(VOFF)+1)%VOFFS.length];try{localStorage.setItem('uhVorlauf',VOFF)}catch(e){}render();toast(VOFF?'Neue Einträge: Szene startet '+VOFF+' s früher':'Kein Vorlauf');break}
     case 'vshow':V.vidOff=null;render();break;
     case 'scf':V.scf=d.k;render();break;
