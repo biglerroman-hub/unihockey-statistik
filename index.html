@@ -708,12 +708,19 @@ function ytId(u){u=String(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;const 
 const fmtT=t=>{t=Math.max(0,Math.floor(t));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s_=t%60;return (h?h+':'+pad2(m):m)+':'+pad2(s_)};
 function ytLoad(){if(window.YT&&YT.Player)return Promise.resolve();if(!ytLoad.p)ytLoad.p=new Promise(res=>{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{if(prev)prev();res()};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>toast('YouTube konnte nicht geladen werden');document.head.appendChild(sc)});return ytLoad.p}
 const vidGame=()=>{const g=S.games[V.gid];return g&&g.yt&&me&&(V.v==='live'||V.v==='stats'||(V.v==='player'&&V.psc==='game'))?g:null};
+/* Letzte Videoposition pro Spiel merken (auf diesem Gerät) */
+const vposAll=()=>{try{return JSON.parse(localStorage.getItem('uhVidPos')||'{}')}catch(e){return {}}};
+const vposGet=k=>{const v=vposAll()[k];return Number.isFinite(v)&&v>0?Math.floor(v):0};
+let vposLast={k:'',t:-1};
+function vposSave(){if(!ytReady||!YT_P||!ytFor)return;try{const st=YT_P.getPlayerState();if(st!==1&&st!==2)return;const t=Math.floor(YT_P.getCurrentTime());
+  if(vposLast.k===ytFor&&vposLast.t===t)return;vposLast={k:ytFor,t};const a=vposAll();a[ytFor]=t;const ks=Object.keys(a);if(ks.length>60)delete a[ks[0]];localStorage.setItem('uhVidPos',JSON.stringify(a))}catch(e){}}
+addEventListener('pagehide',vposSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')vposSave()});
 function syncVideo(){const box=$('#vidbox');if(!box)return;const g=vidGame();
-  if(!g||V.vidOff===g.id){if(vFull)setFull(false);box.hidden=true;try{YT_P&&YT_P.pauseVideo&&YT_P.pauseVideo()}catch(e){}return}
-  box.hidden=false;applyVwin();const key=g.id+':'+g.yt;if(ytFor===key)return;ytFor=key;
-  ytLoad().then(()=>{if(YT_P&&ytReady){YT_P.cueVideoById(g.yt);if(ytWant!=null){const w=ytWant;ytWant=null;setTimeout(()=>seek(w),400)}return}
-    if(YT_P)return;YT_P=new YT.Player('ytp',{videoId:g.yt,playerVars:{rel:0,playsinline:1,modestbranding:1,fs:0},events:{onReady:()=>{ytReady=true;if(ytWant!=null){const w=ytWant;ytWant=null;seek(w)}},onError:()=>toast('Video nicht verfügbar – ist es «Nicht gelistet» statt «Privat»?')}})});
-  if(!ytTick)ytTick=setInterval(()=>{const el=$('#vtime');if(el&&ytReady&&!$('#vidbox').hidden)try{el.textContent=fmtT(YT_P.getCurrentTime())}catch(e){}},500)}
+  if(!g||V.vidOff===g.id){vposSave();if(vFull)setFull(false);box.hidden=true;try{YT_P&&YT_P.pauseVideo&&YT_P.pauseVideo()}catch(e){}return}
+  box.hidden=false;applyVwin();const key=g.id+':'+g.yt;if(ytFor===key)return;vposSave();ytFor=key;const startAt=vposGet(key);if(startAt&&ytWant==null)toast('Video geht weiter bei '+fmtT(startAt));
+  ytLoad().then(()=>{if(YT_P&&ytReady){YT_P.cueVideoById({videoId:g.yt,startSeconds:startAt});if(ytWant!=null){const w=ytWant;ytWant=null;setTimeout(()=>seek(w),400)}return}
+    if(YT_P)return;YT_P=new YT.Player('ytp',{videoId:g.yt,playerVars:{rel:0,playsinline:1,modestbranding:1,fs:0,start:startAt},events:{onReady:()=>{ytReady=true;if(ytWant!=null){const w=ytWant;ytWant=null;seek(w)}},onError:()=>toast('Video nicht verfügbar – ist es «Nicht gelistet» statt «Privat»?')}})});
+  if(!ytTick)ytTick=setInterval(()=>{const el=$('#vtime');if(el&&ytReady&&!$('#vidbox').hidden)try{el.textContent=fmtT(YT_P.getCurrentTime())}catch(e){}vposSave()},500)}
 /* Video-Fenster: angedockt / schwebend / Vollbild */
 const VSZ=[240,340,480];let VW=(()=>{try{return Object.assign({mode:'dock',x:null,y:null,s:1},JSON.parse(localStorage.getItem('uhVidWin')||'{}'))}catch(e){return {mode:'dock',x:null,y:null,s:1}}})();
 const vwSave=()=>{try{localStorage.setItem('uhVidWin',JSON.stringify(VW))}catch(e){}};
