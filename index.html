@@ -731,10 +731,13 @@ addEventListener('resize',()=>vClamp());
   gr.addEventListener('pointerdown',e=>{if(e.target.closest('button')||VW.mode!=='float')return;const b=$('#vidbox');st={dx:e.clientX-b.offsetLeft,dy:e.clientY-b.offsetTop};b.classList.add('vdrag');try{gr.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
   gr.addEventListener('pointermove',e=>{if(!st)return;VW.x=e.clientX-st.dx;VW.y=e.clientY-st.dy;vClamp()});
   const end=()=>{if(!st)return;st=null;$('#vidbox').classList.remove('vdrag');vwSave()};gr.addEventListener('pointerup',end);gr.addEventListener('pointercancel',end)})();
+let VOFF=(()=>{try{const v=localStorage.getItem('uhVorlauf');return v==null?5:Math.max(0,+v||0)}catch(e){return 5}})();const VOFFS=[0,3,5,8,10,15];
+let vtMark=null;/* Videozeit beim Öffnen eines Erfassungsfensters */
+function vtNow(g){const t=ytTimeFor(g);return t==null?null:Math.max(0,t-VOFF)}
 function ytTimeFor(g){if(!ytReady||!YT_P||!g||!ytFor.startsWith(g.id+':')||$('#vidbox').hidden)return null;try{return Math.floor(YT_P.getCurrentTime())}catch(e){return null}}
 function seek(t){const g=vidGame();if(!g)return;if(V.vidOff===g.id){V.vidOff=null;syncVideo()}
   if(!ytReady||!ytFor.startsWith(g.id+':')){ytWant=t;syncVideo();return}
-  try{YT_P.seekTo(Math.max(0,t-4),true);YT_P.playVideo()}catch(e){}if(VW.mode!=='float'&&!vFull)window.scrollTo({top:0,behavior:'smooth'})}
+  try{YT_P.seekTo(Math.max(0,t-1),true);YT_P.playVideo()}catch(e){}if(VW.mode!=='float'&&!vFull)window.scrollTo({top:0,behavior:'smooth'})}
 function evLabel(e){const p=e.pid?pl(e.pid):null,who=p?` · #${esc(p.nr)} ${esc(short(p))}`:'';
   if(e.k==='shot')return `Schuss · ${esc(RESL[e.res]||'')}${who}`;if(e.k==='oshot')return `Gegner-Schuss · ${esc(RESL[e.res]||'')}`;if(e.k==='ga')return 'Gegentor';
   if(e.k==='fo')return `Bully ${e.w?'gewonnen':'verloren'}${who}`;if(e.k==='to'||e.k==='tw')return `${BALL[e.k].one}${who}`;
@@ -744,7 +747,7 @@ function scenes(g,pid){if(!g.yt)return '';const f=V.scf||'all';
   const ev=g.events.filter(e=>e.vt!=null&&(!pid||[e.pid,e.ast,e.gk,e.blk,e.dflp,e.drawn].includes(pid))).filter(e=>f==='all'||(f==='goal'&&((e.k==='shot'&&e.res==='goal')||isGAev(e)))||(f==='shot'&&e.k==='shot')||(f==='opp'&&(e.k==='oshot'||e.k==='ga'))||(f==='fo'&&e.k==='fo')||(f==='ball'&&(e.k==='to'||e.k==='tw'))||(f==='pen'&&e.k==='pen')).sort((a,b)=>a.vt-b.vt);
   return `<section class="vsec"><h2>Video-Szenen</h2><p class="note" style="margin:2px 0 10px">Tippe auf eine Szene – das Video springt ein paar Sekunden davor hin.</p><div class="chips" style="margin-bottom:8px">${SCF.map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-act="scf" data-k="${k}">${l}</button>`).join('')}</div>
   ${ev.length?`<ul class="evl">${ev.map(e=>`<li><button class="vt" data-act="seek" data-t="${e.vt}">▶ ${fmtT(e.vt)}</button><span class="t">${evLabel(e)}</span><span class="p">${esc(e.p||'')}</span></li>`).join('')}</ul>`:'<p class="note">Keine Szenen mit Videozeit.</p>'}</section>`}
-const vidBar=g=>`<div class="vbar">${g.yt?`<span>🎬 Video verknüpft</span>${V.vidOff===g.id?'<button class="btn ghost sm" data-act="vshow">Video zeigen</button>':''}${canEdit()?'<button class="btn ghost sm" data-act="ytLink">Ändern</button>':''}`:canEdit()?`<span class="mut">Kein Video verknüpft</span><button class="btn ghost sm" data-act="ytLink">YouTube-Video verknüpfen</button>`:''}</div>`;
+const vidBar=g=>`<div class="vbar">${g.yt?`<span>🎬 Video verknüpft</span>${canEdit()?`<button class="btn ghost sm" data-act="voff" title="So viele Sekunden vor dem Moment des Erfassens wird die Szene gespeichert">Vorlauf ${VOFF} s</button>`:''}${V.vidOff===g.id?'<button class="btn ghost sm" data-act="vshow">Video zeigen</button>':''}${canEdit()?'<button class="btn ghost sm" data-act="ytLink">Ändern</button>':''}`:canEdit()?`<span class="mut">Kein Video verknüpft</span><button class="btn ghost sm" data-act="ytLink">YouTube-Video verknüpfen</button>`:''}</div>`;
 const vtBtn=(g,e)=>`${e.vt!=null?`<button class="vt" data-act="seek" data-t="${e.vt}" aria-label="Szene im Video ansehen">▶ ${fmtT(e.vt)}</button>`:''}${g.yt&&canEdit()?`<button class="vt set" data-act="setVt" data-id="${esc(e.id)}" aria-label="Aktuelle Videozeit übernehmen" title="Aktuelle Videozeit übernehmen">⏱</button>`:''}`;
 /* ---------- Punkte-Rangliste ---------- */
 const PR=[['goalG','Tor (Torhüter)',100],['goalD','Tor (Verteidiger)',70],['goalF','Tor (Stürmer/Center)',60],['astG','Assist (Torhüter)',55],['astD','Assist (Verteidiger)',50],['astF','Assist (Stürmer/Center)',40],
@@ -850,8 +853,8 @@ function season(){
 }
 
 /* ---------- Dialoge ---------- */
-function modal(html){const m=$('#modal');m.innerHTML=`<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">${html}</div>`;m.hidden=false;const i=m.querySelector('input.in');if(i&&!('ontouchstart' in window))i.focus()}
-function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML='';draft=null;render()}
+function modal(html){const m=$('#modal');if(m.hidden){const g=V.v==='live'?S.games[V.gid]:null;const t=g?vtNow(g):null;vtMark=t!=null?{g:g.id,t}:null}m.innerHTML=`<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true">${html}</div>`;m.hidden=false;const i=m.querySelector('input.in');if(i&&!('ontouchstart' in window))i.focus()}
+function closeModal(){vtMark=null;const m=$('#modal');m.hidden=true;m.innerHTML='';draft=null;render()}
 const head=t=>`<div class="shead"><h3>${t}</h3><button type="button" class="x" data-act="close" aria-label="Schliessen">×</button></div>`;
 function playerForm(p){const r=p?rosterE(p.id):null,c=p?S.club[p.id]:null,home=c?c.home:(p?cur:cur);
   return `<form data-act="savePlayer" data-id="${p?esc(p.id):''}" novalidate>${head(p?'Spieler bearbeiten':'Neuen Spieler anlegen')}
@@ -929,7 +932,7 @@ function pickPos(id){const f=$('#'+id);if(!f)return;f.addEventListener('click',e
 const onSnap=(g,bl)=>isUnit(bl)?[...unitPlayers(g,bl)].filter(Boolean):typeof bl==='number'&&bl>0?[...blockPlayers(g,bl)]:[];
 function seen(g){g.luAll=[...new Set([...(g.luAll||[]),...activeSlots(g).map(([,v])=>v)])]}
 const onOf=(g,e)=>Array.isArray(e.on)?e.on:onSnap(g,e.bl);
-function stamp(g,ev,old){if(old&&old.vt!=null)ev.vt=old.vt;else if(!old){const t=ytTimeFor(g);if(t!=null)ev.vt=t}ev.on=old&&old.bl===ev.bl&&Array.isArray(old.on)?old.on:onSnap(g,ev.bl);seen(g);return ev}
+function stamp(g,ev,old){if(old&&old.vt!=null)ev.vt=old.vt;else if(!old){const t=vtMark&&vtMark.g===g.id?vtMark.t:vtNow(g);if(t!=null)ev.vt=t}ev.on=old&&old.bl===ev.bl&&Array.isArray(old.on)?old.on:onSnap(g,ev.bl);seen(g);return ev}
 function put(g,ev){const D=draft;if(D&&D.edit){const i=g.events.findIndex(e=>e.id===D.edit);if(i>=0){const o=g.events[i];ev.id=o.id;ev.ts=o.ts;ev.p=D.p||o.p;g.events[i]=stamp(g,ev,o);edFlag=true;return}}g.events.push(stamp(g,ev))}
 function penSheet(){const d=draft,g=S.games[V.gid];renderSheet(`${head(d.edit?'Strafe bearbeiten':'Strafe erfassen')}${perChips(d)}
   <div class="side" style="margin-top:8px"><button class="${d.side==='us'?'on':''}" data-act="d" data-k="side" data-v="us">Strafe ${esc(S.team.name)}</button><button class="${d.side==='opp'?'on':''}" data-act="d" data-k="side" data-v="opp">Strafe Gegner</button></div>
@@ -1080,13 +1083,14 @@ function act(a,d,el){
     case 'saveYt':{const id=ytId(new FormData(el).get('u'));if(!id){$('#ferr').textContent='Das ist kein gültiger YouTube-Link.';break}g.yt=id;V.vidOff=null;saveGame(g);closeModal();toast('Video verknüpft');break}
     case 'rmYt':g.yt='';saveGame(g);closeModal();toast('Verknüpfung entfernt');break;
     case 'seek':seek(+d.t);break;
-    case 'setVt':{const t=ytTimeFor(g),e=g.events.find(x=>x.id===d.id);if(t==null){toast('Zuerst das Video starten');break}if(e){e.vt=t;saveGame(g);render();toast('Videozeit '+fmtT(t)+' gesetzt')}break}
+    case 'setVt':{const t=vtNow(g),e=g.events.find(x=>x.id===d.id);if(t==null){toast('Zuerst das Video starten');break}if(e){e.vt=t;saveGame(g);render();toast('Videozeit '+fmtT(t)+' gesetzt')}break}
     case 'vskip':if(ytReady)try{YT_P.seekTo(Math.max(0,YT_P.getCurrentTime()+(+d.d)),true)}catch(e){}break;
     case 'vplay':if(ytReady)try{YT_P.getPlayerState()===1?YT_P.pauseVideo():YT_P.playVideo()}catch(e){}break;
     case 'vhide':V.vidOff=V.gid;syncVideo();render();break;
     case 'vmode':if(vFull)setFull(false);VW.mode=VW.mode==='float'?'dock':'float';vwSave();applyVwin();break;
     case 'vsize':VW.s=(VW.s+1)%VSZ.length;vwSave();vClamp();break;
     case 'vfull':setFull(!vFull);break;
+    case 'voff':{VOFF=VOFFS[(VOFFS.indexOf(VOFF)+1)%VOFFS.length];try{localStorage.setItem('uhVorlauf',VOFF)}catch(e){}render();toast(VOFF?'Neue Einträge: Szene startet '+VOFF+' s früher':'Kein Vorlauf');break}
     case 'vshow':V.vidOff=null;render();break;
     case 'scf':V.scf=d.k;render();break;
     case 'pall':V.pall=d.v==='1';render();break;
