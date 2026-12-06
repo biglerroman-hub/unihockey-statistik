@@ -216,6 +216,16 @@ table.club td:first-child{white-space:nowrap}table.club td:nth-child(3),table.cl
 .vwrap{position:relative;aspect-ratio:16/9;max-height:42vh;margin:0 auto}.vwrap iframe,#ytp{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vctl{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#17181a;flex-wrap:wrap}.vctl button{min-height:38px;min-width:40px;padding:0 8px;border-radius:9px;border:1px solid #3a3e43;background:#25272a;color:#fff;font:600 14px Barlow,sans-serif}
 .vctl #vtime{color:var(--teal);font:700 18px 'Barlow Condensed',sans-serif;min-width:3.5em;text-align:center}.vctl .vh{margin-left:auto}
+.vgrip{display:none;align-items:center;justify-content:space-between;gap:8px;padding:0 6px 0 10px;height:34px;background:#2d3034;color:#cfd3d6;font:600 13px Barlow,sans-serif;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.vgrip button{min-height:30px;min-width:36px;border-radius:8px;border:1px solid #3a3e43;background:#25272a;color:#fff;font:600 13px Barlow,sans-serif}
+#vidbox.vfloat{position:fixed;z-index:40;margin:0;max-width:none;border-radius:12px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.55)}
+#vidbox.vfloat .vgrip{display:flex}#vidbox.vfloat .vwrap{max-height:none}
+#vidbox.vfloat .vctl{gap:3px;padding:5px;flex-wrap:nowrap}#vidbox.vfloat .vctl button{min-width:0;flex:1 1 auto;min-height:34px;padding:0 4px;font-size:12px}#vidbox.vfloat #vtime{font-size:14px;min-width:2.8em}#vidbox.vfloat .vh{margin-left:0}
+#vidbox.vfull #vmodeb,#vidbox.vfull [data-act=vhide]{display:none}#vidbox.vfull .vh{margin-left:0}#vidbox.vfull #vtime{margin:0 6px}
+#vidbox.vdrag{cursor:grabbing}#vidbox.vdrag .vwrap{pointer-events:none}
+#vidbox.vfull{position:fixed!important;inset:0!important;width:auto!important;z-index:60;max-width:none;margin:0;border-radius:0;display:flex;flex-direction:column;box-shadow:none}
+#vidbox.vfull .vgrip{display:none}#vidbox.vfull .vwrap{flex:1;aspect-ratio:auto;max-height:none;width:100%}
+#vidbox.vfull .vctl{padding-bottom:max(6px,env(safe-area-inset-bottom));justify-content:center}
 .vbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:14px}.vbar span{flex:1}
 .evl .vt{width:auto!important;min-width:44px;padding:0 8px;font:700 14px 'Barlow Condensed',sans-serif!important;background:#25272a!important;color:var(--teal)!important;white-space:nowrap}
 .evl .vt.set{background:var(--panel)!important;color:var(--ink)!important;font-size:17px!important}
@@ -242,7 +252,7 @@ tr[data-act]{cursor:pointer}
 </style>
 </head>
 <body>
-<div id="vidbox" hidden><div class="vwrap"><div id="ytp"></div></div><div class="vctl"><button data-act="vskip" data-d="-10" aria-label="10 Sekunden zurück">−10s</button><button data-act="vskip" data-d="-3" aria-label="3 Sekunden zurück">−3s</button><button data-act="vplay" aria-label="Abspielen oder pausieren">⏯</button><button data-act="vskip" data-d="3" aria-label="3 Sekunden vor">+3s</button><button data-act="vskip" data-d="10" aria-label="10 Sekunden vor">+10s</button><span id="vtime">0:00</span><button data-act="vhide" class="vh" aria-label="Video ausblenden">✕</button></div></div>
+<div id="vidbox" hidden><div class="vgrip" id="vgrip"><span>⠿ Video verschieben</span><button data-act="vsize" aria-label="Grösse ändern">↔ Grösse</button></div><div class="vwrap"><div id="ytp"></div></div><div class="vctl"><button data-act="vskip" data-d="-10" aria-label="10 Sekunden zurück">−10s</button><button data-act="vskip" data-d="-3" aria-label="3 Sekunden zurück">−3s</button><button data-act="vplay" aria-label="Abspielen oder pausieren">⏯</button><button data-act="vskip" data-d="3" aria-label="3 Sekunden vor">+3s</button><button data-act="vskip" data-d="10" aria-label="10 Sekunden vor">+10s</button><span id="vtime">0:00</span><button data-act="vmode" class="vh" id="vmodeb" aria-label="Video als verschiebbares Fenster">⧉</button><button data-act="vfull" id="vfullb" aria-label="Vollbild">⛶</button><button data-act="vhide" aria-label="Video ausblenden">✕</button></div></div>
 <div id="app"></div>
 <div id="modal" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -692,15 +702,39 @@ const fmtT=t=>{t=Math.max(0,Math.floor(t));const h=Math.floor(t/3600),m=Math.flo
 function ytLoad(){if(window.YT&&YT.Player)return Promise.resolve();if(!ytLoad.p)ytLoad.p=new Promise(res=>{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{if(prev)prev();res()};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>toast('YouTube konnte nicht geladen werden');document.head.appendChild(sc)});return ytLoad.p}
 const vidGame=()=>{const g=S.games[V.gid];return g&&g.yt&&me&&(V.v==='live'||V.v==='stats'||(V.v==='player'&&V.psc==='game'))?g:null};
 function syncVideo(){const box=$('#vidbox');if(!box)return;const g=vidGame();
-  if(!g||V.vidOff===g.id){box.hidden=true;try{YT_P&&YT_P.pauseVideo&&YT_P.pauseVideo()}catch(e){}return}
-  box.hidden=false;const key=g.id+':'+g.yt;if(ytFor===key)return;ytFor=key;
+  if(!g||V.vidOff===g.id){if(vFull)setFull(false);box.hidden=true;try{YT_P&&YT_P.pauseVideo&&YT_P.pauseVideo()}catch(e){}return}
+  box.hidden=false;applyVwin();const key=g.id+':'+g.yt;if(ytFor===key)return;ytFor=key;
   ytLoad().then(()=>{if(YT_P&&ytReady){YT_P.cueVideoById(g.yt);if(ytWant!=null){const w=ytWant;ytWant=null;setTimeout(()=>seek(w),400)}return}
-    if(YT_P)return;YT_P=new YT.Player('ytp',{videoId:g.yt,playerVars:{rel:0,playsinline:1,modestbranding:1},events:{onReady:()=>{ytReady=true;if(ytWant!=null){const w=ytWant;ytWant=null;seek(w)}},onError:()=>toast('Video nicht verfügbar – ist es «Nicht gelistet» statt «Privat»?')}})});
+    if(YT_P)return;YT_P=new YT.Player('ytp',{videoId:g.yt,playerVars:{rel:0,playsinline:1,modestbranding:1,fs:0},events:{onReady:()=>{ytReady=true;if(ytWant!=null){const w=ytWant;ytWant=null;seek(w)}},onError:()=>toast('Video nicht verfügbar – ist es «Nicht gelistet» statt «Privat»?')}})});
   if(!ytTick)ytTick=setInterval(()=>{const el=$('#vtime');if(el&&ytReady&&!$('#vidbox').hidden)try{el.textContent=fmtT(YT_P.getCurrentTime())}catch(e){}},500)}
+/* Video-Fenster: angedockt / schwebend / Vollbild */
+const VSZ=[240,340,480];let VW=(()=>{try{return Object.assign({mode:'dock',x:null,y:null,s:1},JSON.parse(localStorage.getItem('uhVidWin')||'{}'))}catch(e){return {mode:'dock',x:null,y:null,s:1}}})();
+const vwSave=()=>{try{localStorage.setItem('uhVidWin',JSON.stringify(VW))}catch(e){}};
+let vFull=false;
+function vClamp(){const b=$('#vidbox');if(!b||VW.mode!=='float'||vFull)return;const w=Math.min(VSZ[VW.s]||340,innerWidth-16);b.style.width=w+'px';
+  const h=b.offsetHeight||w*0.75,mx=innerWidth-w-8,my=innerHeight-h-8;
+  if(VW.x==null){VW.x=mx;VW.y=my}VW.x=Math.max(8,Math.min(VW.x,mx));VW.y=Math.max(8,Math.min(VW.y,my));b.style.left=VW.x+'px';b.style.top=VW.y+'px'}
+function applyVwin(){const b=$('#vidbox');if(!b)return;b.classList.toggle('vfull',vFull);b.classList.toggle('vfloat',VW.mode==='float'&&!vFull);
+  if(VW.mode!=='float'||vFull){b.style.left=b.style.top=b.style.width=''}else requestAnimationFrame(vClamp);
+  const mb=$('#vmodeb');if(mb){mb.textContent=VW.mode==='float'?'⬒':'⧉';mb.setAttribute('aria-label',VW.mode==='float'?'Video oben andocken':'Video als verschiebbares Fenster')}
+  const fb=$('#vfullb');if(fb){fb.textContent=vFull?'⤡':'⛶';fb.setAttribute('aria-label',vFull?'Vollbild beenden':'Vollbild')}}
+function setFull(on){const b=$('#vidbox');vFull=on;applyVwin();
+  const fe=document.fullscreenElement||document.webkitFullscreenElement;
+  if(on){const rq=b.requestFullscreen||b.webkitRequestFullscreen;if(rq&&!fe)try{const r=rq.call(b);r&&r.catch&&r.catch(()=>{})}catch(e){}
+    try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
+  else{if(fe){const ex=document.exitFullscreen||document.webkitExitFullscreen;try{const r=ex&&ex.call(document);r&&r.catch&&r.catch(()=>{})}catch(e){}}
+    try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}}}
+['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&vFull){vFull=false;applyVwin()}}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vFull)setFull(false)});
+addEventListener('resize',()=>vClamp());
+(function vDrag(){const gr=$('#vgrip');if(!gr)return;let st=null;
+  gr.addEventListener('pointerdown',e=>{if(e.target.closest('button')||VW.mode!=='float')return;const b=$('#vidbox');st={dx:e.clientX-b.offsetLeft,dy:e.clientY-b.offsetTop};b.classList.add('vdrag');try{gr.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+  gr.addEventListener('pointermove',e=>{if(!st)return;VW.x=e.clientX-st.dx;VW.y=e.clientY-st.dy;vClamp()});
+  const end=()=>{if(!st)return;st=null;$('#vidbox').classList.remove('vdrag');vwSave()};gr.addEventListener('pointerup',end);gr.addEventListener('pointercancel',end)})();
 function ytTimeFor(g){if(!ytReady||!YT_P||!g||!ytFor.startsWith(g.id+':')||$('#vidbox').hidden)return null;try{return Math.floor(YT_P.getCurrentTime())}catch(e){return null}}
 function seek(t){const g=vidGame();if(!g)return;if(V.vidOff===g.id){V.vidOff=null;syncVideo()}
   if(!ytReady||!ytFor.startsWith(g.id+':')){ytWant=t;syncVideo();return}
-  try{YT_P.seekTo(Math.max(0,t-4),true);YT_P.playVideo()}catch(e){}window.scrollTo({top:0,behavior:'smooth'})}
+  try{YT_P.seekTo(Math.max(0,t-4),true);YT_P.playVideo()}catch(e){}if(VW.mode!=='float'&&!vFull)window.scrollTo({top:0,behavior:'smooth'})}
 function evLabel(e){const p=e.pid?pl(e.pid):null,who=p?` · #${esc(p.nr)} ${esc(short(p))}`:'';
   if(e.k==='shot')return `Schuss · ${esc(RESL[e.res]||'')}${who}`;if(e.k==='oshot')return `Gegner-Schuss · ${esc(RESL[e.res]||'')}`;if(e.k==='ga')return 'Gegentor';
   if(e.k==='fo')return `Bully ${e.w?'gewonnen':'verloren'}${who}`;if(e.k==='to'||e.k==='tw')return `${BALL[e.k].one}${who}`;
@@ -1050,6 +1084,9 @@ function act(a,d,el){
     case 'vskip':if(ytReady)try{YT_P.seekTo(Math.max(0,YT_P.getCurrentTime()+(+d.d)),true)}catch(e){}break;
     case 'vplay':if(ytReady)try{YT_P.getPlayerState()===1?YT_P.pauseVideo():YT_P.playVideo()}catch(e){}break;
     case 'vhide':V.vidOff=V.gid;syncVideo();render();break;
+    case 'vmode':if(vFull)setFull(false);VW.mode=VW.mode==='float'?'dock':'float';vwSave();applyVwin();break;
+    case 'vsize':VW.s=(VW.s+1)%VSZ.length;vwSave();vClamp();break;
+    case 'vfull':setFull(!vFull);break;
     case 'vshow':V.vidOff=null;render();break;
     case 'scf':V.scf=d.k;render();break;
     case 'pall':V.pall=d.v==='1';render();break;
