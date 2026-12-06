@@ -355,7 +355,7 @@ const players=()=>{const ids=new Set(S.team.players.map(p=>p.id));if(CUR_G&&CUR_
 const rosterE=id=>S.team.players.find(p=>p.id===id);
 function guestNr(id){for(const g of gamesSorted())if(g.nums&&g.nums[id])return g.nums[id];return ''}
 const teamNrs=id=>teamList().map(t=>{const r=t.players.find(p=>p.id===id);return r?{t,nr:r.nr,aus:r.aus}:null}).filter(Boolean);
-function pl(id){const c=S.club[id],r=rosterE(id),gn=CUR_G&&CUR_G.nums&&CUR_G.nums[id];
+function pl(id){if(!id||id==='__unk')return {id:'',nr:'?',first:'',last:'Unbekannt',pos:''};const c=S.club[id],r=rosterE(id),gn=CUR_G&&CUR_G.nums&&CUR_G.nums[id];
   let base=c||r;if(!base)for(const t of Object.values(S.teams)){const x=t.players.find(p=>p.id===id);if(x){base=x;break}}
   if(!base)return {id,nr:'–',first:'',last:'Gelöschter Spieler',pos:''};
   return {id,first:base.first,last:base.last,pos:(c&&c.pos)||base.pos||'',nr:String(gn||(r&&r.nr)||guestNr(id)||'–'),aus:r?!!r.aus:true,home:c?c.home:null,inRoster:!!r}}
@@ -677,7 +677,7 @@ function calc(games,pid,sec){
         if(e.gk&&(isGA||sv)){const G=t.gk[e.gk]||(t.gk[e.gk]={id:e.gk,sv:0,ga:0,gm:new Set()});G.gm.add(g.id);if(isGA)G.ga++;else G.sv++}}
       continue}
     if(pid&&e.pid!==pid){if(e.k==='shot'&&e.res==='goal'&&e.ast===pid){t.a++;row(pid).a++}continue}
-    const r=row(e.pid);
+    const r=e.pid?row(e.pid):{};
     if(e.k==='fo'){if(e.w){t.fw++;r.fw++}else{t.fl++;r.fl++}continue}
     t.ev.push(e);t.sh++;r.sh++;const goal=e.res==='goal';
     if(goal){t.g++;r.g++;if(e.ast&&!pid){t.a++;row(e.ast).a++}}if(goal||e.res==='save'){t.on++;r.on++}
@@ -944,7 +944,7 @@ function shotSheet(){
   const zoneOn=d.res!=='block',op=d.side==='opp',gl=[...new Set([g.lineup.slots.G1,g.lineup.slots.G2,...goalies().map(p=>p.id)].filter(Boolean))];
   const html=`${head((op?'Gegner-Schuss ':'Schuss ')+(d.edit?'bearbeiten':'erfassen'))}${perChips(d)}
   ${d.edit?`<div class="lab">Ort <span style="font-weight:400">(${d.x==null?'noch keiner erfasst – tippe aufs Feld, um ihn festzulegen':'tippe, um ihn zu verschieben'})</span></div><div class="fieldbox mini"><svg class="field" id="efield" viewBox="0 0 200 200" role="img" aria-label="Ort ändern">${fieldSvg('ek')}${d.x==null?'':`<circle class="m draft" cx="${d.x}" cy="${d.y}" r="3.6"/>`}</svg></div>`:''}
-  ${op?`<div class="lab" style="margin-top:4px">Torhüter im Tor</div>${gkChips(g,d.gk)}`:`<div class="lab" style="margin-top:4px">Spieler</div>${groupedChips(g,{act:'d',k:'pid',sel:d.pid})}`}
+  ${op?`<div class="lab" style="margin-top:4px">Torhüter im Tor</div>${gkChips(g,d.gk)}`:`<div class="lab" style="margin-top:4px">Spieler</div>${groupedChips(g,{act:'d',k:'pid',sel:d.pid,pre:`<button class="pchip ${d.pid==='__unk'?'on':''}" data-act="d" data-k="pid" data-v="__unk"><b>?</b><span>Unbekannt</span></button>`})}`}
   <div class="lab">1 · Was für ein Schuss</div><div class="chips">${TYPES.map(x=>`<button class="chip ${d.type===x?'on':''}" data-act="d" data-k="type" data-v="${x}">${x}</button>`).join('')}</div>
   <div class="lab">2 · Wohin</div><div class="chips">${RES.map(([k,l])=>`<button class="chip ${d.res===k?'on':''}" data-act="d" data-k="res" data-v="${k}">${l}</button>`).join('')}</div>
   ${d.res!=='block'?`<div class="lab">Vor dem Tor abgelenkt? <span style="font-weight:400">(freiwillig)</span></div><div class="chips">${(op?[['none','Nein'],['opp','von Gegenspieler'],['us','von unserem Spieler'],['unk','unbekannt']]:[['none','Nein'],['us','von Mitspieler'],['opp','von Gegenspieler'],['unk','unbekannt']]).map(([v,l])=>`<button class="chip ${(d.dfl||'none')===v?'on':''}" data-act="d" data-k="dfl" data-v="${v}">${l}</button>`).join('')}</div>
@@ -996,12 +996,12 @@ function foSheet(){const d=draft,g=S.games[V.gid];renderSheet(`${head('Bully bea
 function gaEditSheet(){const d=draft,g=S.games[V.gid],gl=[...new Set([g.lineup.slots.G1,g.lineup.slots.G2,...goalies().map(p=>p.id)].filter(Boolean))];renderSheet(`${head('Gegentor bearbeiten')}${perChips(d)}<div class="lab">Block auf dem Feld</div><div class="chips">${blkChips(g,d.bl,'d','bl')}</div>${onEdit(g,d)}<div class="lab">Torhüter im Tor</div>${gkChips(g,d.gk)}${editActs('saveGaE')}`)}
 function goalSheet(){const d=draft,g=S.games[V.gid];
   renderSheet(`${head('Tor erfassen')}<p class="note" style="margin:0 0 4px">Ohne Ort auf dem Feld – z. B. wenn es kein Video gibt. Den Ort kannst du später im Verlauf ergänzen.</p>${perChips(d)}
-  <div class="lab">Torschütze</div>${groupedChips(g,{act:'d',k:'pid',sel:d.pid})}
+  <div class="lab">Torschütze</div>${groupedChips(g,{act:'d',k:'pid',sel:d.pid,pre:`<button class="pchip ${d.pid==='__unk'?'on':''}" data-act="d" data-k="pid" data-v="__unk"><b>?</b><span>Unbekannt</span></button>`})}
   ${d.pid?`<div class="lab">Assist <span style="font-weight:400">(freiwillig)</span></div>${groupedChips(g,{act:'d',k:'ast',sel:d.ast,exclude:d.pid,pre:`<button class="pchip ${!d.ast?'on':''}" data-act="d" data-k="ast" data-v="__none"><b>–</b><span>Kein Assist</span></button>`})}`:''}
-  <div class="lab">Block auf dem Feld</div><div class="chips">${blkChips(g,d.bl,'d','bl')}</div>
+  <div class="lab">Block auf dem Feld</div><div class="chips">${blkChips(g,d.bl,'d','bl')}<button class="chip ${d.blU&&d.bl==null?'on':''}" data-act="d" data-k="bl" data-v="__none">Unbekannt</button></div>
   <div class="lab">Was für ein Schuss <span style="font-weight:400">(freiwillig)</span></div><div class="chips">${TYPES.map(x=>`<button class="chip ${d.type===x?'on':''}" data-act="d" data-k="type" data-v="${x}">${x}</button>`).join('')}</div>
   <p class="err" id="serr"></p><div class="acts"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn red" data-act="saveGoal">Tor erfassen</button></div>`)}
-function gaSheet(){const g=S.games[V.gid],hl=hasLineup(g);renderSheet(`${head('Gegentor')}<div class="lab" style="margin-top:4px">Welcher Block war auf dem Feld?${hl?'':' <span style="font-weight:400">(freiwillig)</span>'}</div><div class="chips">${blkChips(g,draft.bl,'gab')}${hl?'':`<button class="chip ${draft.bl==null?'on':''}" data-act="gab" data-v="__none">Unbekannt</button>`}</div><p class="note">Über-/Unterzahl zählt nicht für Plus/Minus.</p>
+function gaSheet(){const g=S.games[V.gid],hl=hasLineup(g);renderSheet(`${head('Gegentor')}<div class="lab" style="margin-top:4px">Welcher Block war auf dem Feld?${hl?'':' <span style="font-weight:400">(freiwillig)</span>'}</div><div class="chips">${blkChips(g,draft.bl,'gab')}<button class="chip ${draft.bl==null&&(draft.blU||!hl)?'on':''}" data-act="gab" data-v="__none">Unbekannt</button></div><p class="note">Über-/Unterzahl zählt nicht für Plus/Minus.</p>
   <div class="lab">Torhüter im Tor</div>${gkChips(g,draft.gk)}<p class="note">Bei «Unbekannt» bekommt kein Torhüter Minuspunkte für dieses Gegentor.</p><p class="err" id="serr"></p><div class="acts"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn red" data-act="saveGA">Gegentor erfassen</button></div>`)}
 function onField(e){
   const svg=e.currentTarget,r=svg.getBoundingClientRect();
@@ -1100,22 +1100,22 @@ function act(a,d,el){
       else{let i=-1;g.events.forEach((e,j)=>{if(e.k==='shot'&&e.res==='goal')i=j});if(i<0){toast('Kein eigenes Tor vorhanden');break}const e=g.events[i],p=e.pid?pl(e.pid):null;
         modal(`${head('Letztes Tor entfernen?')}<p>${p?`Tor von <b>#${esc(p.nr)} ${esc(short(p))}</b>`:'Tor'}${e.p?` im ${e.p==='V'?'Verlängerung':esc(e.p)+'. Drittel'}`:''} wird gelöscht. Punkte und Statistik werden angepasst.</p><div class="acts"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn red" data-act="delGoal" data-id="${esc(e.id)}">Entfernen</button></div>`)}break;
     case 'delGoal':{const i=g.events.findIndex(e=>e.id===d.id);if(i>=0){markDel(g,d.id);g.events.splice(i,1);saveGame(g)}closeModal();render();toast('Tor entfernt');break}
-    case 'saveGoal':{const D=draft;if(!D.pid){$('#serr').textContent='Bitte den Torschützen wählen.';break}if(hasLineup(g)&&D.bl==null){$('#serr').textContent='Bitte wählen, welcher Block auf dem Feld war.';break}
-      g.events.push(stamp(g,{id:uid(),k:'shot',pid:D.pid,ast:D.ast||null,res:'goal',type:D.type||null,zone:null,bl:D.bl,x:null,y:null,p:D.p||g.period,ts:Date.now()}));saveGame(g);closeModal();render();toast('Tor erfasst');break}
+    case 'saveGoal':{const D=draft;if(!D.pid){$('#serr').textContent='Bitte den Torschützen wählen.';break}if(hasLineup(g)&&D.bl==null&&!D.blU){$('#serr').textContent='Bitte wählen, welcher Block auf dem Feld war.';break}
+      g.events.push(stamp(g,{id:uid(),k:'shot',pid:D.pid==='__unk'?'':D.pid,ast:D.ast||null,res:'goal',type:D.type||null,zone:null,bl:D.bl,x:null,y:null,p:D.p||g.period,ts:Date.now()}));saveGame(g);closeModal();render();toast('Tor erfasst');break}
     case 'opp':if(+d.d>0){draft={kind:'gaN',bl:g.onField||null,gk:curGk(g)};gaSheet()}else{let i=-1;g.events.forEach((e,j)=>{if(isGAev(e))i=j});if(i>=0){markDel(g,g.events[i].id);g.events.splice(i,1)}else g.oppBase=Math.max(0,g.oppBase-1);saveGame(g);render()}break;
-    case 'gab':draft.bl=d.v==='__none'?null:parseUnit(d.v);gaSheet();break;
-    case 'saveGA':{if(draft.bl==null&&hasLineup(g)){$('#serr').textContent='Bitte wählen, welcher Block auf dem Feld war.';break}g.events.push(stamp(g,{id:uid(),k:'ga',bl:draft.bl,gk:draft.gk||null,p:g.period,ts:Date.now()}));saveGame(g);closeModal();toast('Gegentor erfasst');break}
+    case 'gab':draft.bl=d.v==='__none'?null:parseUnit(d.v);draft.blU=d.v==='__none';gaSheet();break;
+    case 'saveGA':{if(draft.bl==null&&hasLineup(g)&&!draft.blU){$('#serr').textContent='Bitte wählen, welcher Block auf dem Feld war.';break}g.events.push(stamp(g,{id:uid(),k:'ga',bl:draft.bl,gk:draft.gk||null,p:g.period,ts:Date.now()}));saveGame(g);closeModal();toast('Gegentor erfasst');break}
     case 'onf':{const b=parseUnit(d.v);g.onField=g.onField===b?0:b;saveGame(g);render();break}
     case 'fsel':V.sel=d.id;render();break;
     case 'fo':{if(!V.sel||!players().some(p=>p.id===V.sel)){toast('Zuerst Spieler wählen');break}const w=d.w==='1';g.events.push(stamp(g,{id:uid(),k:'fo',pid:V.sel,w,bl:g.onField||blockNum(g,V.sel)||null,p:g.period,ts:Date.now()}));saveGame(g);render();toast(`Bully ${w?'gewonnen':'verloren'} · #${pl(V.sel).nr}`);break}
-    case 'd':{let v=d.v;if(d.k==='zone')v=+v;if(v==='__none')v=null;const D=draft;if(d.k==='from'){D.from=v;sheetR();break}if(d.k==='inP'&&D.outP===v)D.outP=null;if(d.k==='bl'){D.bl=parseUnit(v);D.blT=true;if(D.edit){D.on=D.bl==null?[]:onSnap(g,D.bl);D.onCh=false}sheetR();break}if(d.k==='gk'){D.gk=v;sheetR();break}if(d.k==='p'){D.p=v;sheetR();break}if(d.k==='side'&&D.kind==='pen'){D.side=v;D.pid=null;D.drawn=null;sheetR();break}if(d.k==='w'){D.w=v==='1';sheetR();break}if(d.k==='dfl'){D.dfl=v==='none'?null:v;if(D.dfl!=='us')D.dflp=null;if(!D.dfl){D.dx=null;D.dy=null}sheetR();break}D[d.k]=D[d.k]===v?null:v;if(d.k==='pid'&&D.pid&&!D.blT&&!g.onField)D.bl=blockNum(g,D.pid)||null;
+    case 'd':{let v=d.v;if(d.k==='zone')v=+v;if(v==='__none')v=null;const D=draft;if(d.k==='from'){D.from=v;sheetR();break}if(d.k==='inP'&&D.outP===v)D.outP=null;if(d.k==='bl'){const un=d.v==='__none';D.bl=un?null:parseUnit(v);D.blU=un;D.blT=true;if(D.edit){D.on=D.bl==null?[]:onSnap(g,D.bl);D.onCh=false}sheetR();break}if(d.k==='gk'){D.gk=v;sheetR();break}if(d.k==='p'){D.p=v;sheetR();break}if(d.k==='side'&&D.kind==='pen'){D.side=v;D.pid=null;D.drawn=null;sheetR();break}if(d.k==='w'){D.w=v==='1';sheetR();break}if(d.k==='dfl'){D.dfl=v==='none'?null:v;if(D.dfl!=='us')D.dflp=null;if(!D.dfl){D.dx=null;D.dy=null}sheetR();break}D[d.k]=D[d.k]===v?null:v;if(d.k==='pid'&&D.pid&&!D.blT&&!g.onField)D.bl=blockNum(g,D.pid)||null;
       if(d.k==='res'){if(D.res==='block'||(['wide','over'].includes(D.res)&&D.zone!=null&&D.zone<9)||(['goal','save'].includes(D.res)&&D.zone>=9))D.zone=null;if(D.res!=='goal')D.ast=null;if(D.res!=='block')D.blk=null;if(D.res==='block'){D.dfl=null;D.dflp=null;D.dx=null;D.dy=null}}
       if(d.k==='zone'&&D.zone!=null){if(D.zone>=9){if(D.res!=='post')D.res=D.zone>=17?'over':'wide';D.ast=null}else if(['wide','over','block'].includes(D.res))D.res=null}
       if(d.k==='pid'&&D.ast===D.pid)D.ast=null;if(d.k==='pid'&&D.side!=='opp'&&D.dflp===D.pid)D.dflp=null;sheetR();break}
     case 'pen':draft={kind:'pen',side:'us',pid:null,drawn:null,code:'2',reason:null};penSheet();break;
     case 'savePen':{const D=draft;if(!D.code){$('#serr').textContent='Bitte die Strafe wählen.';break}put(g,{id:uid(),k:'pen',side:D.side,pid:D.side==='us'?(D.pid||''):'',drawn:D.side==='opp'?D.drawn:null,code:D.code,reason:D.reason,p:g.period,ts:Date.now()});saveGame(g);const sd=D.side,c=D.code;closeModal();toast(`Strafe ${sd==='us'?S.team.name:'Gegner'} ${PEN_L[c]} erfasst`+(PPC.has(c)?(sd==='us'?' – BP-Linie aufs Feld?':' – PP-Linie aufs Feld?'):''));break}
     case 'editEv':{const e=g.events.find(x=>x.id===d.id);if(!e)break;const b={edit:e.id,p:e.p||g.period,bl:e.bl==null?null:e.bl,blT:true,on:e.bl==null?[]:[...onOf(g,e)]};if(e.k==='pen'){draft={...b,kind:'pen',side:e.side,pid:e.pid||null,drawn:e.drawn||null,code:e.code,reason:e.reason||null};penSheet();break}
-      if(e.k==='shot')draft={...b,kind:'shot',side:'us',x:e.x,y:e.y,pid:e.pid,type:e.type,res:e.res,zone:e.zone,ast:e.ast,dfl:e.dfl,dflp:e.dflp,dx:e.dx,dy:e.dy};
+      if(e.k==='shot')draft={...b,kind:'shot',side:'us',x:e.x,y:e.y,pid:e.pid||'__unk',type:e.type,res:e.res,zone:e.zone,ast:e.ast,dfl:e.dfl,dflp:e.dflp,dx:e.dx,dy:e.dy};
       else if(e.k==='oshot')draft={...b,kind:'shot',side:'opp',x:e.x,y:e.y,type:e.type,res:e.res,zone:e.zone,gk:e.gk,blk:e.blk,dfl:e.dfl,dflp:e.dflp,dx:e.dx,dy:e.dy};
       else if(e.k==='to'||e.k==='tw')draft={...b,kind:e.k,x:e.x,y:e.y,pid:e.pid||null,type:e.type};
       else if(e.k==='fo')draft={...b,kind:'fo',pid:e.pid,w:!!e.w};
@@ -1128,7 +1128,7 @@ function act(a,d,el){
     case 'saveShot':{if(draft.side==='opp'){if(!draft.res){$('#serr').textContent='Bitte wählen, wohin der Schuss ging.';break}
         put(g,{id:uid(),k:'oshot',x:draft.x,y:draft.y,type:draft.type,res:draft.res,zone:draft.zone,gk:draft.gk,blk:draft.res==='block'?draft.blk:null,dfl:draft.dfl,dflp:draft.dfl==='us'?draft.dflp:null,dx:draft.dfl?draft.dx:null,dy:draft.dfl?draft.dy:null,bl:draft.res==='goal'?draft.bl:null,p:g.period,ts:Date.now()});if(draft.gk)g.gk=draft.gk;saveGame(g);const r=draft.res,bk=draft.blk;closeModal();toast(r==='goal'?'Gegentor erfasst':r==='save'?'Parade erfasst':r==='block'&&bk?(bk==='opp'?'Block durch Gegenspieler erfasst':'Block von #'+pl(bk).nr+' erfasst'):'Gegner-Schuss erfasst');break}
       if(!draft.pid){$('#serr').textContent='Bitte den Spieler wählen.';break}if(!draft.res){$('#serr').textContent='Bitte wählen, wohin der Schuss ging.';break}
-      put(g,{id:uid(),k:'shot',pid:draft.pid,x:draft.x,y:draft.y,type:draft.type,res:draft.res,zone:draft.zone,ast:draft.res==='goal'?draft.ast:null,bl:draft.bl,dfl:draft.dfl||null,dflp:draft.dfl==='us'?draft.dflp:null,dx:draft.dfl?draft.dx:null,dy:draft.dfl?draft.dy:null,p:g.period,ts:Date.now()});saveGame(g);const res=draft.res;closeModal();toast(res==='goal'?'Tor! Erfasst':'Schuss erfasst');break}
+      put(g,{id:uid(),k:'shot',pid:draft.pid==='__unk'?'':draft.pid,x:draft.x,y:draft.y,type:draft.type,res:draft.res,zone:draft.zone,ast:draft.res==='goal'?draft.ast:null,bl:draft.bl,dfl:draft.dfl||null,dflp:draft.dfl==='us'?draft.dflp:null,dx:draft.dfl?draft.dx:null,dy:draft.dfl?draft.dy:null,p:g.period,ts:Date.now()});saveGame(g);const res=draft.res;closeModal();toast(res==='goal'?'Tor! Erfasst':'Schuss erfasst');break}
     case 'undo':if(g.events.length){const e=g.events.pop();markDel(g,e.id);if(e.k==='ga')g.oppGoals=Math.max(0,g.oppGoals-1);saveGame(g);render();toast('Rückgängig gemacht')}break;
     case 'delEv':{const e=g.events.find(e=>e.id===d.id);if(e)markDel(g,e.id);if(e&&e.k==='ga')g.oppGoals=Math.max(0,g.oppGoals-1);}g.events=g.events.filter(e=>e.id!==d.id);saveGame(g);render();break;
     case 'finish':g.status='done';if(g.events.length)seen(g);saveGame(g);V.v='stats';render();scrollTo(0,0);break;
