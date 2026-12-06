@@ -318,7 +318,7 @@ const parseUnit=v=>isUnit(v)?v:+v;
 const played=(g,pid)=>activeSlots(g).some(([,v])=>v===pid)||g.events.some(e=>e.pid===pid||e.ast===pid||e.gk===pid||e.blk===pid||e.dflp===pid||e.drawn===pid);
 const LS='uhstats-cache-v2';
 const EMPTY_T=()=>({id:null,name:'',sort:0,players:[]});
-let S={team:EMPTY_T(),teams:{},games:{},club:{}};
+let S={team:EMPTY_T(),teams:{},games:{},club:{},cfg:{seasons:[],active:null}};
 let CUR_G=null;
 let cur=null,acc={},memAcc=[],loaded=false;
 let V={v:'home',gid:null,tab:'shot',sel:null,season:null,auth:'login'};
@@ -339,6 +339,14 @@ const pad2=n=>String(n).padStart(2,'0');
 function today(){const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
 function seasonOf(s){const d=new Date((s||today())+'T12:00');const y=d.getFullYear(),a=d.getMonth()>=6?y:y-1;return a+'/'+pad2((a+1)%100)}
 const curSeason=()=>seasonOf(today());
+const SRE=/^\d{4}\/\d{2}$/;
+const normCfg=v=>{v=v||{};const l=Array.isArray(v.seasons)?v.seasons.map(String).filter(x=>SRE.test(x)):[];return{seasons:[...new Set(l)],active:SRE.test(String(v.active||''))?String(v.active):null}};
+const actSeason=()=>(S.cfg&&S.cfg.active)||curSeason();
+const seasonsAll=()=>[...new Set([actSeason(),...((S.cfg&&S.cfg.seasons)||[]),...Object.values(S.games).map(g=>g.season)].filter(Boolean))].sort().reverse();
+const inS=(g,s)=>s==='*'||g.season===s;
+const sLab=s=>s==='*'?'Alle Saisons':'Saison '+s;
+const sChips=(sel,act)=>`<div class="chips">${seasonsAll().map(x=>`<button class="chip ${x===sel?'on':''}" data-act="${act}" data-s="${esc(x)}">${esc(x)}${x===actSeason()&&S.cfg.active?' ★':''}</button>`).join('')}<button class="chip ${sel==='*'?'on':''}" data-act="${act}" data-s="*">Alle Saisons</button></div>`;
+const nextSeason=s=>{const a=+String(s).slice(0,4)+1;return a+'/'+pad2((a+1)%100)};
 const fmtDate=s=>{const p=String(s||'').split('-');return p.length===3?`${+p[2]}.${+p[1]}.${p[0]}`:esc(s)};
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 const byNr=(a,b)=>(+a.nr||0)-(+b.nr||0);
@@ -358,8 +366,8 @@ let edFlag=false;
 function toast(m){if(edFlag){m='Eintrag geändert';edFlag=false}const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
 
 /* ---------- Speichern: Supabase + Zwischenspeicher auf dem Handy ---------- */
-function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.teams&&me&&d.uid===me.id){S.teams={};for(const id in d.teams)S.teams[id]=normTeamRow(d.teams[id]);S.games={};for(const id in d.games||{})S.games[id]=normGame(id,d.games[id]);S.club={};for(const id in d.club||{})S.club[id]=normClub(d.club[id]);acc=d.acc||{};setCur(d.cur||localStorage.getItem('uh-cur'))}}catch(e){}}
-function saveLocal(){try{if(me)localStorage.setItem(LS,JSON.stringify({uid:me.id,teams:S.teams,games:S.games,club:S.club,acc,cur}))}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.teams&&me&&d.uid===me.id){S.teams={};for(const id in d.teams)S.teams[id]=normTeamRow(d.teams[id]);S.games={};for(const id in d.games||{})S.games[id]=normGame(id,d.games[id]);S.club={};for(const id in d.club||{})S.club[id]=normClub(d.club[id]);S.cfg=normCfg(d.cfg);acc=d.acc||{};setCur(d.cur||localStorage.getItem('uh-cur'))}}catch(e){}}
+function saveLocal(){try{if(me)localStorage.setItem(LS,JSON.stringify({uid:me.id,teams:S.teams,games:S.games,club:S.club,cfg:S.cfg,acc,cur}))}catch(e){}}
 function normTeamRow(r){return{id:String(r.id),name:String(r.name||'Team'),sort:+r.sort||0,players:normTeam(r.data||r).players}}
 function normTeam(d){return{name:String(d&&d.name||'Mein Team'),players:Array.isArray(d&&d.players)?d.players.filter(p=>p&&p.id).map(p=>({id:String(p.id),first:String(p.first||''),last:String(p.last||''),nr:String(p.nr||''),pos:String(p.pos||''),aus:!!p.aus})):[]}}
 function normClub(r){return{id:String(r.id),first:String(r.first||''),last:String(r.last||''),pos:String(r.pos||''),home:r.home_team!=null?String(r.home_team):r.home!=null?String(r.home):null}}
@@ -396,7 +404,8 @@ async function flush(key){
 const SYNC={loading:'Lade Daten …',ok:'Synchronisiert – live auf allen Handys',saving:'Speichert …',offline:'Keine Verbindung – wird automatisch nachgeholt',denied:'Keine Berechtigung zum Speichern',ro:'Nur ansehen – du hast Leserechte'};
 function setSync(s){sync=s;const el=$('#sync');if(el)el.textContent=SYNC[!canEdit()&&s==='ok'?'ro':s]}
 async function loadAll(){
-  const [tm,t,g,pc]=await Promise.all([sb.from('team_members').select('team_id,access').eq('user_id',me.id),sb.from('teams').select('id,name,sort,data'),sb.from('games').select('id,team_id,data'),sb.from('players').select('id,first,last,pos,home_team')]);
+  const [tm,t,g,pc,sc]=await Promise.all([sb.from('team_members').select('team_id,access').eq('user_id',me.id),sb.from('teams').select('id,name,sort,data'),sb.from('games').select('id,team_id,data'),sb.from('players').select('id,first,last,pos,home_team'),sb.from('settings').select('key,value')]);
+  if(!sc.error){const r=(sc.data||[]).find(x=>x.key==='seasons');S.cfg=normCfg(r&&r.value);cfgOk=true}
   if(!pc.error){S.club={};for(const r of pc.data||[])S.club[r.id]=normClub(r);clubOk=true}
   if(tm.error||t.error||g.error){setSync('offline');return}
   acc={};for(const r of tm.data||[])acc[r.team_id]=r.access;
@@ -405,7 +414,7 @@ async function loadAll(){
   for(const r of g.data||[])if(!keep[r.id])keep[r.id]=normGame(r.id,{...r.data,team:r.team_id});
   S.games=keep;loaded=true;setCur(cur||localStorage.getItem('uh-cur'));saveLocal();render();if(!Object.keys(pend).length)setSync('ok');
 }
-let chan=null,clubOk=false;
+let chan=null,clubOk=false,cfgOk=false;
 function subscribe(){
   if(chan)sb.removeChannel(chan);
   chan=sb.channel('uh-live')
@@ -414,6 +423,7 @@ function subscribe(){
     .on('postgres_changes',{event:'*',schema:'public',table:'players'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id)return;if(m.eventType==='DELETE')delete S.club[id];else S.club[id]=normClub(m.new);saveLocal();render()})
     .on('postgres_changes',{event:'*',schema:'public',table:'teams'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id||pend['t:'+id])return;
       if(m.eventType==='DELETE')delete S.teams[id];else S.teams[id]=normTeamRow(m.new);setCur(cur);saveLocal();render()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'settings'},m=>{const r=m.new||{};if(r.key==='seasons'){S.cfg=normCfg(r.value);saveLocal();render()}})
     .subscribe();
 }
 async function loadProfile(){
@@ -487,8 +497,8 @@ async function mergePlayers(a,b){const rep=v=>v===b?a:v;let nt=0,ng=0;
   await sb.from('players').delete().eq('id',b);delete S.club[b];saveLocal();closeModal();toast(`Zusammengeführt: ${nt} Kader, ${ng} Spiele angepasst`)}
 function queueGame(g){saveLocal();const key='g:'+g.id,p=pend[key]||(pend[key]={});clearTimeout(p.t);p.t=setTimeout(()=>flush(key),350);setSync('saving')}
 function clubView(){
-  const all=Object.values(S.games),ss=[...new Set([curSeason(),...all.map(g=>g.season)])].sort().reverse();if(!V.cseason)V.cseason=all.some(g=>g.season===curSeason())?curSeason():ss[0];
-  const gs=all.filter(g=>g.season===V.cseason),{rows}=calc(gs),R_=Object.fromEntries(rows.map(r=>[r.id,r])),P_=Object.fromEntries(scoreGames(gs).map(a=>[a.id,a]));
+  const all=Object.values(S.games);if(!V.cseason)V.cseason=actSeason();
+  const gs=all.filter(g=>inS(g,V.cseason)),{rows}=calc(gs),R_=Object.fromEntries(rows.map(r=>[r.id,r])),P_=Object.fromEntries(scoreGames(gs).map(a=>[a.id,a]));
   const ids=[...new Set([...Object.keys(R_),...Object.keys(P_)])].filter(id=>gs.some(g=>played(g,id)));
   const gp=id=>gs.filter(g=>played(g,id)),tms=id=>[...new Set(gp(id).map(g=>g.team))].map(t=>S.teams[t]).filter(Boolean).sort((a,b)=>a.sort-b.sort);
   const nm=id=>{const p=pl(id);return `${esc(p.first)} <b>${esc(p.last)}</b>`},home=id=>{const p=pl(id);return p.home&&S.teams[p.home]?esc(S.teams[p.home].name):'–'};
@@ -497,9 +507,9 @@ function clubView(){
   const pt=ids.map(id=>({id,t:(P_[id]||{}).t||0,gp:gp(id).length})).sort((a,b)=>b.t-a.t);
   const tl=[...new Set(gs.map(g=>g.team))].map(t=>S.teams[t]).filter(Boolean).sort((a,b)=>a.sort-b.sort);
   return `<header class="top"><div class="wrap"><div class="row"><button class="btn ghost sm" data-act="home">‹ Übersicht</button></div>
-  <div class="brand" style="margin-top:14px"><span class="crest"><img src="${LOGO_S}" alt="Unihockey Emme"></span><div><div class="kick">Unihockey Emme</div><h1>Verein ${esc(V.cseason)}</h1></div></div>
+  <div class="brand" style="margin-top:14px"><span class="crest"><img src="${LOGO_S}" alt="Unihockey Emme"></span><div><div class="kick">Unihockey Emme</div><h1>Verein · ${esc(V.cseason==='*'?'Alle Saisons':V.cseason)}</h1></div></div>
   <div class="sub">${gs.length} Spiele · ${ids.length} Spieler · ${tl.map(t=>esc(t.name)).join(', ')||'keine Teams'}</div></div></header>
-  <main class="wrap"><section style="padding-bottom:0"><div class="chips">${ss.map(x=>`<button class="chip ${x===V.cseason?'on':''}" data-act="cseason" data-s="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  <main class="wrap"><section style="padding-bottom:0">${sChips(V.cseason,'cseason')}
   <p class="note">Alle Spiele eines Spielers über alle Teams zusammengezählt. Enthält die Teams, auf die du Zugriff hast. Tippe auf einen Spieler für seine Einzelansicht.</p></section>
   ${ids.length?`<section><h2>Statistik</h2><div class="scroll" style="margin-top:8px"><table class="club"><thead><tr><th>Spieler</th><th>Stammteam</th><th>Teams</th><th>Sp.</th><th>T</th><th>A</th><th>P</th><th>+/−</th><th>S</th><th>aT</th><th>B%</th><th>BE</th><th>BV</th><th>Str.</th></tr></thead><tbody>${st.map(r=>`<tr data-act="clubPlayer" data-id="${esc(r.id)}"><td>${nm(r.id)}</td><td>${home(r.id)}</td><td>${tms(r.id).map(t=>esc(t.name)).join(', ')}</td><td>${r.gp}</td><td>${r.g}</td><td>${r.a}</td><td><b>${r.g+r.a}</b></td><td class="${pmCls(r.pm)}">${fpm(r.pm)}</td><td>${r.sh}</td><td>${r.on}</td><td>${pct(r.fw,r.fw+r.fl)}</td><td>${r.tw}</td><td>${r.to}</td><td>${r.pim?r.pim+"'":'–'}</td></tr>`).join('')}</tbody></table></div>
   <p class="note">Sp. Spiele · T Tore · A Assists · P Punkte (T+A) · S Schüsse · aT aufs Tor · B% Bullys gewonnen · BE Balleroberungen · BV Ballverluste · Str. Strafminuten</p></section>
@@ -512,6 +522,8 @@ async function shareApp(){const url=appUrl();
   if(navigator.share){try{await navigator.share({title:'Unihockey Emme Statistik',text:SHARE_TXT,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   const all=SHARE_TXT+'\n'+url;try{await navigator.clipboard.writeText(all);toast('Link und Text kopiert – jetzt einfügen und senden');return}catch(e){}
   modal(`${head('App teilen')}<p class="note">Kopiere diesen Text und schick ihn weiter:</p><textarea class="in" rows="6" readonly style="width:100%">${esc(all)}</textarea>`);const ta=$('#modal textarea');if(ta){ta.focus();ta.select()}}
+async function saveCfg(c,msg){const prev=S.cfg;S.cfg=normCfg(c);saveLocal();render();
+  const {error}=await sb.from('settings').upsert({key:'seasons',value:S.cfg});if(error){S.cfg=prev;saveLocal();render();toast('Speichern fehlgeschlagen – ist update-saison.sql ausgeführt?');return false}if(msg)toast(msg);return true}
 function membersView(){
   const tl=teamList(),pend_=members.filter(m=>m.role==='pending'),accFor=(u,t)=>(memAcc.find(a=>a.user_id===u&&a.team_id===t)||{}).access||'';
   const row=m=>{const self=m.id===me.id;return `<li><div class="who"><b>${esc(m.first)} ${esc(m.last)}</b>${self?' <span class="mut">(du)</span>':''}<small>${esc(m.email||'')}</small></div>
@@ -521,6 +533,10 @@ function membersView(){
   return `<header class="top"><div class="wrap"><div class="row"><button class="btn ghost sm" data-act="home">‹ Übersicht</button><button class="btn ghost sm" data-act="refreshMembers">Aktualisieren</button></div><h1 style="margin-top:14px">Mitglieder & Teams</h1><div class="sub">Lege fest, wer welches Team sehen oder erfassen darf.</div></div></header>
   <main class="wrap">
   <section class="share"><div class="sh"><h2>App teilen</h2><button class="btn red sm" data-act="shareApp">📤 Link teilen</button></div><p class="note" style="margin:4px 0 0">Schickt den Link zur App, zum Beispiel per WhatsApp oder Mail. Wer sich registriert, erscheint hier unter «Neu» und braucht deine Freigabe.</p><p class="note" style="margin:6px 0 0;word-break:break-all"><b>${esc(appUrl())}</b></p></section>
+  <section><div class="sh"><h2>Saisons</h2><button class="btn red sm" data-act="newSeason">+ Neue Saison</button></div>
+  <p class="note" style="margin:4px 0 8px">Aktuelle Saison: <b>${esc(actSeason())}</b> – neue Spiele werden ihr zugeordnet und alle Übersichten starten damit. Tippe auf eine Saison, um sie zur aktuellen zu machen.</p>
+  <div class="chips">${seasonsAll().map(x=>`<button class="chip ${x===actSeason()?'on':''}" data-act="setActSeason" data-s="${esc(x)}">${esc(x)}${x===actSeason()?' ★':''}</button>`).join('')}</div>
+  ${cfgOk?'':'<p class="err" style="margin-top:8px">Hinweis: Das Datenbank-Update «update-saison.sql» fehlt noch – ohne es kann keine Saison gespeichert werden.</p>'}</section>
   <section><p class="note" style="margin:0"><b>Ansehen</b> = Statistiken dieses Teams sehen. <b>Erfassen</b> = Spiele, Kader und Blöcke dieses Teams bearbeiten (Trainer). <b>Sportchef</b> sieht und bearbeitet alle Teams und verwaltet die Mitglieder. <b>Gesperrt</b> = kein Zugriff.</p></section>
   ${pend_.length?`<section><h2>Neu – wartet auf Freigabe <span class="mut">${pend_.length}</span></h2><p class="note" style="margin:4px 0 0">Gib der Person Zugriff auf mindestens ein Team, dann ist sie freigegeben.</p><ul class="list mem" style="margin-top:10px">${pend_.map(row).join('')}</ul></section>`:''}
   <section><h2>Alle Mitglieder <span class="mut">${members.filter(m=>m.role!=='pending').length}</span></h2><ul class="list mem" style="margin-top:10px">${members.filter(m=>m.role!=='pending').map(row).join('')}</ul></section>
@@ -547,9 +563,9 @@ function render0(){
 const resOf=g=>{const u=usGoals(g),o=g.oppGoals;return u>o?'S':u<o?'N':'U'};
 const RESN={S:'Sieg',U:'Unentschieden',N:'Niederlage'};
 function overview(){
-  const all=gamesSorted(),hs=all.some(g=>g.season===curSeason())?curSeason():(all[0]||{}).season||curSeason();
-  const gs=all.filter(g=>g.season===hs),done=gs.filter(g=>g.status==='done'),live=gs.filter(g=>g.status==='live');
-  if(!gs.length)return `<section><div class="sh"><h2>Saison ${esc(hs)}</h2></div><div class="empty">Noch keine Spiele in dieser Saison.${canEdit()?' Tippe auf + um das erste Spiel zu erfassen.':''}</div></section>`;
+  const all=gamesSorted(),hs=V.hs||actSeason();
+  const gs=all.filter(g=>inS(g,hs)),done=gs.filter(g=>g.status==='done'),live=gs.filter(g=>g.status==='live');
+  if(!gs.length)return `<section><div class="sh"><h2>${esc(sLab(hs))}</h2></div>${sChips(hs,'hs')}<div class="empty" style="margin-top:10px">Noch keine Spiele in dieser Saison.${canEdit()?' Tippe auf + um das erste Spiel zu erfassen.':''}</div></section>`;
   let w=0,d=0,l=0,gf=0,ga=0;done.forEach(g=>{const r=resOf(g);r==='S'?w++:r==='N'?l++:d++;gf+=usGoals(g);ga+=g.oppGoals});
   const n=done.length,avg=v=>n?(v/n).toFixed(1).replace('.0',''):'–',diff=gf-ga;
   const {t,rows}=calc(gs),form=done.slice(0,5).reverse(),fo=t.fw+t.fl;
@@ -559,7 +575,7 @@ function overview(){
   const sc=best(rows.filter(r=>r.g>0),r=>r.g*1000+r.a),pm=best(rows.filter(r=>r.pm),r=>r.pm),bu=best(rows.filter(r=>r.fw+r.fl>=5),r=>r.fw/(r.fw+r.fl)),sh=best(rows.filter(r=>r.sh>0),r=>r.sh);
   const lc=(title,r,val,sub)=>r?`<button class="lc" data-act="openPlayer" data-id="${esc(r.id)}" data-sc="season" data-s="${esc(hs)}"><small>${title}</small><b>${val}</b><span>${nm(r.id)}</span>${sub?`<small>${sub}</small>`:''}</button>`:'';
   const last=done[0];
-  return `<section class="ov"><div class="sh"><h2>Saison ${esc(hs)}</h2><button class="btn ghost sm" data-act="season">Alle Statistiken</button></div>
+  return `<section class="ov"><div class="sh"><h2>${esc(sLab(hs))}</h2><button class="btn ghost sm" data-act="season">Alle Statistiken</button></div>${sChips(hs,'hs')}<div style="height:10px"></div>
   ${live.map(g=>`<button class="livecard" data-act="openGame" data-id="${esc(g.id)}"><span><span class="badge" style="margin:0 8px 0 0">Live</span>gegen <b>${esc(g.opp)}</b></span><b class="sc">${usGoals(g)}:${g.oppGoals}</b></button>`).join('')}
   <div class="rec2"><div><b>${n}</b><span>Spiele</span></div><div><b>${w}</b><span>Siege</span></div><div><b>${d}</b><span>Unent.</span></div><div><b>${l}</b><span>Niederl.</span></div><div><b>${gf}:${ga}</b><span>Tore ${diff>0?'+':''}${diff}</span></div></div>
   ${form.length?`<div class="formrow"><span>Form</span>${form.map(g=>{const r=resOf(g);return `<button class="fd ${r}" data-act="openGame" data-id="${esc(g.id)}" title="${RESN[r]} gegen ${esc(g.opp)} ${usGoals(g)}:${g.oppGoals}" aria-label="${RESN[r]} gegen ${esc(g.opp)}">${r}</button>`}).join('')}<small>letzte ${form.length} Spiele</small></div>`:''}
@@ -570,8 +586,8 @@ function overview(){
   </section>`;
 }
 function home(){
-  const ps=players(),gs=gamesSorted();
-  return `<header class="top"><div class="wrap"><div class="row"><div class="brand"><span class="crest"><img src="${LOGO_S}" alt="Unihockey Emme"></span><div><div class="kick">Unihockey Emme · Saison ${esc(curSeason())}</div><h1 class="tname">${esc(S.team.name||'Kein Team')}</h1></div></div></div>${teamList().length>1?`<div class="tsw" role="tablist" aria-label="Team wählen">${teamList().map(t=>`<button class="tchip ${t.id===cur?'on':''}" role="tab" aria-selected="${t.id===cur}" data-act="team" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div>`:''}<div class="sync" id="sync">${SYNC[!canEdit()&&sync==='ok'?'ro':sync]}</div>
+  const ps=players(),hs=V.hs||actSeason(),gs=gamesSorted().filter(g=>inS(g,hs));
+  return `<header class="top"><div class="wrap"><div class="row"><div class="brand"><span class="crest"><img src="${LOGO_S}" alt="Unihockey Emme"></span><div><div class="kick">Unihockey Emme · Saison ${esc(actSeason())}</div><h1 class="tname">${esc(S.team.name||'Kein Team')}</h1></div></div></div>${teamList().length>1?`<div class="tsw" role="tablist" aria-label="Team wählen">${teamList().map(t=>`<button class="tchip ${t.id===cur?'on':''}" role="tab" aria-selected="${t.id===cur}" data-act="team" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div>`:''}<div class="sync" id="sync">${SYNC[!canEdit()&&sync==='ok'?'ro':sync]}</div>
   <div class="acct"><span>${esc(me.first)} ${esc(me.last)}<span class="rolebadge">${isAdmin()?'Sportchef':ACC[accOf(cur)]||''}</span></span><button class="btn ghost" data-act="menu" aria-label="Menü">☰ Menü${isAdmin()&&members.some(m=>m.role==='pending')?`<span class="newb">${members.filter(m=>m.role==='pending').length}</span>`:''}</button></div></div></header>
   <main class="wrap">
   ${overview()}
@@ -838,9 +854,9 @@ function playerView(){
   if(V.psc==='game'&&S.games[V.gid]){const g=S.games[V.gid];games=[g];sub=`Spiel gegen ${esc(g.opp)} · ${fmtDate(g.date)} · ${usGoals(g)}:${g.oppGoals}`;
     extra=`<section><button class="btn ghost wide" data-act="openPlayer" data-id="${esc(V.pid)}" data-sc="season" data-s="${esc(g.season)}">Ganze Saison ${esc(g.season)} ansehen</button></section>`}
   else{V.psc='season';const multi=Object.values(S.games).some(g=>g.team!==cur&&played(g,V.pid));if(!multi)V.pall=false;
-    const all=V.pall?Object.values(S.games).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.created||0)-(a.created||0)):gamesSorted(),ss=[...new Set([curSeason(),...all.map(g=>g.season)])].sort().reverse();
-    games=all.filter(g=>g.season===V.season&&played(g,V.pid));sub=`Saison ${esc(V.season)} · ${games.length} ${games.length===1?'Spiel':'Spiele'}${V.pall?' · alle Teams':' · '+esc(S.team.name)}`;
-    extra=`<section style="padding-bottom:0">${multi?`<div class="side" style="margin-bottom:10px"><button class="${V.pall?'':'on'}" data-act="pall" data-v="0">Nur ${esc(S.team.name)}</button><button class="${V.pall?'on':''}" data-act="pall" data-v="1">Alle Teams</button></div>`:''}<div class="chips">${ss.map(s=>`<button class="chip ${s===V.season?'on':''}" data-act="pickSeason" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></section>
+    const all=V.pall?Object.values(S.games).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.created||0)-(a.created||0)):gamesSorted();
+    games=all.filter(g=>inS(g,V.season)&&played(g,V.pid));sub=`${esc(sLab(V.season))} · ${games.length} ${games.length===1?'Spiel':'Spiele'}${V.pall?' · alle Teams':' · '+esc(S.team.name)}`;
+    extra=`<section style="padding-bottom:0">${multi?`<div class="side" style="margin-bottom:10px"><button class="${V.pall?'':'on'}" data-act="pall" data-v="0">Nur ${esc(S.team.name)}</button><button class="${V.pall?'on':''}" data-act="pall" data-v="1">Alle Teams</button></div>`:''}${sChips(V.season,'pickSeason')}</section>
     ${V.pall&&games.length?(()=>{const bt={};games.forEach(g=>(bt[g.team]=bt[g.team]||[]).push(g));return `<section><h2>Pro Team</h2><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Team</th><th>Nr</th><th>Sp.</th><th>T</th><th>A</th><th>P</th><th>Punkte</th></tr></thead><tbody>${Object.entries(bt).sort((a,b)=>((S.teams[a[0]]||{}).sort||0)-((S.teams[b[0]]||{}).sort||0)).map(([tid,gs])=>{const c=calc(gs,V.pid).t,sc=scoreGames(gs).find(x=>x.id===V.pid)||{t:0},tn=S.teams[tid],r=tn&&tn.players.find(x=>x.id===V.pid),gn=[...new Set(gs.map(g=>g.nums[V.pid]).filter(Boolean))];return `<tr><td><b>${esc(tn?tn.name:'?')}</b></td><td>${esc([r?r.nr:null,...gn].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(', ')||'–')}</td><td>${gs.length}</td><td>${c.g}</td><td>${c.a}</td><td><b>${c.g+c.a}</b></td><td>${sc.t}</td></tr>`}).join('')}</tbody></table></div></section>`})():''}`}
   const per=games.length&&V.psc==='season'?`<section><h2>Alle Spiele</h2><p class="note" style="margin:2px 0 0">Tippe auf ein Spiel für die Einzelansicht.</p><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Datum</th><th>Gegner</th><th>T</th><th>A</th><th>+/−</th><th>S</th><th>aT</th><th>Bully</th></tr></thead><tbody>${games.map(g=>{const c=calc([g],V.pid).t;return `<tr data-act="openPlayer" data-id="${esc(V.pid)}" data-sc="game" data-g="${esc(g.id)}"><td>${fmtDate(g.date)}</td><td>${V.pall&&S.teams[g.team]?`<small class="mut">${esc(S.teams[g.team].name)}</small> `:''}${esc(g.opp)} ›</td><td>${c.g}</td><td>${c.a}</td><td class="${pmCls(c.pm)}">${fpm(c.pm)}</td><td>${c.sh}</td><td>${c.on}</td><td>${c.fw+c.fl?c.fw+':'+c.fl:'–'}</td></tr>`}).join('')}</tbody></table></div></section>`:'';
   return `<header class="top"><div class="wrap"><div class="row"><button class="btn ghost sm" data-act="back">‹ Zurück</button>${exists&&canEdit()?`<button class="btn ghost sm" data-act="editPlayer" data-id="${esc(p.id)}">Bearbeiten</button>`:''}</div>
@@ -855,13 +871,13 @@ function gameStats(g){
   <section><div class="acts"><button class="btn" data-act="copy">Zusammenfassung kopieren</button>${canEdit()?`<button class="btn ghost" data-act="askDelGame" data-id="${esc(g.id)}">Spiel löschen</button>`:''}</div></section><div class="pad"></div></main>`;
 }
 function season(){
-  const all=gamesSorted(),ss=[...new Set([curSeason(),...all.map(g=>g.season)])].sort().reverse();
-  const gs=all.filter(g=>g.season===V.season);let w=0,d=0,l=0,gf=0,ga=0;
+  const all=gamesSorted();
+  const gs=all.filter(g=>inS(g,V.season));let w=0,d=0,l=0,gf=0,ga=0;
   gs.forEach(g=>{const u=usGoals(g);gf+=u;ga+=g.oppGoals;u>g.oppGoals?w++:u<g.oppGoals?l++:d++});
   return `<header class="top"><div class="wrap"><div class="row"><button class="btn ghost sm" data-act="home">‹ Übersicht</button></div>
-  <div class="kick" style="margin-top:14px">Saisonstatistik</div><h1>${esc(S.team.name)} · ${esc(V.season)}</h1>
+  <div class="kick" style="margin-top:14px">Saisonstatistik</div><h1>${esc(S.team.name)} · ${esc(V.season==='*'?'Alle Saisons':V.season)}</h1>
   <div class="rec"><span><b>${gs.length}</b>Spiele</span><span><b>${w}-${d}-${l}</b>Siege-Unent.-Niederl.</span><span><b>${gf}:${ga}</b>Torverhältnis</span></div></div></header>
-  <main class="wrap"><section style="padding-bottom:0"><div class="chips">${ss.map(s=>`<button class="chip ${s===V.season?'on':''}" data-act="pickSeason" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></section>
+  <main class="wrap"><section style="padding-bottom:0">${sChips(V.season,'pickSeason')}</section>
   ${gs.length?scoreSection(gs,'season')+statsBlock(gs,'cs',{sc:'season'})+`<section><h2>Alle Spiele</h2><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Datum</th><th>Gegner</th><th>Res.</th><th>S</th><th>Bully</th></tr></thead><tbody>${gs.map(g=>{const c=calc([g]).t;return `<tr data-act="openGame" data-id="${esc(g.id)}"><td>${fmtDate(g.date)}</td><td>${esc(g.opp)}</td><td><b>${usGoals(g)}:${g.oppGoals}</b></td><td>${c.sh}</td><td>${pct(c.fw,c.fw+c.fl)}</td></tr>`}).join('')}</tbody></table></div></section>`
   :'<section><div class="empty">In dieser Saison wurden noch keine Spiele erfasst.</div></section>'}<div class="pad"></div></main>`;
 }
@@ -903,7 +919,7 @@ const lastBlocks=()=>{const l=lastLineup();return l?l.lineup.blocks:3};
 function gameForm(){
   return `<form data-act="startGame" novalidate>${head('Neues Spiel')}
   <label class="f"><span>Gegner</span><input class="in" name="opp" autocomplete="off" maxlength="50" placeholder="z. B. UHC Thun"></label>
-  <div class="g2"><label class="f"><span>Datum</span><input class="in" type="date" name="date" value="${today()}"></label><label class="f"><span>Saison</span><input class="in" name="season" value="${esc(curSeason())}" maxlength="12"></label></div>
+  <div class="g2"><label class="f"><span>Datum</span><input class="in" type="date" name="date" value="${today()}"></label><label class="f"><span>Saison</span><input class="in" name="season" value="${esc(actSeason())}" maxlength="12"></label></div>
   <div class="chips"><label class="rc"><input type="radio" name="home" value="1" checked><span class="chip">Heimspiel</span></label><label class="rc"><input type="radio" name="home" value="0"><span class="chip">Auswärts</span></label></div>
   <div class="lab">Anzahl Blöcke</div><div class="chips">${[1,2,3,4,5].map(n=>`<label class="rc"><input type="radio" name="blocks" value="${n}" ${n===lastBlocks()?'checked':''}><span class="chip">${n}</span></label>`).join('')}</div>
   <p class="note">${lastLineup()?'Die Aufstellung vom letzten Spiel wird übernommen – du kannst sie danach anpassen.':'Nach dem Start teilst du die Spieler unter «Blöcke» ein.'}</p>
@@ -994,7 +1010,7 @@ async function savePlayer(f){
 function startGame(f){
   const fd=new FormData(f),opp=String(fd.get('opp')||'').trim();
   if(!opp){$('#ferr').textContent='Bitte den Gegner eingeben.';return}
-  const date=String(fd.get('date')||today()),g={id:'g'+uid(),team:cur,guests:[],nums:{},opp,date,season:String(fd.get('season')||'').trim()||seasonOf(date),home:fd.get('home')!=='0',oppBase:0,oppGoals:0,period:'1',status:'live',created:Date.now(),events:[]};
+  const date=String(fd.get('date')||today()),g={id:'g'+uid(),team:cur,guests:[],nums:{},opp,date,season:String(fd.get('season')||'').trim()||actSeason(),home:fd.get('home')!=='0',oppBase:0,oppGoals:0,period:'1',status:'live',created:Date.now(),events:[]};
   const ll=lastLineup(),ids=new Set(S.team.players.map(p=>p.id));g.lineup=normLineup(ll?ll.lineup:null);g.lineup.blocks=Math.min(5,Math.max(1,+fd.get('blocks')||3));
   for(const k in g.lineup.slots)if(!ids.has(g.lineup.slots[k]))delete g.lineup.slots[k];
   S.games[g.id]=g;saveGame(g);V={...V,v:'live',gid:g.id,tab:'line',sel:null};closeModal();scrollTo(0,0);
@@ -1049,7 +1065,7 @@ function act(a,d,el){
     case 'newGame':modal(gameForm());break;
     case 'startGame':startGame(el);break;
     case 'openGame':V.secF=null;if(S.games[d.id]){V.gid=d.id;V.v=S.games[d.id].status==='live'?'live':'stats';V.tab='shot';render();scrollTo(0,0)}break;
-    case 'season':V.v='season';V.season=V.season||curSeason();render();scrollTo(0,0);break;
+    case 'season':V.v='season';V.season=V.hs||V.season||actSeason();render();scrollTo(0,0);break;
     case 'pickSeason':V.season=d.s;render();break;
     case 'tab':V.tab=d.t;render();break;
     case 'side':V.side=d.s;render();break;
@@ -1101,7 +1117,7 @@ function act(a,d,el){
     case 'kader':V.kader=!V.kader;render();break;
     case 'club':$('#modal').hidden=true;$('#modal').innerHTML='';V.v='club';render();scrollTo(0,0);break;
     case 'cseason':V.cseason=d.s;render();break;
-    case 'clubPlayer':{const p=pl(d.id),t=Object.values(S.games).filter(g=>g.season===V.cseason&&played(g,d.id)).map(g=>g.team);const tm=p.home&&acc&&(isAdmin()||acc[p.home])&&S.teams[p.home]?p.home:(t.includes(cur)?cur:t[0]);if(tm&&tm!==cur)setCur(tm);V.prev='club';V.pid=d.id;V.psc='season';V.season=V.cseason;V.pall=true;V.v='player';render();scrollTo(0,0);break}
+    case 'clubPlayer':{const p=pl(d.id),t=Object.values(S.games).filter(g=>inS(g,V.cseason)&&played(g,d.id)).map(g=>g.team);const tm=p.home&&acc&&(isAdmin()||acc[p.home])&&S.teams[p.home]?p.home:(t.includes(cur)?cur:t[0]);if(tm&&tm!==cur)setCur(tm);V.prev='club';V.pid=d.id;V.psc='season';V.season=V.cseason;V.pall=true;V.v='player';render();scrollTo(0,0);break}
     case 'ytLink':{modal(`<form data-act="saveYt" novalidate>${head('YouTube-Video verknüpfen')}<label class="f"><span>Link zum Video</span><input class="in" name="u" autocomplete="off" placeholder="https://youtu.be/…" value="${g.yt?'https://youtu.be/'+esc(g.yt):''}"></label><p class="note">Das Video muss auf YouTube <b>«Nicht gelistet»</b> (nicht «Privat») sein, sonst kann es in der App nicht abgespielt werden.</p><p class="err" id="ferr"></p><div class="acts">${g.yt?'<button type="button" class="btn ghost" data-act="rmYt">Verknüpfung entfernen</button>':''}<button class="btn red">Speichern</button></div></form>`);break}
     case 'saveYt':{const id=ytId(new FormData(el).get('u'));if(!id){$('#ferr').textContent='Das ist kein gültiger YouTube-Link.';break}g.yt=id;V.vidOff=null;saveGame(g);closeModal();toast('Video verknüpft');break}
     case 'rmYt':g.yt='';saveGame(g);closeModal();toast('Verknüpfung entfernt');break;
@@ -1119,6 +1135,16 @@ function act(a,d,el){
       for(const e of g.events)if(prevP.includes(e.p||'1')&&Array.isArray(e.on)&&e.on.includes(D.inP)){e.on=[...new Set(e.on.map(x=>x===D.inP?D.outP:x))];n++}
       saveGame(g);closeModal();toast(n?n+(n===1?' Eintrag':' Einträge')+' korrigiert':'Keine Einträge betroffen');break}
     case 'onT':{if(!draft||!draft.edit)break;const a=new Set(draft.on||[]);a.has(d.id)?a.delete(d.id):a.add(d.id);draft.on=[...a];draft.onCh=true;sheetR();break}
+    case 'hs':V.hs=d.s;render();break;
+    case 'newSeason':if(!isAdmin())break;modal(`<form data-act="saveSeason" novalidate>${head('Neue Saison')}<label class="f"><span>Saison</span><input class="in" name="s" maxlength="7" inputmode="numeric" value="${esc(nextSeason(seasonsAll().filter(x=>SRE.test(x))[0]||actSeason()))}" placeholder="2027/28"></label>
+      <label class="f" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" name="act" checked style="width:22px;height:22px"><span style="margin:0">Ab sofort als aktuelle Saison verwenden</span></label>
+      <p class="note">Alle Teams und Spieler werden übernommen. Die neue Saison startet ohne Spiele, Punkte und Statistiken. Die alten Saisons bleiben vollständig erhalten und sind weiterhin anwählbar – auch «Alle Saisons» zusammen.</p><p class="err" id="ferr"></p><div class="acts"><button class="btn red">Saison anlegen</button></div></form>`);break;
+    case 'saveSeason':{if(!isAdmin())break;const fd=new FormData(el),v=String(fd.get('s')||'').trim().replace(/\s/g,'').replace(/^(\d{4})[-\/](\d{2}|\d{4})$/,(m,a,b)=>a+'/'+b.slice(-2));
+      if(!SRE.test(v)||+v.slice(5)!==(+v.slice(0,4)+1)%100){$('#ferr').textContent='Bitte im Format 2027/28 eingeben.';break}
+      if(seasonsAll().includes(v)&&!fd.get('act')){$('#ferr').textContent='Diese Saison gibt es schon.';break}
+      const c={seasons:[...new Set([...(S.cfg.seasons||[]),actSeason(),v])],active:fd.get('act')?v:actSeason()};closeModal();
+      saveCfg(c,'Saison '+v+' angelegt'+(fd.get('act')?' – jetzt aktuell':'')).then(ok=>{if(ok){V.hs=null;V.cseason=null;V.season=null;render()}});break}
+    case 'setActSeason':{if(!isAdmin()||d.s===actSeason())break;const c={seasons:[...new Set([...(S.cfg.seasons||[]),actSeason(),d.s])],active:d.s};saveCfg(c,'Aktuelle Saison: '+d.s).then(ok=>{if(ok){V.hs=null;V.cseason=null;V.season=null;render()}});break}
     case 'shareApp':if(isAdmin())shareApp();break;
     case 'voff':{VOFF=VOFFS[(VOFFS.indexOf(VOFF)+1)%VOFFS.length];try{localStorage.setItem('uhVorlauf',VOFF)}catch(e){}render();toast(VOFF?'Neue Einträge: Szene startet '+VOFF+' s früher':'Kein Vorlauf');break}
     case 'vshow':V.vidOff=null;render();break;
@@ -1150,7 +1176,7 @@ function act(a,d,el){
     case 'askPw':{const m=members.find(x=>x.id===d.id);if(!m)break;V.pwFor=m.id;modal(`<form data-act="setPw" novalidate>${head('Passwort neu setzen')}<p>Neues Passwort für <b>${esc(m.first)} ${esc(m.last)}</b>. Teile es der Person mit – sie kann sich danach damit anmelden.</p><label class="f"><span>Neues Passwort (mindestens 6 Zeichen)</span><input class="in" name="pw" autocomplete="off"></label><p class="err" id="ferr"></p><div class="acts"><button class="btn red">Passwort setzen</button></div></form>`);break}
     case 'setPw':{const pw=String(new FormData(el).get('pw')||'');if(pw.length<6){$('#ferr').textContent='Mindestens 6 Zeichen.';break}
       sb.rpc('admin_set_password',{p_user:V.pwFor,p_password:pw}).then(({error})=>{if(error)$('#ferr').textContent='Fehler: '+error.message;else{closeModal();toast('Passwort gesetzt')}});break}
-    case 'openPlayer':{if(V.v!=='player')V.prev=V.v;V.pid=d.id;V.psc=d.sc;if(d.g)V.gid=d.g;if(d.sc==='season')V.season=d.s||(V.v==='stats'&&g?g.season:V.season)||curSeason();V.v='player';render();scrollTo(0,0);break}
+    case 'openPlayer':{if(V.v!=='player')V.prev=V.v;V.pid=d.id;V.psc=d.sc;if(d.g)V.gid=d.g;if(d.sc==='season')V.season=d.s||(V.v==='stats'&&g?g.season:V.season)||actSeason();V.v='player';render();scrollTo(0,0);break}
     case 'back':V.v=V.prev&&V.prev!=='player'?V.prev:'home';render();scrollTo(0,0);break;
     case 'blocks':freezeOn(g);g.lineup.blocks=Math.min(5,Math.max(1,g.lineup.blocks+(+d.d)));saveGame(g);render();break;
     case 'slot':{V.slot=d.s;const k=d.s,cur=g.lineup.slots[k],want=slotPos(k);
