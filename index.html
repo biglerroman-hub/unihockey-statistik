@@ -243,6 +243,20 @@ tr[data-act]{cursor:pointer}
 .evl button{width:44px;height:44px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);font-size:20px}
 .ico{width:12px;height:12px;border-radius:50%;flex:none;background:var(--court)}.ico.goal{background:var(--teal)}.ico.lost{background:var(--neg)}
 .endbar{position:sticky;bottom:0;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);z-index:4}
+.av{display:inline-grid;place-items:center;border-radius:50%;background:var(--teal);color:var(--onteal);font-weight:700;font-family:'Barlow Condensed',sans-serif;overflow:hidden;flex:none;vertical-align:middle;letter-spacing:.02em}.av img{width:100%;height:100%;object-fit:cover;display:block}
+.avw{position:relative;display:inline-block;flex:none}.avw .cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;border:2px solid var(--bg);background:#25272a;color:#fff;font-size:15px;display:grid;place-items:center;padding:0}
+.phead{display:flex;align-items:center;gap:16px;margin-top:14px}.phead h1{margin:2px 0 0}
+.nmw{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+#bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:0 0 env(safe-area-inset-bottom)}
+#bnav[hidden]{display:none}#bnav .in{display:flex;width:100%;max-width:640px}
+#bnav button{flex:1;background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;font:600 11.5px Barlow,sans-serif;min-height:58px;position:relative}
+#bnav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#bnav button.on{color:var(--ink)}#bnav button.on::before{content:'';position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--teal)}
+body.hasnav .fab{bottom:calc(84px + env(safe-area-inset-bottom))}body.hasnav .toast{bottom:calc(150px + env(safe-area-inset-bottom))}body.hasnav .pad{height:150px}
+.ranks{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.ranks span{background:var(--panel);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px}.ranks b{color:var(--posc)}
+.trend{width:100%;height:110px;display:block;margin-top:8px}
+.best{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.best div{background:var(--panel);border-radius:12px;padding:10px 12px}.best b{display:block;font:700 26px 'Barlow Condensed',sans-serif}.best small{color:var(--mut)}
+.vgame{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}.vgame h3{margin:0;font-size:16px}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;transition:.2s;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;z-index:30;pointer-events:none;font-weight:600;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .rec{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:15px}
@@ -254,7 +268,7 @@ tr[data-act]{cursor:pointer}
 </head>
 <body>
 <div id="vidbox" hidden><div class="vgrip" id="vgrip"><span>⠿ Video verschieben</span><button data-act="vsize" aria-label="Grösse ändern">↔ Grösse</button></div><div class="vwrap"><div id="ytp"></div></div><div class="vctl"><button data-act="vskip" data-d="-10" aria-label="10 Sekunden zurück">−10s</button><button data-act="vskip" data-d="-3" aria-label="3 Sekunden zurück">−3s</button><button data-act="vplay" aria-label="Abspielen oder pausieren">⏯</button><button data-act="vskip" data-d="3" aria-label="3 Sekunden vor">+3s</button><button data-act="vskip" data-d="10" aria-label="10 Sekunden vor">+10s</button><span id="vtime">0:00</span><button data-act="vmode" class="vh" id="vmodeb" aria-label="Video als verschiebbares Fenster">⧉</button><button data-act="vfull" id="vfullb" aria-label="Vollbild">⛶</button><button data-act="vhide" aria-label="Video ausblenden">✕</button></div></div>
-<div id="app"></div>
+<div id="app"></div><nav id="bnav" hidden aria-label="Hauptnavigation"></nav>
 <div id="modal" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
@@ -378,7 +392,7 @@ function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if
 function saveLocal(){try{if(me)localStorage.setItem(LS,JSON.stringify({uid:me.id,teams:S.teams,games:S.games,club:S.club,cfg:S.cfg,acc,cur}))}catch(e){}}
 function normTeamRow(r){return{id:String(r.id),name:String(r.name||'Team'),sort:+r.sort||0,players:normTeam(r.data||r).players}}
 function normTeam(d){return{name:String(d&&d.name||'Mein Team'),players:Array.isArray(d&&d.players)?d.players.filter(p=>p&&p.id).map(p=>({id:String(p.id),first:String(p.first||''),last:String(p.last||''),nr:String(p.nr||''),pos:String(p.pos||''),aus:!!p.aus})):[]}}
-function normClub(r){return{id:String(r.id),first:String(r.first||''),last:String(r.last||''),pos:String(r.pos||''),home:r.home_team!=null?String(r.home_team):r.home!=null?String(r.home):null}}
+function normClub(r){return{id:String(r.id),first:String(r.first||''),last:String(r.last||''),pos:String(r.pos||''),home:r.home_team!=null?String(r.home_team):r.home!=null?String(r.home):null,photo:r.photo!=null&&+r.photo?+r.photo:null}}
 function normGame0(id,d){d=d||{};return{id:String(id),yt:/^[\w-]{11}$/.test(String(d.yt||''))?String(d.yt):'',team:String(d.team||''),guests:Array.isArray(d.guests)?[...new Set(d.guests.map(String))]:[],subs:Array.isArray(d.subs)?d.subs.filter(x=>x&&x.in&&x.out).map(x=>({in:String(x.in),out:String(x.out),p:String(x.p||''),from:String(x.from||''),ts:+x.ts||0,vt:Number.isFinite(+x.vt)&&x.vt!=null?Math.floor(+x.vt):null})):[],sheet:Array.isArray(d.sheet)?[...new Set(d.sheet.map(String).filter(Boolean))]:null,nums:d.nums&&typeof d.nums==='object'?Object.fromEntries(Object.entries(d.nums).filter(([,v])=>/^\d{1,2}$/.test(String(v))).map(([k,v])=>[String(k),String(v)])):{},gk:d.gk?String(d.gk):null,opp:String(d.opp||'Gegner'),date:String(d.date||today()),season:String(d.season||seasonOf(d.date)),home:d.home!==false,oppBase:0,oppGoals:0,period:PER.includes(String(d.period))?String(d.period):'1',status:d.status==='done'?'done':'live',lineup:normLineup(d.lineup),luAll:Array.isArray(d.luAll)?[...new Set(d.luAll.map(String))]:null,onField:isUnit(d.onField)?d.onField:Math.min(5,Math.max(0,+d.onField||0)),created:+d.created||0,events:Array.isArray(d.events)?d.events.filter(e=>e&&(e.k==='fo'||e.k==='shot'||e.k==='ga'||e.k==='oshot'||e.k==='to'||e.k==='tw'||e.k==='pen')).map(e=>({...e,id:String(e.id||uid()),pid:String(e.pid||''),x:e.k==='shot'&&(e.x==null||e.x==='')?null:+e.x||0,y:e.k==='shot'&&(e.x==null||e.x==='')?null:+e.y||0,res:RESL[e.res]?e.res:(e.k==='shot'?'save':undefined),type:e.k==='to'?(TO_TYPES.includes(e.type)?e.type:null):e.k==='tw'?(TW_TYPES.includes(e.type)?e.type:null):TYPES.includes(e.type)?e.type:TYPE_OLD[e.type]||null,zone:Number.isInteger(e.zone)&&e.zone>=0&&e.zone<ZN.length?e.zone:null,bl:isUnit(e.bl)?e.bl:Number.isInteger(e.bl)&&e.bl>=0&&e.bl<=5?e.bl:null,side:e.k==='pen'?(e.side==='opp'?'opp':'us'):undefined,code:e.k==='pen'&&PEN_CODES.includes(e.code)?e.code:undefined,reason:e.k==='pen'&&PEN_REASONS.includes(e.reason)?e.reason:undefined,drawn:e.k==='pen'&&e.drawn?String(e.drawn):undefined,ast:e.k==='shot'&&e.res==='goal'&&e.ast?String(e.ast):null,gk:e.gk?String(e.gk):null,vt:Number.isFinite(+e.vt)&&e.vt!==null&&e.vt!==''&&+e.vt>=0?Math.floor(+e.vt):null,on:Array.isArray(e.on)?e.on.map(String):null,blk:e.k==='oshot'&&e.res==='block'&&e.blk?String(e.blk):null,dfl:(e.k==='oshot'||e.k==='shot')&&['opp','us','unk'].includes(e.dfl)?e.dfl:null,dflp:(e.k==='oshot'||e.k==='shot')&&e.dfl==='us'&&e.dflp?String(e.dflp):null,dx:(e.k==='oshot'||e.k==='shot')&&e.dfl&&e.dx!=null?+e.dx:null,dy:(e.k==='oshot'||e.k==='shot')&&e.dfl&&e.dy!=null?+e.dy:null})):[]}}
 const isGAev=e=>e.k==='ga'||(e.k==='oshot'&&e.res==='goal');
 const oppCount=g=>g.oppBase+g.events.filter(isGAev).length;
@@ -415,7 +429,7 @@ async function flush(key){
 const SYNC={loading:'Lade Daten …',ok:'Synchronisiert – live auf allen Handys',saving:'Speichert …',offline:'Keine Verbindung – wird automatisch nachgeholt',denied:'Keine Berechtigung zum Speichern',ro:'Nur ansehen – du hast Leserechte'};
 function setSync(s){sync=s;const el=$('#sync');if(el)el.textContent=SYNC[!canEdit()&&s==='ok'?'ro':s]}
 async function loadAll(){
-  const [tm,t,g,pc,sc]=await Promise.all([sb.from('team_members').select('team_id,access').eq('user_id',me.id),sb.from('teams').select('id,name,sort,data'),sb.from('games').select('id,team_id,data'),sb.from('players').select('id,first,last,pos,home_team'),sb.from('settings').select('key,value')]);
+  const [tm,t,g,pc,sc]=await Promise.all([sb.from('team_members').select('team_id,access').eq('user_id',me.id),sb.from('teams').select('id,name,sort,data'),sb.from('games').select('id,team_id,data'),sb.from('players').select('*'),sb.from('settings').select('key,value')]);
   if(!sc.error){const r=(sc.data||[]).find(x=>x.key==='seasons');S.cfg=normCfg(r&&r.value);cfgOk=true}
   if(!pc.error){S.club={};for(const r of pc.data||[])S.club[r.id]=normClub(r);clubOk=true}
   if(tm.error||t.error||g.error){setSync('offline');return}
@@ -456,7 +470,7 @@ async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   booted=true;
   if(session)await startSession();else render();
-  sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){me=null;S={team:EMPTY_T(),teams:{},games:{},club:{}};acc={};cur=null;loaded=false;if(chan){sb.removeChannel(chan);chan=null}V={...V,v:'home',auth:'login'};render()}});
+  sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){me=null;S={team:EMPTY_T(),teams:{},games:{},club:{},cfg:{seasons:[],active:null}};acc={};memAcc=[];members=[];cur=null;loaded=false;if(chan){sb.removeChannel(chan);chan=null}V={...V,v:'home',auth:'login',pid:null,vpid:null,vback:false,gid:null,hs:null,cseason:null,season:null};render()}});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&MEMBER(me.role)){loadAll();if(isAdmin())loadMembers()}});
 }
 
@@ -513,7 +527,7 @@ function clubView(){
   const gs=all.filter(g=>inS(g,V.cseason)),{rows}=calc(gs),R_=Object.fromEntries(rows.map(r=>[r.id,r])),P_=Object.fromEntries(scoreGames(gs).map(a=>[a.id,a]));
   const ids=[...new Set([...Object.keys(R_),...Object.keys(P_)])].filter(id=>gs.some(g=>played(g,id)));
   const gp=id=>gs.filter(g=>played(g,id)),tms=id=>[...new Set(gp(id).map(g=>g.team))].map(t=>S.teams[t]).filter(Boolean).sort((a,b)=>a.sort-b.sort);
-  const nm=id=>{const p=pl(id);return `${esc(p.first)} <b>${esc(p.last)}</b>`},home=id=>{const p=pl(id);return p.home&&S.teams[p.home]?esc(S.teams[p.home].name):'–'};
+  const nm=id=>{const p=pl(id);return `<span class="nmw">${av(id,26)}<span>${esc(p.first)} <b>${esc(p.last)}</b></span></span>`},home=id=>{const p=pl(id);return p.home&&S.teams[p.home]?esc(S.teams[p.home].name):'–'};
   const z={id:'',g:0,a:0,pm:0,sh:0,on:0,fw:0,fl:0,tw:0,to:0,pim:0};
   const st=ids.map(id=>({...z,...R_[id],id,gp:gp(id).length})).sort((a,b)=>(b.g+b.a)-(a.g+a.a)||b.g-a.g||a.gp-b.gp);
   const pt=ids.map(id=>({id,t:(P_[id]||{}).t||0,gp:gp(id).length})).sort((a,b)=>b.t-a.t);
@@ -570,7 +584,61 @@ function membersView(){
 }
 
 /* ---------- Ansichten ---------- */
-function render(){render0();syncVideo()}
+/* ---------- Profilbilder ---------- */
+let PH=(()=>{try{return JSON.parse(localStorage.getItem('uhPh')||'{}')}catch(e){return {}}})(),phNeed=new Set(),phBusy=false;
+const phKey=(pid,sm)=>{const c=S.club[pid];return c&&c.photo?pid+(sm?'_s':'')+'@'+c.photo:null};
+function phUrl(pid,sm){const k=phKey(pid,sm);if(!k)return null;const e=PH[k];if(e&&e.exp>Date.now())return e.u;phNeed.add(k);return null}
+async function phFetch(){if(phBusy||!phNeed.size||!sb||!me)return;phBusy=true;const ks=[...phNeed];phNeed.clear();
+  try{const {data,error}=await sb.storage.from('avatars').createSignedUrls(ks.map(k=>k.split('@')[0]+'.jpg'),2592000);const now=Date.now();
+    ks.forEach((k,i)=>{const r=!error&&data&&data[i];PH[k]=r&&r.signedUrl?{u:r.signedUrl,exp:now+29*864e5}:{u:null,exp:now+36e5}});
+    for(const k in PH)if(PH[k].exp<now)delete PH[k];try{localStorage.setItem('uhPh',JSON.stringify(PH))}catch(e){}}catch(e){}
+  phBusy=false;render()}
+const initials=p=>(((p.first||'')[0]||'')+((p.last||'')[0]||'')).toUpperCase()||'?';
+function av(pid,sz=30,big){const p=pl(pid),u=pid?phUrl(pid,!big):null;return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:esc(initials(p))}</span>`}
+const canPhoto=pid=>!!pid&&!!S.club[pid]&&(isAdmin()||Object.values(acc).includes('edit')||myPid()===pid);
+async function resizeTo(file,n,q){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const w=img.naturalWidth,h=img.naturalHeight,m=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.imageSmoothingQuality='high';
+  x.drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,n,n);return await new Promise(r=>c.toBlob(r,'image/jpeg',q))}finally{URL.revokeObjectURL(url)}}
+const phErr=e=>/bucket|not.?found|set_player_photo|function|policy|security/i.test(String(e&&(e.message||e.error)||e))?'Zuerst update-profilbilder.sql in Supabase ausführen':'Hochladen fehlgeschlagen – bitte nochmals versuchen';
+async function uploadPhoto(pid,file){if(!file)return;if(!/^image\//.test(file.type||'')&&!/\.(jpe?g|png|heic|webp|gif)$/i.test(file.name||'')){toast('Bitte ein Bild wählen');return}
+  toast('Bild wird hochgeladen …');
+  try{const big=await resizeTo(file,400,.82),sm=await resizeTo(file,96,.8);if(!big||!sm)throw new Error('resize');const st=sb.storage.from('avatars');
+    for(const [pth,b] of [[pid+'.jpg',big],[pid+'_s.jpg',sm]]){const {error}=await st.upload(pth,b,{upsert:true,contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error}
+    const ver=Date.now(),{error}=await sb.rpc('set_player_photo',{p_pid:pid,p_ver:ver});if(error)throw error;
+    if(S.club[pid])S.club[pid].photo=ver;saveLocal();render();toast('Profilbild gespeichert')}catch(e){toast(phErr(e))}}
+async function removePhoto(pid){try{await sb.storage.from('avatars').remove([pid+'.jpg',pid+'_s.jpg']);const {error}=await sb.rpc('set_player_photo',{p_pid:pid,p_ver:null});if(error)throw error;
+  if(S.club[pid])S.club[pid].photo=null;saveLocal();render();toast('Profilbild entfernt')}catch(e){toast(phErr(e))}}
+function photoSheet(pid){const p=pl(pid),has=!!(S.club[pid]&&S.club[pid].photo);
+  modal(`${head('Profilbild')}<div style="display:flex;justify-content:center;margin:6px 0 14px">${av(pid,140,true)}</div>
+  <p class="note" style="margin:0 0 12px;text-align:center"><b>${esc(p.first)} ${esc(p.last)}</b><br>Das Bild wird automatisch quadratisch zugeschnitten und verkleinert. Nur angemeldete Vereinsmitglieder sehen es.${myPid()===pid?'':' Bei Minderjährigen nur mit Einverständnis der Eltern.'}</p>
+  <label class="btn red wide" style="display:flex;justify-content:center;align-items:center;cursor:pointer">📷 ${has?'Neues Bild wählen':'Bild wählen'}<input type="file" id="phIn" accept="image/*" hidden></label>
+  ${has?`<button class="btn ghost wide" style="margin-top:8px" data-act="phDel" data-id="${esc(pid)}">Bild entfernen</button>`:''}`);
+  const i=$('#phIn');if(i)i.onchange=()=>{const f=i.files&&i.files[0];closeModal();uploadPhoto(pid,f)}}
+
+/* ---------- Navigation unten ---------- */
+const hasCoach=()=>isAdmin()||Object.values(acc).some(a=>a==='view'||a==='edit');
+const NI={me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+  team:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>',
+  stat:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  club:'<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/></svg>',
+  vid:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>',
+  more:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'};
+function navTabs(){const t=[];if(myPid()&&S.club[myPid()])t.push(['me','Ich']);t.push(['team','Team']);if(hasCoach())t.push(['stat','Statistik']);t.push(['club','Verein']);if(myPid()&&!hasCoach())t.push(['vid','Videos']);t.push(['more','Mehr']);return t}
+function navOn(){const v=V.v;return v==='videos'?'vid':v==='club'?'club':v==='season'?'stat':v==='members'?'more':v==='player'&&V.pid&&V.pid===myPid()&&V.psc!=='game'?'me':'team'}
+function syncNav(){const n=$('#bnav');if(!n)return;const show=!!me&&MEMBER(me.role)&&loaded&&(!!cur||isAdmin())&&V.v!=='live'&&!['setup','nolib'].includes(V.v);
+  n.hidden=!show;document.body.classList.toggle('hasnav',show);if(!show)return;const on=navOn();
+  n.innerHTML=`<div class="in">${navTabs().map(([k,l])=>`<button class="${on===k?'on':''}" data-act="nav" data-t="${k}" aria-current="${on===k?'page':'false'}">${NI[k]}<span>${l}</span></button>`).join('')}</div>`}
+function openMe(){const id=myPid();if(!id)return;V.prev='home';V.pid=id;V.psc='season';V.season=actSeason();V.pall=Object.values(S.games).some(g=>g.team!==cur&&played(g,id));V.v='player'}
+
+/* ---------- Videos (meine Szenen) ---------- */
+function videosView(){const pid=V.vpid||myPid(),p=pl(pid),vs=V.vs||actSeason(),mine=e=>[e.pid,e.ast,e.gk,e.blk,e.dflp,e.drawn].includes(pid);
+  const gs=Object.values(S.games).filter(g=>g.yt&&inS(g,vs)&&played(g,pid)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  return `<header class="top"><div class="wrap">${V.vback?`<div class="row"><button class="btn ghost sm" data-act="vback">‹ Zurück</button></div>`:''}<div class="phead">${av(pid,56)}<div><div class="kick">${pid===myPid()?'Meine Videoszenen':'Videoszenen'}</div><h1>${esc(p.first)} ${esc(p.last)}</h1></div></div><div class="sub" style="margin-top:6px">${gs.length} ${gs.length===1?'Spiel':'Spiele'} mit Video · ${esc(sLab(vs))}</div></div></header>
+  <main class="wrap"><section style="padding-bottom:0">${sChips(vs,'vseason')}</section><section>${gs.length?gs.map(g=>{const ev=g.events.filter(e=>e.vt!=null&&mine(e)).sort((a,b)=>a.vt-b.vt),tn=S.teams[g.team];
+    return `<div class="vgame"><div class="sh"><div><h3>${g.home?'':'@ '}${esc(g.opp)} <span class="mut">${usGoals(g)}:${g.oppGoals}</span></h3><small class="mut">${fmtDate(g.date)}${tn?' · '+esc(tn.name):''}</small></div><button class="btn ghost sm" data-act="vidGo" data-g="${esc(g.id)}" data-t="0">Ganzes Video ›</button></div>
+    ${ev.length?`<ul class="evl" style="margin-top:8px">${ev.map(e=>`<li><button class="vt" data-act="vidGo" data-g="${esc(g.id)}" data-t="${e.vt}">▶ ${fmtT(e.vt)}</button><span class="lbl">${evLabel(e)}</span></li>`).join('')}</ul>`:'<p class="note" style="margin:8px 0 0">Noch keine Szenen von dir mit Videozeit.</p>'}</div>`}).join(''):'<div class="empty">Noch keine Spiele mit Video, in denen du gespielt hast.</div>'}</section><div class="pad"></div></main>`}
+
+function render(){render0();syncVideo();syncNav();if(phNeed.size)setTimeout(phFetch,0)}
 function render0(){
   if(['setup','nolib'].includes(V.v)||!me||!MEMBER(me.role)){$('#app').innerHTML=authView();return}
   if(loaded&&!cur&&!isAdmin()){$('#app').innerHTML=`<div class="auth"><header class="top"><div class="wrap"><div class="brand"><span class="crest"><img src="${LOGO_S}" alt="Unihockey Emme"></span><div class="kick">Unihockey Emme · Statistik</div></div><h1 style="margin-top:12px">Hallo ${esc(me.first)}</h1></div></header><main class="wrap"><div class="wait"><h2>Noch keinem Team zugeteilt</h2><p class="mut">Der Sportchef muss dir noch Zugriff auf ein Team geben.</p><div class="acts" style="max-width:420px;margin:24px auto 0"><button class="btn ghost" data-act="logout">Abmelden</button><button class="btn red" data-act="recheck">Erneut prüfen</button></div></div></main></div>`;return}
@@ -578,6 +646,7 @@ function render0(){
   if(V.v==='live'&&!canEdit())V.v='stats';
   if(V.v==='members'){$('#app').innerHTML=membersView();return}
   if(V.v==='club'){CUR_G=null;$('#app').innerHTML=clubView();return}
+  if(V.v==='videos'){CUR_G=null;if(!(V.vpid||myPid()))V.v='home';else{$('#app').innerHTML=videosView();return}}
   const g=S.games[V.gid];if((V.v==='live'||V.v==='stats')&&!g)V.v='home';
   CUR_G=(V.v==='live'||V.v==='stats'||(V.v==='player'&&V.psc==='game'))&&g?g:null;if(V.v==='player'&&!V.pid)V.v='home';
   const a=$('#app');
@@ -620,7 +689,7 @@ function home(){
   :`<div class="empty">${canEdit()?'Noch keine Spiele. Tippe auf + um ein Spiel zu erfassen.':'Noch keine Spiele erfasst.'}</div>`}
   </section>
   <section><div class="sh"><button class="kbtn" data-act="kader" aria-expanded="${!!V.kader}"><h2>Kader <span class="mut">${ps.length}</span></h2><span class="chev">${V.kader?'▴':'▾'}</span></button>${canEdit()?'<button class="btn sm" data-act="addPlayer">+ Spieler</button>':''}</div>
-  ${!V.kader?'':ps.length?`<ul class="list">${ps.map(p=>`<li data-act="openPlayer" data-id="${esc(p.id)}" data-sc="season"><span class="nr">${esc(p.nr)}</span><span class="nm">${esc(p.first)} <b>${esc(p.last)}</b>${p.aus?`<span class="ausb">Aushilfe${p.home&&S.teams[p.home]?' · '+esc(S.teams[p.home].name):''}</span>`:''}</span><span class="pos">${esc(p.pos)}</span></li>`).join('')}</ul>`
+  ${!V.kader?'':ps.length?`<ul class="list">${ps.map(p=>`<li data-act="openPlayer" data-id="${esc(p.id)}" data-sc="season">${av(p.id,34)}<span class="nr">${esc(p.nr)}</span><span class="nm">${esc(p.first)} <b>${esc(p.last)}</b>${p.aus?`<span class="ausb">Aushilfe${p.home&&S.teams[p.home]?' · '+esc(S.teams[p.home].name):''}</span>`:''}</span><span class="pos">${esc(p.pos)}</span></li>`).join('')}</ul>`
   :`<div class="empty">${canEdit()?'Noch keine Spieler. Erfasse deinen Kader mit «+ Spieler».':'Noch keine Spieler erfasst.'}</div>`}
   </section><div class="pad"></div></main>
   ${canEdit()?'<button class="fab" data-act="newGame" aria-label="Neues Spiel erfassen">+</button>':''}`;
@@ -861,9 +930,9 @@ const ptsCls=n=>n>0?'pos-pm':n<0?'neg-pm':'';
 const itemsList=a=>`<ul class="pitems">${PR.filter(([k])=>a.it[k]).map(([k,l,v])=>`<li><span>${l}${a.it[k]>1?` <span class="mut">${a.it[k]}×</span>`:''}</span><b class="${ptsCls(v)}">${v*a.it[k]>0?'+':''}${v*a.it[k]}</b></li>`).join('')}</ul>`;
 const rulesBox=()=>`<details class="rules"><summary>So werden die Punkte vergeben</summary><ul class="pitems">${PR.map(([,l,v])=>`<li><span>${l}</span><b class="${ptsCls(v)}">${v>0?'+':''}${v}</b></li>`).join('')}</ul><p class="note">Teamtor, Teamgegentor, Im Line-up, Sieg/Niederlage und Zu Null gelten für alle Spieler in der Aufstellung des Spiels. Plus/Minus gilt für die Spieler des Blocks bzw. der PP-/BP-Linie auf dem Feld. Sieg, Niederlage, Line-up und Shutout zählen, sobald das Spiel beendet ist. Für Tore und Assists zählt die Position in der Aufstellung des Spiels (z. B. Verteidiger als Stürmer eingeteilt → Stürmer-Punkte); ohne Aufstellung gilt die Position aus dem Spielerprofil.</p></details>`;
 function scoreSection(games,mode){const A=scoreGames(games);if(!A.length)return '';
-  if(mode==='game')return `<section class="ptsec"><h2>Punkte-Rangliste</h2><p class="note" style="margin:2px 0 10px">Tippe auf einen Spieler für alle seine Punkte.</p>${A.map((a,i)=>`<details class="pdet"${canSeeP(a.id)?'':' data-no'}><summary><span class="rk">${i+1}</span><span class="nm">#${esc(pl(a.id).nr)} ${esc(short(pl(a.id)))}</span><b class="${ptsCls(a.t)}">${a.t}</b></summary>${canSeeP(a.id)?itemsList(a):''}</details>`).join('')}${rulesBox()}</section>`;
+  if(mode==='game')return `<section class="ptsec"><h2>Punkte-Rangliste</h2><p class="note" style="margin:2px 0 10px">Tippe auf einen Spieler für alle seine Punkte.</p>${A.map((a,i)=>`<details class="pdet"${canSeeP(a.id)?'':' data-no'}><summary><span class="rk">${i+1}</span><span class="nm"><span class="nmw">${av(a.id,26)}#${esc(pl(a.id).nr)} ${esc(short(pl(a.id)))}</span></span><b class="${ptsCls(a.t)}">${a.t}</b></summary>${canSeeP(a.id)?itemsList(a):''}</details>`).join('')}${rulesBox()}</section>`;
   const list=mode==='top'?A.slice(0,5):A;
-  return `<section class="ptsec"><div class="sh" style="margin-bottom:6px"><h2>Punkte-Rangliste</h2>${mode==='top'?'<button class="btn ghost sm" data-act="season">Alle</button>':''}</div><div class="scroll"><table><thead><tr><th>#</th><th>Spieler</th><th>Spiele</th><th>Punkte</th><th>Ø/Spiel</th></tr></thead><tbody>${list.map((a,i)=>`<tr data-act="openPlayer" data-id="${esc(a.id)}" data-sc="season"><td>${i+1}</td><td>#${esc(pl(a.id).nr)} ${esc(short(pl(a.id)))} ›</td><td>${a.gp}</td><td><b class="${ptsCls(a.t)}">${a.t}</b></td><td>${avgP(a)}</td></tr>`).join('')}</tbody></table></div>${mode==='top'?'':rulesBox()}</section>`}
+  return `<section class="ptsec"><div class="sh" style="margin-bottom:6px"><h2>Punkte-Rangliste</h2>${mode==='top'?'<button class="btn ghost sm" data-act="season">Alle</button>':''}</div><div class="scroll"><table><thead><tr><th>#</th><th>Spieler</th><th>Spiele</th><th>Punkte</th><th>Ø/Spiel</th></tr></thead><tbody>${list.map((a,i)=>`<tr data-act="openPlayer" data-id="${esc(a.id)}" data-sc="season"><td>${i+1}</td><td><span class="nmw">${av(a.id,26)}#${esc(pl(a.id).nr)} ${esc(short(pl(a.id)))}${canSeeP(a.id)?' ›':''}</span></td><td>${a.gp}</td><td><b class="${ptsCls(a.t)}">${a.t}</b></td><td>${avgP(a)}</td></tr>`).join('')}</tbody></table></div>${mode==='top'?'':rulesBox()}</section>`}
 function playerScore(games,pid,mode){const a=scoreGames(games).find(x=>x.id===pid);if(!a)return '';
   return `<section class="ptsec"><h2>Punkte</h2><div class="kpis" style="margin-top:10px">${kpi(`<span class="${ptsCls(a.t)}">${a.t}</span>`,'Punkte total')}${mode==='season'?kpi(avgP(a),'Ø Punkte pro Spiel')+kpi(a.gp,'Spiele'):''}</div><details class="pdet" open><summary><span class="nm">Alle Punkte${mode==='season'?' der Saison':' in diesem Spiel'}</span></summary>${itemsList(a)}</details>${rulesBox()}</section>`}
 function statsBlock(games,fid,o={}){
@@ -888,6 +957,19 @@ function lineupHtml(g,edit){
   h+=`<h3 class="h3" style="margin-top:18px">Special Teams</h3>`+UNITS.map(([u,,l])=>`<div class="block ${u[0]==='p'?'ppc':'bpc'}"><div class="bh">${l}</div><div class="form">${unitSlots(u).map(([s,lab,,a])=>cell(`${u}-${s}`,a,lab)).join('')}</div></div>`).join('');
   return h+`<div class="block"><div class="bh">Torhüter</div><div class="form g">${GL.map(([k,lab],i)=>cell(k,`1/${i+1}/2/${i+2}`,lab)).join('')}</div></div>`;
 }
+/* Platzierung, Punkteverlauf, Bestwerte, Videoszenen fürs Profil (Saisonansicht) */
+function profTop(games){const pid=V.pid,inSn=g=>inS(g,V.season);
+  const rk=gs=>{const A=scoreGames(gs).filter(a=>gs.some(g=>played(g,a.id)));const i=A.findIndex(a=>a.id===pid);return i<0?null:[i+1,A.length]};
+  const tid=V.pall?(pl(pid).home&&S.teams[pl(pid).home]?pl(pid).home:cur):cur,tGames=Object.values(S.games).filter(g=>g.team===tid&&inSn(g)),rT=tGames.length?rk(tGames):null,rC=rk(Object.values(S.games).filter(inSn));
+  const ch=[...games].sort((a,b)=>String(a.date).localeCompare(String(b.date))||(a.created||0)-(b.created||0)).map(g=>{const sc=scoreGames([g]).find(x=>x.id===pid),c=calc([g],pid).t;return{g,t:sc?sc.t:0,go:c.g,as:c.a}});
+  const mx=Math.max(10,...ch.map(x=>Math.abs(x.t))),W=300,H=100,bw=Math.max(3,Math.min(22,(W-10)/ch.length-3)),neg=ch.some(x=>x.t<0),zero=neg?H*0.62:H-14;
+  const bars=ch.map((x,i)=>{const h=Math.max(2,Math.abs(x.t)/mx*(neg?zero-6:zero-6)),X=5+i*((W-10)/ch.length)+((W-10)/ch.length-bw)/2;return `<rect x="${X.toFixed(1)}" y="${(x.t>=0?zero-h:zero).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${x.t>=0?'var(--teal)':'var(--neg)'}"><title>${esc(fmtDate(x.g.date))} ${esc(x.g.opp)}: ${x.t} Punkte</title></rect>`}).join('');
+  const best=ch.reduce((a,x)=>!a||x.t>a.t?x:a,null),mg=ch.reduce((a,x)=>!a||x.go>a.go?x:a,null),ms=ch.reduce((a,x)=>!a||(x.go+x.as)>(a.go+a.as)?x:a,null),ht=ch.filter(x=>x.go>=3).length;
+  const vids=games.filter(g=>g.yt).reduce((n,g)=>n+g.events.filter(e=>e.vt!=null&&[e.pid,e.ast,e.gk,e.blk,e.dflp,e.drawn].includes(pid)).length,0);
+  return `<section><h2>Auf einen Blick</h2>${rT||rC?`<div class="ranks">${rT?`<span>${esc((S.teams[tid]||{}).name||'Team')}: Platz <b>${rT[0]}</b> von ${rT[1]}</span>`:''}${rC?`<span>Verein: Platz <b>${rC[0]}</b> von ${rC[1]}</span>`:''}</div>`:''}
+  ${ch.length>1?`<div class="lab" style="margin-top:14px">Punkte pro Spiel</div><svg class="trend" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Punkte pro Spiel"><line x1="0" x2="${W}" y1="${zero}" y2="${zero}" stroke="var(--line)" stroke-width="1"/>${bars}</svg>`:''}
+  <div class="best"><div><small>Bestes Spiel</small><b class="${ptsCls(best.t)}">${best.t}</b><small>${esc(best.g.opp)} · ${fmtDate(best.g.date)}</small></div><div><small>Meiste Tore in einem Spiel</small><b>${mg.go}</b><small>${mg.go?esc(mg.g.opp):'–'}</small></div><div><small>Meiste Skorerpunkte in einem Spiel</small><b>${ms.go+ms.as}</b><small>${ms.go+ms.as?esc(ms.g.opp):'–'}</small></div><div><small>Hattricks</small><b>${ht}</b><small>3+ Tore in einem Spiel</small></div></div>
+  ${vids?`<button class="btn ghost wide" style="margin-top:12px" data-act="pVideos" data-id="${esc(pid)}">🎬 ${vids} Videoszenen ansehen</button>`:''}</section>`}
 function playerView(){
   const p=pl(V.pid),exists=S.team.players.some(x=>x.id===V.pid);let games,sub,extra='';
   if(V.psc==='game'&&S.games[V.gid]){const g=S.games[V.gid];games=[g];sub=`Spiel gegen ${esc(g.opp)} · ${fmtDate(g.date)} · ${usGoals(g)}:${g.oppGoals}`;
@@ -899,8 +981,8 @@ function playerView(){
     ${V.pall&&games.length?(()=>{const bt={};games.forEach(g=>(bt[g.team]=bt[g.team]||[]).push(g));return `<section><h2>Pro Team</h2><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Team</th><th>Nr</th><th>Sp.</th><th>T</th><th>A</th><th>P</th><th>Punkte</th></tr></thead><tbody>${Object.entries(bt).sort((a,b)=>((S.teams[a[0]]||{}).sort||0)-((S.teams[b[0]]||{}).sort||0)).map(([tid,gs])=>{const c=calc(gs,V.pid).t,sc=scoreGames(gs).find(x=>x.id===V.pid)||{t:0},tn=S.teams[tid],r=tn&&tn.players.find(x=>x.id===V.pid),gn=[...new Set(gs.map(g=>g.nums[V.pid]).filter(Boolean))];return `<tr><td><b>${esc(tn?tn.name:'?')}</b></td><td>${esc([r?r.nr:null,...gn].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(', ')||'–')}</td><td>${gs.length}</td><td>${c.g}</td><td>${c.a}</td><td><b>${c.g+c.a}</b></td><td>${sc.t}</td></tr>`}).join('')}</tbody></table></div></section>`})():''}`}
   const per=games.length&&V.psc==='season'?`<section><h2>Alle Spiele</h2><p class="note" style="margin:2px 0 0">Tippe auf ein Spiel für die Einzelansicht.</p><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Datum</th><th>Gegner</th><th>T</th><th>A</th><th>+/−</th><th>S</th><th>aT</th><th>Bully</th></tr></thead><tbody>${games.map(g=>{const c=calc([g],V.pid).t;return `<tr data-act="openPlayer" data-id="${esc(V.pid)}" data-sc="game" data-g="${esc(g.id)}"><td>${fmtDate(g.date)}</td><td>${V.pall&&S.teams[g.team]?`<small class="mut">${esc(S.teams[g.team].name)}</small> `:''}${esc(g.opp)} ›</td><td>${c.g}</td><td>${c.a}</td><td class="${pmCls(c.pm)}">${fpm(c.pm)}</td><td>${c.sh}</td><td>${c.on}</td><td>${c.fw+c.fl?c.fw+':'+c.fl:'–'}</td></tr>`}).join('')}</tbody></table></div></section>`:'';
   return `<header class="top"><div class="wrap"><div class="row"><button class="btn ghost sm" data-act="back">‹ Zurück</button>${exists&&canEdit()?`<button class="btn ghost sm" data-act="editPlayer" data-id="${esc(p.id)}">Bearbeiten</button>`:''}</div>
-  <div class="kick" style="margin-top:14px">${(()=>{const tn=teamNrs(V.pid);return tn.length?tn.map(x=>`${esc(x.t.name)} #${esc(x.nr)}`).join(' · '):'#'+esc(p.nr)})()}${p.pos?' · '+esc(p.pos):''}${p.home&&S.teams[p.home]?' · Stammteam '+esc(S.teams[p.home].name):''}</div><h1>${esc(p.first)} ${esc(p.last)}</h1><div class="sub">${sub}</div></div></header>
-  <main class="wrap">${V.psc==='season'?extra:''}${games.length?(V.psc==='game'&&games[0]?scenes(games[0],V.pid):'')+playerScore(games,V.pid,V.psc==='season'?'season':'game')+statsBlock(games,'cp',{pid:V.pid,gp:V.psc==='season'?games.length:null})+per:'<section><div class="empty">Noch keine Daten für diesen Spieler in dieser Saison.</div></section>'}${V.psc==='game'?extra:''}<div class="pad"></div></main>`;
+  <div class="phead"><span class="avw">${av(V.pid,78,true)}${canPhoto(V.pid)?`<button class="cam" data-act="photo" data-id="${esc(V.pid)}" aria-label="Profilbild ändern">📷</button>`:''}</span><div style="min-width:0"><div class="kick">${(()=>{const tn=teamNrs(V.pid);return tn.length?tn.map(x=>`${esc(x.t.name)} #${esc(x.nr)}`).join(' · '):'#'+esc(p.nr)})()}${p.pos?' · '+esc(p.pos):''}</div><h1>${esc(p.first)} ${esc(p.last)}</h1>${p.home&&S.teams[p.home]?`<div class="mut" style="font-size:14px">Stammteam ${esc(S.teams[p.home].name)}</div>`:''}</div></div><div class="sub" style="margin-top:10px">${sub}</div></div></header>
+  <main class="wrap">${V.psc==='season'?extra:''}${games.length&&V.psc==='season'?profTop(games):''}${games.length?(V.psc==='game'&&games[0]?scenes(games[0],V.pid):'')+playerScore(games,V.pid,V.psc==='season'?'season':'game')+statsBlock(games,'cp',{pid:V.pid,gp:V.psc==='season'?games.length:null})+per:'<section><div class="empty">Noch keine Daten für diesen Spieler in dieser Saison.</div></section>'}${V.psc==='game'?extra:''}<div class="pad"></div></main>`;
 }
 function gameStats(g){
   return `<header class="top"><div class="wrap"><div class="row"><button class="btn ghost sm" data-act="home">‹ Übersicht</button>${canEdit()?`<button class="btn ghost sm" data-act="resume">${g.status==='live'?'Erfassen':'Weiter erfassen'}</button>`:g.status==='live'?'<span class="badge" style="font-size:14px;padding:6px 10px">Live</span>':''}</div>
@@ -1179,7 +1261,7 @@ function act(a,d,el){
     case 'kader':V.kader=!V.kader;render();break;
     case 'club':$('#modal').hidden=true;$('#modal').innerHTML='';V.v='club';render();scrollTo(0,0);break;
     case 'cseason':V.cseason=d.s;render();break;
-    case 'clubPlayer':{const p=pl(d.id),t=Object.values(S.games).filter(g=>inS(g,V.cseason)&&played(g,d.id)).map(g=>g.team);const tm=p.home&&acc&&(isAdmin()||acc[p.home])&&S.teams[p.home]?p.home:(t.includes(cur)?cur:t[0]);if(tm&&tm!==cur)setCur(tm);V.prev='club';V.pid=d.id;V.psc='season';V.season=V.cseason;V.pall=true;V.v='player';render();scrollTo(0,0);break}
+    case 'clubPlayer':{if(!canSeeP(d.id)){toast('Profile von Teamkollegen sehen nur Trainer.');break}const p=pl(d.id),t=Object.values(S.games).filter(g=>inS(g,V.cseason)&&played(g,d.id)).map(g=>g.team);const tm=p.home&&acc&&(isAdmin()||acc[p.home])&&S.teams[p.home]?p.home:(t.includes(cur)?cur:t[0]);if(tm&&tm!==cur)setCur(tm);V.prev='club';V.pid=d.id;V.psc='season';V.season=V.cseason;V.pall=true;V.v='player';render();scrollTo(0,0);break}
     case 'ytLink':{modal(`<form data-act="saveYt" novalidate>${head('YouTube-Video verknüpfen')}<label class="f"><span>Link zum Video</span><input class="in" name="u" autocomplete="off" placeholder="https://youtu.be/…" value="${g.yt?'https://youtu.be/'+esc(g.yt):''}"></label><p class="note">Das Video muss auf YouTube <b>«Nicht gelistet»</b> (nicht «Privat») sein, sonst kann es in der App nicht abgespielt werden.</p><p class="err" id="ferr"></p><div class="acts">${g.yt?'<button type="button" class="btn ghost" data-act="rmYt">Verknüpfung entfernen</button>':''}<button class="btn red">Speichern</button></div></form>`);break}
     case 'saveYt':{const id=ytId(new FormData(el).get('u'));if(!id){$('#ferr').textContent='Das ist kein gültiger YouTube-Link.';break}g.yt=id;V.vidOff=null;saveGame(g);closeModal();toast('Video verknüpft');break}
     case 'rmYt':g.yt='';saveGame(g);closeModal();toast('Verknüpfung entfernt');break;
@@ -1212,7 +1294,7 @@ function act(a,d,el){
       const c={seasons:[...new Set([...(S.cfg.seasons||[]),actSeason(),v])],active:fd.get('act')?v:actSeason()};closeModal();
       saveCfg(c,'Saison '+v+' angelegt'+(fd.get('act')?' – jetzt aktuell':'')).then(ok=>{if(ok){V.hs=null;V.cseason=null;V.season=null;render()}});break}
     case 'setActSeason':{if(!isAdmin()||d.s===actSeason())break;const c={seasons:[...new Set([...(S.cfg.seasons||[]),actSeason(),d.s])],active:d.s};saveCfg(c,'Aktuelle Saison: '+d.s).then(ok=>{if(ok){V.hs=null;V.cseason=null;V.season=null;render()}});break}
-    case 'myProfile':{const id=myPid();if(!id)break;$('#modal').hidden=true;$('#modal').innerHTML='';V.prev=V.v==='player'?'home':V.v;V.pid=id;V.psc='season';V.season=actSeason();V.v='player';render();scrollTo(0,0);break}
+    case 'myProfile':{if(!myPid())break;$('#modal').hidden=true;$('#modal').innerHTML='';openMe();render();scrollTo(0,0);break}
     case 'linkSheet':{if(!isAdmin())break;draft={kind:'link',mid:d.id,q:''};linkSheet();break}
     case 'linkQ':break;
     case 'linkPick':case 'unlink':{if(!isAdmin())break;const mid=a==='unlink'?d.id:draft&&draft.mid,m=members.find(x=>x.id===mid);if(!m)break;const pid=a==='unlink'?null:d.id,old={p:m.player_id||null,r:m.role};
@@ -1220,6 +1302,15 @@ function act(a,d,el){
       m.player_id=pid;const up={player_id:pid};if(pid&&m.role==='pending'){up.role='member';m.role='member'}if(a==='linkPick')closeModal();render();
       sb.from('profiles').update(up).eq('id',mid).then(({error})=>{if(error){m.player_id=old.p;m.role=old.r;render();toast(/player_id/i.test(error.message||'')?'Zuerst update-spielerkonto.sql in Supabase ausführen':'Ändern fehlgeschlagen')}
         else toast(pid?`${m.first} ist jetzt mit #${pl(pid).nr} ${pl(pid).first} ${pl(pid).last} verknüpft`:`Verknüpfung von ${m.first} gelöst`)});break}
+    case 'nav':{$('#modal').hidden=true;$('#modal').innerHTML='';const t=d.t;
+      if(t==='me')openMe();else if(t==='team')V.v='home';else if(t==='stat'){V.v='season';V.season=V.hs||V.season||actSeason()}else if(t==='club')V.v='club';else if(t==='vid'){V.vpid=null;V.vback=false;V.v='videos'}else if(t==='more'){act('menu',{});break}
+      render();scrollTo(0,0);break}
+    case 'pVideos':V.vpid=d.id;V.vback=true;V.vs=V.season||actSeason();V.v='videos';render();scrollTo(0,0);break;
+    case 'vback':V.v='player';V.psc='season';V.pid=V.vpid||V.pid;V.vback=false;render();scrollTo(0,0);break;
+    case 'vseason':V.vs=d.s;render();break;
+    case 'vidGo':{const gg=S.games[d.g];if(!gg)break;V.prev='videos';V.gid=gg.id;V.pid=V.vpid||myPid();V.psc='game';V.v='player';render();scrollTo(0,0);const t=+d.t||0;setTimeout(()=>seek(t||1),50);break}
+    case 'photo':if(canPhoto(d.id))photoSheet(d.id);break;
+    case 'phDel':{const id=d.id;closeModal();if(canPhoto(id))removePhoto(id);break}
     case 'memFilter':V.mf=d.f||'';render();break;
     case 'setFunk':{if(!isAdmin())break;const m=members.find(x=>x.id===d.id);if(!m)break;const old=m.funktion||null,nv=old===d.f?null:d.f;m.funktion=nv;render();
       sb.from('profiles').update({funktion:nv}).eq('id',d.id).then(({error})=>{if(error){m.funktion=old;render();toast(/funktion/i.test(error.message||'')?'Zuerst update-funktion.sql in Supabase ausführen':'Ändern fehlgeschlagen')}else toast(`${m.first}: ${nv?FUNK[nv]:'keine Funktion'}`)});break}
