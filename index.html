@@ -331,6 +331,7 @@ const isAdmin=()=>!!me&&me.role==='admin';
 const MEMBER=r=>r==='member'||r==='admin';
 const accOf=t=>isAdmin()?'edit':acc[t]||null;
 const canEdit=()=>!!me&&!!cur&&accOf(cur)==='edit';
+const FUNK={spieler:'Spieler',trainer:'Trainer'};
 const ROLE={pending:'Wartet auf Freigabe',member:'Mitglied',admin:'Sportchef (Admin)',blocked:'Gesperrt'};
 const ACC={view:'Ansehen',edit:'Erfassen'};
 const teamList=()=>Object.values(S.teams).sort((a,b)=>a.sort-b.sort||a.name.localeCompare(b.name));
@@ -531,7 +532,9 @@ async function saveCfg(c,msg){const prev=S.cfg;S.cfg=normCfg(c);saveLocal();rend
   const {error}=await sb.from('settings').upsert({key:'seasons',value:S.cfg});if(error){S.cfg=prev;saveLocal();render();toast('Speichern fehlgeschlagen – ist update-saison.sql ausgeführt?');return false}if(msg)toast(msg);return true}
 function membersView(){
   const tl=teamList(),pend_=members.filter(m=>m.role==='pending'),accFor=(u,t)=>(memAcc.find(a=>a.user_id===u&&a.team_id===t)||{}).access||'';
-  const row=m=>{const self=m.id===me.id;return `<li><div class="who"><b>${esc(m.first)} ${esc(m.last)}</b>${self?' <span class="mut">(du)</span>':''}<small>${esc(m.email||'')}</small></div>
+  const fk=m=>m.funktion==='spieler'||m.funktion==='trainer'?m.funktion:'';
+  const fRow=m=>`<div class="frow" style="flex:1 1 100%;display:flex;align-items:center;gap:8px;margin-top:8px"><span class="mut" style="font-size:13px">Funktion</span><div class="chips">${Object.entries(FUNK).map(([v,l])=>`<button class="chip ${fk(m)===v?'on':''}" data-act="setFunk" data-id="${esc(m.id)}" data-f="${v}">${l}</button>`).join('')}</div></div>`;
+  const row=m=>{const self=m.id===me.id;return `<li><div class="who"><b>${esc(m.first)} ${esc(m.last)}</b>${self?' <span class="mut">(du)</span>':''}${fk(m)?` <span class="pos">${FUNK[fk(m)]}</span>`:''}<small>${esc(m.email||'')}</small></div>${fRow(m)}
     ${self?`<span class="pos">Sportchef</span>`:`<div class="chips">${['member','admin','blocked'].map(r=>`<button class="chip ${m.role===r?'on':''} ${r==='blocked'?'warn':''}" data-act="setRole" data-id="${esc(m.id)}" data-r="${r}">${r==='admin'?'Sportchef':ROLE[r]}</button>`).join('')}</div>
     ${m.role==='admin'?'<p class="note" style="flex:1 1 100%;margin:8px 0 0">Sieht und bearbeitet alle Teams.</p>':m.role==='blocked'?'':`<div class="tacc">${tl.map(t=>`<div class="tr"><span>${esc(t.name)}</span><div class="seg3">${[['','–'],['view','Ansehen'],['edit','Erfassen']].map(([v,l])=>`<button class="${accFor(m.id,t.id)===v?'on':''}" data-act="setAcc" data-id="${esc(m.id)}" data-t="${esc(t.id)}" data-a="${v}">${l}</button>`).join('')}</div></div>`).join('')}</div>`}
     <div class="acts" style="margin-top:8px;flex:1 1 100%"><button class="btn ghost sm" data-act="askPw" data-id="${esc(m.id)}">Passwort neu setzen</button></div>`}</li>`};
@@ -544,7 +547,8 @@ function membersView(){
   ${cfgOk?'':'<p class="err" style="margin-top:8px">Hinweis: Das Datenbank-Update «update-saison.sql» fehlt noch – ohne es kann keine Saison gespeichert werden.</p>'}</section>
   <section><p class="note" style="margin:0"><b>Ansehen</b> = Statistiken dieses Teams sehen. <b>Erfassen</b> = Spiele, Kader und Blöcke dieses Teams bearbeiten (Trainer). <b>Sportchef</b> sieht und bearbeitet alle Teams und verwaltet die Mitglieder. <b>Gesperrt</b> = kein Zugriff.</p></section>
   ${pend_.length?`<section><h2>Neu – wartet auf Freigabe <span class="mut">${pend_.length}</span></h2><p class="note" style="margin:4px 0 0">Gib der Person Zugriff auf mindestens ein Team, dann ist sie freigegeben.</p><ul class="list mem" style="margin-top:10px">${pend_.map(row).join('')}</ul></section>`:''}
-  <section><h2>Alle Mitglieder <span class="mut">${members.filter(m=>m.role!=='pending').length}</span></h2><ul class="list mem" style="margin-top:10px">${members.filter(m=>m.role!=='pending').map(row).join('')}</ul></section>
+  ${(()=>{const act_=members.filter(m=>m.role!=='pending'),mf=V.mf||'',cnt=f=>act_.filter(m=>f==='none'?!fk(m):fk(m)===f).length,list=act_.filter(m=>!mf||(mf==='none'?!fk(m):fk(m)===mf));
+    return `<section><h2>Alle Mitglieder <span class="mut">${act_.length}</span></h2><div class="chips" style="margin-top:8px">${[['','Alle',act_.length],['spieler','Spieler',cnt('spieler')],['trainer','Trainer',cnt('trainer')],['none','Ohne Funktion',cnt('none')]].map(([v,l,n])=>`<button class="chip ${mf===v?'on':''}" data-act="memFilter" data-f="${v}">${l} <span class="mut">${n}</span></button>`).join('')}</div><ul class="list mem" style="margin-top:10px">${list.map(row).join('')||'<li class="mut">Niemand in dieser Auswahl.</li>'}</ul></section>`})()}
   <section><div class="sh"><h2>Teams <span class="mut">${tl.length}</span></h2><button class="btn sm" data-act="addTeam">+ Team</button></div><ul class="list mem">${tl.map(t=>`<li><div class="who"><b>${esc(t.name)}</b><small>${t.players.length} Spieler · ${Object.values(S.games).filter(g=>g.team===t.id).length} Spiele</small></div><span style="display:flex;gap:8px"><button class="btn ghost sm" data-act="renTeam" data-id="${esc(t.id)}">Umbenennen</button><button class="btn ghost sm" data-act="askDelTeam" data-id="${esc(t.id)}">Löschen</button></span></li>`).join('')}</ul></section>
   <section><div class="sh"><h2>Spielerverzeichnis <span class="mut">${Object.keys(S.club).length}</span></h2><button class="btn sm" data-act="mergeSheet">Zusammenführen</button></div><p class="note" style="margin:0">Alle Spieler des Vereins. Wurde ein Spieler doppelt erfasst, führst du die beiden Einträge hier zusammen – alle Statistiken landen dann beim richtigen Spieler.</p></section>
   <section><p class="note">Neue Mitglieder registrieren sich selbst über den Link zur App und erscheinen dann oben unter «Neu». Ein Konto ganz löschen kannst du in Supabase unter Authentication › Users.</p></section><div class="pad"></div></main>`;
@@ -1193,6 +1197,9 @@ function act(a,d,el){
       const c={seasons:[...new Set([...(S.cfg.seasons||[]),actSeason(),v])],active:fd.get('act')?v:actSeason()};closeModal();
       saveCfg(c,'Saison '+v+' angelegt'+(fd.get('act')?' – jetzt aktuell':'')).then(ok=>{if(ok){V.hs=null;V.cseason=null;V.season=null;render()}});break}
     case 'setActSeason':{if(!isAdmin()||d.s===actSeason())break;const c={seasons:[...new Set([...(S.cfg.seasons||[]),actSeason(),d.s])],active:d.s};saveCfg(c,'Aktuelle Saison: '+d.s).then(ok=>{if(ok){V.hs=null;V.cseason=null;V.season=null;render()}});break}
+    case 'memFilter':V.mf=d.f||'';render();break;
+    case 'setFunk':{if(!isAdmin())break;const m=members.find(x=>x.id===d.id);if(!m)break;const old=m.funktion||null,nv=old===d.f?null:d.f;m.funktion=nv;render();
+      sb.from('profiles').update({funktion:nv}).eq('id',d.id).then(({error})=>{if(error){m.funktion=old;render();toast(/funktion/i.test(error.message||'')?'Zuerst update-funktion.sql in Supabase ausführen':'Ändern fehlgeschlagen')}else toast(`${m.first}: ${nv?FUNK[nv]:'keine Funktion'}`)});break}
     case 'shareApp':if(isAdmin())shareApp();break;
     case 'voff':{VOFF=VOFFS[(VOFFS.indexOf(VOFF)+1)%VOFFS.length];try{localStorage.setItem('uhVorlauf',VOFF)}catch(e){}render();toast(VOFF?'Neue Einträge: Szene startet '+VOFF+' s früher':'Kein Vorlauf');break}
     case 'vshow':V.vidOff=null;render();break;
