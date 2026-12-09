@@ -286,6 +286,7 @@ tr[data-act]{cursor:pointer}
 .side3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.side3 button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}.side3 button.on{background:#25272a;border-color:#25272a;color:var(--teal)}
 .epcash{background:#25272a;border-radius:16px;padding:14px 16px;color:#fff;display:flex;justify-content:space-between;align-items:flex-end}.epcash small{display:block;font-size:13px;color:#a0a7ac}.epcash b{font:700 34px 'Barlow Condensed',sans-serif;color:var(--teal);line-height:1}.epcash .r{text-align:right}.epcash .r b{font-size:20px;color:#fff}
 .epb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.epb3 .btn{padding:0 6px;white-space:nowrap}
+.epmap{position:relative;padding-right:44px!important}.epmap .go{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--teal)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hubb.ep .ic{background:#25272a;color:var(--teal);border:2px solid var(--teal)}
 .hnr{color:var(--onteal);opacity:.55}.phead{display:flex;align-items:center;gap:16px;margin-top:14px}.phead h1{margin:2px 0 0}
 .nmw{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
@@ -721,7 +722,9 @@ const epIco={plus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" s
   send:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z"/></svg>',
   car:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l1.5-6h11L19 16M4 16h16v3H4zM7 19v2M17 19v2"/></svg>',
   task:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l2 2 4-4M5 4h14v16H5z"/></svg>',
+  map:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
   pin:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 17v5M5 9l2-6h10l2 6-3 3v5H8v-5z"/></svg>'};
+const placeOf=v=>{const t=String(v||''),m=t.match(/https?:\/\/\S+/),url=m?m[0]:'',name=t.replace(url,'').replace(/\s+/g,' ').trim();return{name:name||(url?'Karte':''),url,link:url&&/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)/i.test(url)?url:(name?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name):'')}};
 const pName=id=>{const p=pl(id);return `${p.nr&&p.nr!=='?'?`<span class="mut">#${esc(p.nr)}</span> `:''}${esc(p.first)} ${esc(p.last)}`};
 
 function epView(){
@@ -737,7 +740,7 @@ function epView(){
 
 /* ---- Termine ---- */
 function epCard(e){const d=epD(e),k=EPK[e.kind]||EPK.event,c=epCnt(e),mp=myPid(),inR=mp&&epRoster().some(p=>p.id===mp),s=inR?epSt(e,mp):null;
-  return `<div class="epcard"><button class="epmain" data-act="epOpen" data-id="${esc(e.id)}"><span class="eptag" style="background:${k[1]};color:${k[2]}">${k[0]}</span><span class="epinfo"><b>${esc(e.title||k[3])}</b><span>${hm(d)}${e.ends?'–'+hm(new Date(e.ends)):''}${e.place?' · '+esc(e.place):''}</span><span class="epcnt"><b>${c.yes} dabei</b> · ${c.no} abgesagt · ${c.maybe?c.maybe+' unsicher · ':''}${c.open} offen</span></span></button>
+  return `<div class="epcard"><button class="epmain" data-act="epOpen" data-id="${esc(e.id)}"><span class="eptag" style="background:${k[1]};color:${k[2]}">${k[0]}</span><span class="epinfo"><b>${esc(e.title||k[3])}</b><span>${hm(d)}${e.ends?'–'+hm(new Date(e.ends)):''}${e.place?' · '+esc(placeOf(e.place).name):''}</span><span class="epcnt"><b>${c.yes} dabei</b> · ${c.no} abgesagt · ${c.maybe?c.maybe+' unsicher · ':''}${c.open} offen</span></span></button>
   ${inR&&d>new Date(Date.now()-3*36e5)?`<div class="eprs"><button class="${s&&s.status==='yes'?'y':''}" data-act="epRs" data-e="${esc(e.id)}" data-s="yes">Zusagen</button><button class="${s&&s.status==='no'?'n':''}" data-act="epRs" data-e="${esc(e.id)}" data-s="no">Absagen${s&&s.auto?' (abwesend)':''}</button></div>`:''}</div>`}
 function epTermine(){const f=V.epf||'all',past=!!V.epp,now=Date.now()-3*36e5;
   let ev=EP.ev.filter(e=>(f==='all'||e.kind===f)&&(past?epD(e)<now:epD(e)>=now));if(past)ev=ev.slice().reverse().slice(0,40);else ev=ev.slice(0,60);
@@ -754,7 +757,7 @@ function epEvent(e){const d=epD(e),k=EPK[e.kind]||EPK.event,c=epCnt(e),mp=myPid(
   return `<header class="top epdark"><div class="wrap"><div class="row"><button class="btn ghost sm" data-act="epBack">‹ Termine</button>${ed?`<button class="btn ghost sm" data-act="epEdit" data-id="${esc(e.id)}">Bearbeiten</button>`:''}</div>
   <div class="epkind">${esc(k[3].toUpperCase())}</div><h1>${esc(e.title||k[3])}</h1>
   <div class="epgrid"><div><small>Datum</small><b>${esc(dayShort(d))} · ${hm(d)}${e.ends?'–'+hm(new Date(e.ends)):''}</b></div><div><small>Treffpunkt</small><b>${esc(e.meet||'–')}</b></div>
-  ${e.place?`<a class="span2" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.place)}" target="_blank" rel="noopener"><small>Ort</small><b>${esc(e.place)} ›</b></a>`:''}${e.note?`<div class="span2"><small>Info</small><b style="font-weight:500">${esc(e.note)}</b></div>`:''}</div></div></header>
+  ${e.place?(()=>{const P=placeOf(e.place);return `<a class="span2 epmap" href="${esc(P.link)}" target="_blank" rel="noopener"><small>Ort · in Google Maps öffnen</small><b>${esc(P.name)}</b><span class="go">${epIco.map}</span></a>`})():''}${e.note?`<div class="span2"><small>Info</small><b style="font-weight:500">${esc(e.note)}</b></div>`:''}</div></div></header>
   <main class="wrap">
   ${inR?`<section><div class="epans"><b>Deine Antwort</b><div class="eprs big">${[['yes','Zusagen','y'],['maybe','Unsicher','m'],['no','Absagen','n']].map(([v,l,cl])=>`<button class="${s&&s.status===v?cl:''}" data-act="epRs" data-e="${esc(e.id)}" data-s="${v}">${s&&s.status===v?(v==='yes'?'Zugesagt':v==='no'?'Abgesagt':'Unsicher'):l}</button>`).join('')}</div>${s&&s.auto?`<small>Automatisch abgesagt wegen Abwesenheit (${esc(s.reason)}). Du kannst trotzdem zusagen.</small>`:''}${e.kind==='game'?'<small>Zusagen kommen aufs Matchblatt der Statistik.</small>':''}</div></section>`:''}
   <section><div class="epstat"><div><b style="color:var(--posc)">${c.yes}</b><small>Zusagen</small></div><div><b style="color:#b26b00">${c.maybe}</b><small>Unsicher</small></div><div><b style="color:var(--neg)">${c.no}</b><small>Absagen</small></div><div><b>${c.open}</b><small>Offen</small></div></div>
@@ -778,7 +781,9 @@ function epEvForm(e){const d=e?epD(e):null,k=e?e.kind:(draft&&draft.kind)||'trai
   <label class="f" style="margin-top:14px"><span>Titel</span><input class="in" name="title" maxlength="80" value="${esc(e?e.title:'')}" placeholder="z. B. Training oder vs. Gegner"></label>
   <div class="grid2"><label class="f"><span>Datum</span><input class="in" type="date" name="date" value="${d?ymd(d):today()}"></label><label class="f"><span>Beginn</span><input class="in" type="time" name="t1" value="${d?hm(d):'19:30'}"></label></div>
   <div class="grid2"><label class="f"><span>Ende (freiwillig)</span><input class="in" type="time" name="t2" value="${e&&e.ends?hm(new Date(e.ends)):''}"></label><label class="f"><span>Treffpunkt</span><input class="in" name="meet" maxlength="60" value="${esc(e?e.meet||'':'')}" placeholder="z. B. 13:15 · Halle"></label></div>
-  <label class="f"><span>Ort</span><input class="in" name="place" maxlength="120" value="${esc(e?e.place||'':'')}" placeholder="Halle, Adresse"></label>
+  ${(()=>{const P=placeOf(e?e.place:'');return `<label class="f"><span>Ort / Adresse</span><input class="in" name="place" id="epPlace" maxlength="120" value="${esc(e&&e.place?P.name:'')}" placeholder="z. B. Sporthalle, Strasse 1, Ort"></label>
+  <button type="button" class="btn ghost wide" style="margin:-4px 0 12px" data-act="epMapFind">${epIco.map} In Google Maps suchen</button>
+  <label class="f"><span>Google-Maps-Link (freiwillig, in Maps über «Teilen» kopieren)</span><input class="in" name="maplink" maxlength="300" inputmode="url" value="${esc(P.url)}" placeholder="Link aus Google Maps einfügen"></label>`})()}
   <label class="f"><span>Info (freiwillig)</span><input class="in" name="note" maxlength="300" value="${esc(e?e.note||'':'')}"></label>
   ${e?'':`<label class="f"><span>Wöchentlich wiederholen bis (freiwillig)</span><input class="in" type="date" name="until"></label>`}
   <p class="err" id="ferr"></p><div class="acts">${e?`<button type="button" class="btn ghost" data-act="epDelEv" data-id="${esc(e.id)}">Löschen</button>`:''}<button class="btn red">${e?'Speichern':'Termin erfassen'}</button></div></form>`)}
@@ -858,11 +863,12 @@ function epAct(a,d,el){const g0=null;
     case 'epOpen':V.v='ep';V.epe=d.id;render();scrollTo(0,0);return true;
     case 'epBack':V.epe=null;V.ept='termine';render();scrollTo(0,0);return true;
     case 'epPick':{if(!draft)return true;draft[d.k]=d.v;const sh=el.closest('.sheet')||document;sh.querySelectorAll('[data-act="epPick"][data-k="'+d.k+'"]').forEach(c=>c.classList.toggle('on',c===el));return true}
+    case 'epMapFind':{const v=($('#epPlace')||{}).value||'';if(!v.trim()){toast('Zuerst Ort oder Adresse eingeben');return true}window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.trim()),'_blank','noopener');return true}
     case 'epNew':if(epEd())epEvForm(null);return true;
     case 'epEdit':{const e=EP.ev.find(x=>x.id===d.id);if(e&&epEd())epEvForm(e);return true}
     case 'epSaveEv':{if(!epEd())return true;const fd=new FormData(el),date=String(fd.get('date')||''),t1=String(fd.get('t1')||''),t2=String(fd.get('t2')||''),until=String(fd.get('until')||'');
       if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}/.test(t1)){$('#ferr').textContent='Bitte Datum und Beginn angeben.';return true}
-      const kind=draft.kind||'training',base={team_id:cur,kind,title:String(fd.get('title')||'').trim()||EPK[kind][3],meet:String(fd.get('meet')||'').trim()||null,place:String(fd.get('place')||'').trim()||null,note:String(fd.get('note')||'').trim()||null};
+      const kind=draft.kind||'training',base={team_id:cur,kind,title:String(fd.get('title')||'').trim()||EPK[kind][3],meet:String(fd.get('meet')||'').trim()||null,place:[String(fd.get('place')||'').trim(),(String(fd.get('maplink')||'').match(/https?:\/\/\S+/)||[''])[0]].filter(Boolean).join(' ').slice(0,420)||null,note:String(fd.get('note')||'').trim()||null};
       const mk=ds=>{const s=new Date(ds+'T'+t1),en=t2?new Date(ds+'T'+t2):null;return{starts:s.toISOString(),ends:en&&en>s?en.toISOString():null}};
       if(draft.id){const id=draft.id;closeModal();epW(sb.from('ep_events').update({...base,...mk(date)}).eq('id',id),'Termin gespeichert');return true}
       const days=[date];if(until&&until>date){let d0=new Date(date+'T12:00');for(let i=0;i<60;i++){d0=new Date(d0.getTime()+7*864e5);const s=ymd(d0);if(s>until)break;days.push(s)}}
