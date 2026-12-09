@@ -793,14 +793,20 @@ function scenes(g,pid){if(!g.yt)return '';const f=V.scf||'all';
 const vidBar=g=>`<div class="vbar">${g.yt?`<span>🎬 Video verknüpft</span>${canEdit()?`<button class="btn ghost sm" data-act="voff" title="So viele Sekunden vor dem Moment des Erfassens wird die Szene gespeichert">Vorlauf ${VOFF} s</button>`:''}${V.vidOff===g.id?'<button class="btn ghost sm" data-act="vshow">Video zeigen</button>':''}${canEdit()?'<button class="btn ghost sm" data-act="ytLink">Ändern</button>':''}`:canEdit()?`<span class="mut">Kein Video verknüpft</span><button class="btn ghost sm" data-act="ytLink">YouTube-Video verknüpfen</button>`:''}</div>`;
 const vtBtn=(g,e)=>`${e.vt!=null?`<button class="vt" data-act="seek" data-t="${e.vt}" aria-label="Szene im Video ansehen">▶ ${fmtT(e.vt)}</button>`:''}${g.yt&&canEdit()?`<button class="vt set" data-act="setVt" data-id="${esc(e.id)}" aria-label="Aktuelle Videozeit übernehmen" title="Aktuelle Videozeit übernehmen">⏱</button>`:''}`;
 /* ---------- Punkte-Rangliste ---------- */
-const PR=[['goalG','Tor (Torhüter)',100],['goalD','Tor (Verteidiger)',70],['goalF','Tor (Stürmer/Center)',60],['astG','Assist (Torhüter)',55],['astD','Assist (Verteidiger)',50],['astF','Assist (Stürmer/Center)',40],
+const PR=[['goalG','Tor (Torhüter)',90],['goalD','Tor (Verteidiger)',60],['goalF','Tor (Stürmer/Center)',50],['astG','Assist (Torhüter)',50],['astD','Assist (Verteidiger)',45],['astF','Assist (Stürmer/Center)',35],
  ['so','Shutout (Torhüter)',40],['shg','Tor in Unterzahl',20],['hat','Hattrick',20],['win','Spiel gewonnen',15],['winOT','Sieg nach Verlängerung',10],['blk','Geblockter Schuss',10],['sha','Assist in Unterzahl',10],['zero','Zu Null gespielt',10],
  ['lu','Im Line-up',5],['sog','Schuss aufs Tor',5],['psg','Tor durch Penalty',5],['tg','Teamtor',5],['drawn','Strafe Gegner ausgelöst',5],['pmP','Plus/Minus + (auf dem Feld bei Tor)',5],['sv','Save (Torhüter)',4],['tw','Balleroberung',2],['fow','Bully gewonnen',2],
- ['post','Schuss an Latte/Pfosten',-1],['fol','Bully verloren',-2],['to','Ballverlust',-2],['wide','Schuss neben/über das Tor',-5],['psm','Penalty verschossen',-5],['tga','Teamgegentor',-5],['pmM','Plus/Minus − (auf dem Feld bei Gegentor)',-5],
+ ['post','Schuss an Latte/Pfosten',-1],['fol','Bully verloren',-2],['to','Ballverlust',-2],['wide','Schuss neben/über das Tor',-5],['sbl','Schuss in Block (vom Gegner geblockt)',-5],['psm','Penalty verschossen',-5],['tga','Teamgegentor',-5],['pmM','Plus/Minus − (auf dem Feld bei Gegentor)',-5],
  ['p2',"2-Min-Strafe",-10],['gaG','Tor kassiert (Torhüter)',-15],['loss','Spiel verloren',-15],['psc','Penalty verschuldet',-35],['p4',"2+2-Min-Strafe",-50],['p5',"5-Min-Strafe",-50],['p10',"10-Min-Strafe",-70],['red','Rote Karte (Matchstrafe)',-125]];
 const PV=Object.fromEntries(PR.map(r=>[r[0],r[2]])),PLB=Object.fromEntries(PR.map(r=>[r[0],r[1]]));
 const PENK={'2':'p2','2+2':'p4','5':'p5','10':'p10','MS':'red','PS':'psc'};
-const posK=pid=>{const p=pl(pid).pos;return p==='Torhüter'?'G':p==='Verteidiger'?'D':'F'};
+const posProf=pid=>{const p=pl(pid).pos;return p==='Torhüter'?'G':p==='Verteidiger'?'D':'F'};
+const slotK=k=>{const s=k.split('-').pop();return s==='G1'||s==='G2'?'G':s==='VL'||s==='VR'?'D':'F'};
+/* Position fürs Spiel: aus der Aufstellung (Block des Eintrags zuerst), sonst aus dem Profil */
+const posK=(pid,g,bl)=>{if(g&&hasLineup(g)){const sl=Object.entries(g.lineup.slots).filter(([,v])=>v===pid).map(([k])=>k);
+  if(sl.length){const pre=isUnit(bl)?bl+'-':typeof bl==='number'&&bl>0?'b'+bl+'-':null;
+    const k=(pre&&sl.find(k=>k.startsWith(pre)))||sl.find(k=>/^b\d+-/.test(k))||sl.find(k=>k==='G1'||k==='G2')||sl[0];return slotK(k)}}
+  return posProf(pid)};
 function scoreGame(g){
   const R_={},add=(pid,k,n=1)=>{if(!pid||pid==='opp')return;const r=R_[pid]||(R_[pid]={t:0,it:{}});r.it[k]=(r.it[k]||0)+n;r.t+=PV[k]*n};
   const actors=[...new Set(g.events.flatMap(e=>[e.pid,e.ast,e.gk,e.blk,e.drawn]).filter(x=>x&&x!=='opp'))];
@@ -811,11 +817,11 @@ function scoreGame(g){
   for(const e of g.events){
     if(e.gk)gks.add(e.gk);
     if(e.k==='shot'){const goal=e.res==='goal',bp=isUnit(e.bl)&&e.bl[0]==='b',pen=e.type==='Penalty';
-      if(goal){add(e.pid,'goal'+posK(e.pid));goals[e.pid]=(goals[e.pid]||0)+1;if(bp)add(e.pid,'shg');if(pen)add(e.pid,'psg');
-        if(e.ast){add(e.ast,'ast'+posK(e.ast));if(bp)add(e.ast,'sha')}
+      if(goal){add(e.pid,'goal'+posK(e.pid,g,e.bl));goals[e.pid]=(goals[e.pid]||0)+1;if(bp)add(e.pid,'shg');if(pen)add(e.pid,'psg');
+        if(e.ast){add(e.ast,'ast'+posK(e.ast,g,e.bl));if(bp)add(e.ast,'sha')}
         lu.forEach(x=>add(x,'tg'));onOf(g,e).forEach(x=>add(x,'pmP'))}
       if(goal||e.res==='save')add(e.pid,'sog');
-      if(e.res==='post')add(e.pid,'post');if(e.res==='wide'||e.res==='over')add(e.pid,'wide');
+      if(e.res==='post')add(e.pid,'post');if(e.res==='wide'||e.res==='over')add(e.pid,'wide');if(e.res==='block')add(e.pid,'sbl');
       if(pen&&!goal)add(e.pid,'psm')}
     else if(e.k==='oshot'||e.k==='ga'){if(isGAev(e)){lu.forEach(x=>add(x,'tga'));onOf(g,e).forEach(x=>add(x,'pmM'));add(e.gk,'gaG')}
       if(e.k==='oshot'&&e.res==='save')add(e.gk,'sv');if(e.k==='oshot'&&e.res==='block'&&e.blk)add(e.blk,'blk')}
@@ -834,7 +840,7 @@ function scoreGames(games){const T={};for(const g of games){const {R:R_,lu}=scor
 const avgP=a=>a.gp?(a.t/a.gp).toFixed(1):'–';
 const ptsCls=n=>n>0?'pos-pm':n<0?'neg-pm':'';
 const itemsList=a=>`<ul class="pitems">${PR.filter(([k])=>a.it[k]).map(([k,l,v])=>`<li><span>${l}${a.it[k]>1?` <span class="mut">${a.it[k]}×</span>`:''}</span><b class="${ptsCls(v)}">${v*a.it[k]>0?'+':''}${v*a.it[k]}</b></li>`).join('')}</ul>`;
-const rulesBox=()=>`<details class="rules"><summary>So werden die Punkte vergeben</summary><ul class="pitems">${PR.map(([,l,v])=>`<li><span>${l}</span><b class="${ptsCls(v)}">${v>0?'+':''}${v}</b></li>`).join('')}</ul><p class="note">Teamtor, Teamgegentor, Im Line-up, Sieg/Niederlage und Zu Null gelten für alle Spieler in der Aufstellung des Spiels. Plus/Minus gilt für die Spieler des Blocks bzw. der PP-/BP-Linie auf dem Feld. Sieg, Niederlage, Line-up und Shutout zählen, sobald das Spiel beendet ist.</p></details>`;
+const rulesBox=()=>`<details class="rules"><summary>So werden die Punkte vergeben</summary><ul class="pitems">${PR.map(([,l,v])=>`<li><span>${l}</span><b class="${ptsCls(v)}">${v>0?'+':''}${v}</b></li>`).join('')}</ul><p class="note">Teamtor, Teamgegentor, Im Line-up, Sieg/Niederlage und Zu Null gelten für alle Spieler in der Aufstellung des Spiels. Plus/Minus gilt für die Spieler des Blocks bzw. der PP-/BP-Linie auf dem Feld. Sieg, Niederlage, Line-up und Shutout zählen, sobald das Spiel beendet ist. Für Tore und Assists zählt die Position in der Aufstellung des Spiels (z. B. Verteidiger als Stürmer eingeteilt → Stürmer-Punkte); ohne Aufstellung gilt die Position aus dem Spielerprofil.</p></details>`;
 function scoreSection(games,mode){const A=scoreGames(games);if(!A.length)return '';
   if(mode==='game')return `<section class="ptsec"><h2>Punkte-Rangliste</h2><p class="note" style="margin:2px 0 10px">Tippe auf einen Spieler für alle seine Punkte.</p>${A.map((a,i)=>`<details class="pdet"><summary><span class="rk">${i+1}</span><span class="nm">#${esc(pl(a.id).nr)} ${esc(short(pl(a.id)))}</span><b class="${ptsCls(a.t)}">${a.t}</b></summary>${itemsList(a)}</details>`).join('')}${rulesBox()}</section>`;
   const list=mode==='top'?A.slice(0,5):A;
