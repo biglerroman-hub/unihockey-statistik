@@ -249,6 +249,44 @@ tr[data-act]{cursor:pointer}
 .hubb .ic{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:var(--teal);color:var(--onteal);flex:none}.hubb .ic svg{width:32px;height:32px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hubb small{display:block;font:500 14px Barlow,sans-serif;color:#c9cdd0;letter-spacing:0;margin-top:2px}.hubb .ar{margin-left:auto;font-size:30px;color:var(--teal)}
 .hubb.sp .ic{background:#fff;color:#e2001a}
+.ephead .row{justify-content:space-between}.epplus{width:44px;height:44px;border-radius:50%;border:0;background:#25272a;color:var(--teal);display:grid;place-items:center;cursor:pointer}
+.eptabs{display:flex;gap:6px;overflow-x:auto;margin:12px -4px 0;padding:0 4px 2px;scrollbar-width:none}.eptabs::-webkit-scrollbar{display:none}
+.eptabs button{flex:none;height:38px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(0,0,0,.3);background:transparent;color:#17181a;font:600 14px Barlow,sans-serif;cursor:pointer}.eptabs button.on{background:#25272a;border-color:#25272a;color:var(--teal);font-weight:700}
+.epday{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}.epday.c{text-align:center;text-transform:none;letter-spacing:0;font-weight:600}
+.epcard{border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.epmain{display:flex;gap:12px;align-items:flex-start;background:none;border:0;padding:0;text-align:left;color:var(--ink);font:inherit;cursor:pointer;width:100%}
+.eptag{width:48px;flex:none;text-align:center;border-radius:10px;padding:6px 0;font:700 13px 'Barlow Condensed',sans-serif}
+.epinfo{display:flex;flex-direction:column;min-width:0}.epinfo b{font-size:17px}.epinfo span{font-size:14px;color:var(--mut)}.epinfo .epcnt{font-size:13px}.epinfo .epcnt b{font-size:13px;color:var(--posc)}
+.eprs{display:flex;gap:8px}.eprs button{flex:1;min-height:42px;border-radius:10px;border:1.5px solid #cfd4d6;background:var(--bg);color:var(--ink);font:700 15px Barlow,sans-serif;cursor:pointer}
+.eprs button.y{background:var(--teal);border-color:var(--teal);color:#17181a}.eprs button.n{background:var(--neg);border-color:var(--neg);color:#fff}.eprs button.m{background:#e0a030;border-color:#e0a030;color:#17181a}.eprs.big button{min-height:48px}
+.epdark{background:#25272a!important;color:#fff}.epdark h1{color:#fff}.epdark .btn.ghost{color:#fff;border-color:#4a4e53}.epkind{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.06em;margin-top:12px}
+.epgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.epgrid>*{background:#2f3236;border-radius:10px;padding:8px 10px;color:#fff;text-decoration:none;display:block}.epgrid small{display:block;color:#a0a7ac;font-size:12px}.epgrid .span2{grid-column:span 2}
+.epans{border-radius:14px;background:light-dark(#e6f4f2,#1d3431);padding:12px 14px;display:flex;flex-direction:column;gap:10px}.epans small{color:var(--mut)}
+.epstat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}.epstat.three{grid-template-columns:repeat(3,1fr)}.epstat>div{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.epstat b{display:block;font:700 26px 'Barlow Condensed',sans-serif}.epstat small{font-size:12px;color:var(--mut)}
+.eplab{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 4px}
+.eprow{display:flex;align-items:center;gap:10px;padding:8px 0;border:0;border-bottom:1px solid var(--line);width:100%;background:none;color:var(--ink);font:inherit;text-align:left}button.eprow{cursor:pointer}
+.eprow .nm{flex:1;min-width:0;font-size:15px}.eprow .nm small{display:block;font-size:12px;color:var(--mut)}.eprow .rk{width:20px;font:700 15px 'Barlow Condensed',sans-serif;color:var(--mut)}
+.eprow .bar{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.eprow .bar span{display:block;height:6px}.eprow .pc{text-align:right;min-width:56px}.eprow .pc small{display:block;font-size:12px;color:var(--mut)}
+.epacts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.eptask,.epride{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.eptask{display:flex;align-items:center;gap:10px;color:var(--posc)}.eptask .nm{flex:1;color:var(--ink)}.eptask small,.epride small{display:block;font-size:13px}.eptask small.ok{color:var(--posc)}.eptask small.warn{color:#b26b00}
+.epride .top{display:flex;align-items:center;gap:10px}.epride .top .nm{flex:1}.epride .top small{color:var(--mut)}.epride b.ok{color:var(--posc)}.epride .chips{margin-top:8px}
+.seat{height:30px;padding:0 10px;border-radius:999px;background:var(--panel);color:var(--mut);font-size:13px;font-weight:600;display:inline-flex;align-items:center}.seat.on{background:light-dark(#e6f4f2,#1d3431);color:var(--posc)}
+.epchat{display:flex;flex-direction:column;gap:10px;background:var(--panel);border-radius:16px;padding:12px;margin-top:12px}
+.epmsg{display:flex;gap:8px;align-items:flex-end;max-width:88%}.epmsg>div{display:flex;flex-direction:column;gap:6px}.epmsg .bub{background:var(--bg);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:15px;white-space:pre-wrap;word-break:break-word}.epmsg .bub b{display:block;font-size:12px;color:var(--posc);font-weight:700}.epmsg .bub small{display:block;text-align:right;font-size:11px;color:var(--mut)}
+.epmsg.me{align-self:flex-end;flex-direction:column;align-items:flex-end}.epmsg.me .bub{background:#25272a;color:#fff;border-radius:14px 14px 4px 14px}.epmsg.me .bub small{color:#a0a7ac}
+.epshare{background:var(--bg);border:1.5px solid var(--teal);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}.epshare small{font-size:12px;font-weight:700;color:var(--posc);letter-spacing:.04em}.epshare span{font-size:13px;color:var(--mut)}.epshare .lnk{color:var(--posc);font-weight:700}
+.epin{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;background:var(--bg);padding:10px 0;margin-top:8px}.epin.sm{position:static;padding:6px 0 0}.epin .in{border-radius:22px}.sr{position:absolute;left:-9999px}
+.epsend{width:46px;height:46px;flex:none;border-radius:50%;border:0;background:var(--teal);color:#17181a;display:grid;place-items:center;cursor:pointer}
+.eppost{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}.eppost.pinned{background:#25272a;border-color:#25272a;color:#fff}.eppost.pinned .pb{color:#cfd3d6}.eppost.pinned .pm{color:#a0a7ac}
+.ptag{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--teal);letter-spacing:.05em}.ptag.poll{color:var(--posc)}.eppost .pt{font-size:17px}.eppost .pb{font-size:15px;white-space:pre-wrap;color:var(--mut)}
+.eppost .pm{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);align-items:center}.lnk{background:none;border:0;padding:0;color:var(--posc);font:600 13px Barlow,sans-serif;cursor:pointer}
+.poll{display:flex;flex-direction:column;gap:8px;margin-top:4px}.poll small{color:var(--mut)}.popt{position:relative;min-height:46px;border-radius:10px;border:1.5px solid #cfd4d6;background:var(--bg);overflow:hidden;text-align:left;padding:0 12px;display:flex;align-items:center;justify-content:space-between;font:500 15px Barlow,sans-serif;color:var(--ink);cursor:pointer}
+.popt.on{border:2px solid var(--teal);font-weight:700}.popt .bar{position:absolute;left:0;top:0;bottom:0;background:light-dark(#e6f4f2,#1d3431)}.popt .l,.popt .r{position:relative}.popt .r{font-weight:700}
+.pcm{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.side3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.side3 button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}.side3 button.on{background:#25272a;border-color:#25272a;color:var(--teal)}
+.epcash{background:#25272a;border-radius:16px;padding:14px 16px;color:#fff;display:flex;justify-content:space-between;align-items:flex-end}.epcash small{display:block;font-size:13px;color:#a0a7ac}.epcash b{font:700 34px 'Barlow Condensed',sans-serif;color:var(--teal);line-height:1}.epcash .r{text-align:right}.epcash .r b{font-size:20px;color:#fff}
+.epb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.epb3 .btn{padding:0 6px;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hubb.ep .ic{background:#25272a;color:var(--teal);border:2px solid var(--teal)}
 .hnr{color:var(--onteal);opacity:.55}.phead{display:flex;align-items:center;gap:16px;margin-top:14px}.phead h1{margin:2px 0 0}
 .nmw{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
 #bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:0 0 env(safe-area-inset-bottom)}
@@ -628,7 +666,7 @@ const NI={me:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4
   vid:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>',
   more:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'};
 function navTabs(){const t=[];if(myPid()&&S.club[myPid()])t.push(['me','Ich']);t.push(['team','Team']);if(hasCoach())t.push(['stat','Statistik']);t.push(['club','Verein']);if(myPid()&&!hasCoach())t.push(['vid','Videos']);t.push(['more','Mehr']);return t}
-function navOn(){const v=V.v;return v==='videos'?'vid':v==='club'?'club':v==='season'?'stat':v==='members'?'more':v==='player'&&V.pid&&V.pid===myPid()&&V.psc!=='game'?'me':'team'}
+function navOn(){const v=V.v;return v==='ep'?'team':v==='videos'?'vid':v==='club'?'club':v==='season'?'stat':v==='members'?'more':v==='player'&&V.pid&&V.pid===myPid()&&V.psc!=='game'?'me':'team'}
 function syncNav(){const n=$('#bnav');if(!n)return;const show=!!me&&MEMBER(me.role)&&loaded&&(!!cur||isAdmin())&&V.v!=='live'&&!['setup','nolib'].includes(V.v);
   n.hidden=!show;document.body.classList.toggle('hasnav',show);if(!show)return;const on=navOn();
   n.innerHTML=`<div class="in">${navTabs().map(([k,l])=>`<button class="${on===k?'on':''}" data-act="nav" data-t="${k}" aria-current="${on===k?'page':'false'}">${NI[k]}<span>${l}</span></button>`).join('')}</div>`}
@@ -647,8 +685,260 @@ function hubView(){
   return `<header class="top"><div class="wrap"><div class="row"><div class="brand"><span class="crest"><img src="${LOGO_S}" alt="Unihockey Emme"></span><div><div class="kick">Unihockey Emme · Saison ${esc(actSeason())}</div><h1 class="tname">${esc(S.team.name||'Kein Team')}</h1></div></div></div>${teamList().length>1?`<div class="tsw" role="tablist" aria-label="Team wählen">${teamList().map(t=>`<button class="tchip ${t.id===cur?'on':''}" role="tab" aria-selected="${t.id===cur}" data-act="team" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div>`:''}</div></header>
   <main class="wrap"><section><div class="hub">
   <button class="hubb" data-act="hubStats"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span>Statistik<small>Saison, Spiele, Kader und Ranglisten</small></span><span class="ar">›</span></button>
-  <a class="hubb sp" href="https://www.spielerplus.de/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2.5 2.5L16 12"/></svg></span><span>SpielerPlus<small>Termine, Zu- und Absagen, Chat</small></span><span class="ar">›</span></a>
+  <button class="hubb ep" data-act="epHub"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2.5 2.5L16 12"/></svg></span><span>EmmePlus<small>Termine, Zu- und Absagen, Chat, Kasse</small></span><span class="ar">›</span></button>
+  <a class="hubb sp" href="https://www.spielerplus.de/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span><span>SpielerPlus<small>Öffnet die SpielerPlus-Webseite</small></span><span class="ar">›</span></a>
   </div></section><div class="pad"></div></main>`}
+/* ================= EmmePlus (Teamorganisation) ================= */
+let EP={team:null,ok:false,err:null,ev:[],rs:{},abs:[],msgs:[],posts:[],votes:[],cash:[],cfg:{},sum:null,tasks:[],rides:[]},epT=null,epChan=null;
+const EPK={training:['TRAIN','#e6f4f2','#1f8a7e','Training'],game:['SPIEL','#25272a','#4fbaad','Spiel'],event:['EVENT','#fdecc8','#7a4b00','Event']};
+const EP_TABS=[['termine','Termine'],['chat','Chat'],['pinn','Pinnwand'],['anw','Anwesenheit'],['kasse','Kasse'],['abw','Abwesenheit']];
+const EP_REASONS=['Verletzt','Krank','Ferien','Arbeit / Schule','Militär','Andere'];
+const epEd=()=>canEdit();
+const epRoster=()=>S.team.players.filter(p=>!p.aus).slice().sort(byNr);
+const epD=e=>new Date(e.starts);
+const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const hm=d=>pad2(d.getHours())+':'+pad2(d.getMinutes());
+const dayLong=d=>d.toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});
+const dayShort=d=>d.toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'numeric'});
+const ago=s=>{const m=(Date.now()-new Date(s))/6e4;return m<1?'gerade eben':m<60?`vor ${Math.round(m)} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:m<2880?'gestern':`vor ${Math.round(m/1440)} Tagen`};
+const chf=n=>(+n||0).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const myName=()=>`${me.first||''} ${me.last||''}`.trim()||me.email||'';
+function epAbs(pid,day){return EP.abs.find(a=>a.player_id===pid&&a.from_d<=day&&a.to_d>=day)||null}
+function epSt(e,pid){const r=EP.rs[e.id+'|'+pid];if(r)return r;const a=epAbs(pid,ymd(epD(e)));return a?{status:'no',reason:a.kind,auto:true}:null}
+function epCnt(e){const c={yes:0,maybe:0,no:0,open:0};epRoster().forEach(p=>{const s=epSt(e,p.id);c[s?s.status:'open']++});return c}
+async function epLoad(){const t=cur;if(!t||!sb)return;
+  const q=tb=>sb.from(tb).select('*').eq('team_id',t);
+  try{const [ev,rs,ms,po,vo,ca,cf,ta,ri,ab,su]=await Promise.all([q('ep_events'),q('ep_rsvps'),sb.from('ep_messages').select('*').eq('team_id',t).order('id',{ascending:false}).limit(300),q('ep_posts'),q('ep_votes'),q('ep_cash'),q('ep_cfg'),q('ep_tasks'),q('ep_rides'),sb.from('ep_absences').select('*'),sb.rpc('ep_cash_summary',{p_team:t})]);
+    if(ev.error){EP={...EP,team:t,ok:false,err:ev.error.message||'Fehler'};if(V.v==='ep')render();return}
+    const rsm={};(rs.data||[]).forEach(r=>rsm[r.event_id+'|'+r.player_id]=r);
+    EP={team:t,ok:true,err:null,ev:(ev.data||[]).sort((a,b)=>String(a.starts).localeCompare(String(b.starts))),rs:rsm,msgs:(ms.data||[]).slice().reverse(),posts:po.data||[],votes:vo.data||[],cash:ca.data||[],cfg:((cf.data||[])[0]||{}).data||{},tasks:ta.data||[],rides:ri.data||[],abs:ab.data||[],sum:su.error?null:su.data};
+  }catch(e){EP={...EP,team:t,ok:false,err:String(e&&e.message||e)}}
+  if(V.v==='ep')render()}
+function epSoon(){clearTimeout(epT);epT=setTimeout(()=>{if(EP.team===cur)epLoad()},350)}
+function epSub(){if(epChan||!sb)return;let ch=sb.channel('emmeplus');['ep_events','ep_rsvps','ep_absences','ep_messages','ep_posts','ep_votes','ep_cash','ep_cfg','ep_tasks','ep_rides'].forEach(tb=>{ch=ch.on('postgres_changes',{event:'*',schema:'public',table:tb},()=>epSoon())});epChan=ch.subscribe()}
+async function epW(p,msg){try{const r=await p;if(r&&r.error){toast(/does not exist|relation|schema cache/i.test(r.error.message||'')?'Zuerst update-emmeplus.sql in Supabase ausführen':/row-level|Berechtigung|42501/i.test((r.error.message||'')+(r.error.code||''))?'Dafür fehlt dir die Berechtigung':(r.error.message||'Speichern fehlgeschlagen'));epLoad();return false}if(msg)toast(msg);epLoad();return true}catch(e){toast('Speichern fehlgeschlagen');return false}}
+const epIco={plus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  send:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z"/></svg>',
+  car:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l1.5-6h11L19 16M4 16h16v3H4zM7 19v2M17 19v2"/></svg>',
+  task:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l2 2 4-4M5 4h14v16H5z"/></svg>',
+  pin:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 17v5M5 9l2-6h10l2 6-3 3v5H8v-5z"/></svg>'};
+const pName=id=>{const p=pl(id);return `${p.nr&&p.nr!=='?'?`<span class="mut">#${esc(p.nr)}</span> `:''}${esc(p.first)} ${esc(p.last)}`};
+
+function epView(){
+  if(EP.team!==cur){EP={...EP,team:cur,ok:false,err:null};epLoad()}
+  epSub();const tab=V.ept||'termine',e=V.epe?EP.ev.find(x=>x.id===V.epe):null;
+  if(e)return epEvent(e);
+  const body=!EP.ok?(EP.err?`<section><div class="empty"><b>EmmePlus ist noch nicht eingerichtet.</b><br>${isAdmin()?'Führe in Supabase zuerst update-emmeplus.sql aus.':'Der Sportchef muss es noch einrichten.'}</div></section>`:'<section><div class="empty">Lädt …</div></section>')
+    :tab==='chat'?epChat():tab==='pinn'?epPinn():tab==='anw'?epAnw():tab==='kasse'?epKasse():tab==='abw'?epAbw():epTermine();
+  return `<header class="top ephead"><div class="wrap"><div class="row"><button class="btn ghost sm" data-act="nav" data-t="team">‹ Team</button>${tab==='termine'&&epEd()&&EP.ok?`<button class="epplus" data-act="epNew" aria-label="Neuer Termin">${epIco.plus}</button>`:''}</div>
+  <div class="kick" style="margin-top:12px">${esc(S.team.name)} · EmmePlus</div><h1>${esc((EP_TABS.find(x=>x[0]===tab)||[])[1]||'Termine')}</h1>
+  <div class="eptabs" role="tablist">${EP_TABS.map(([k,l])=>`<button class="${k===tab?'on':''}" role="tab" aria-selected="${k===tab}" data-act="epTab" data-t="${k}">${l}</button>`).join('')}</div></div></header>
+  <main class="wrap">${body}<div class="pad"></div></main>`}
+
+/* ---- Termine ---- */
+function epCard(e){const d=epD(e),k=EPK[e.kind]||EPK.event,c=epCnt(e),mp=myPid(),inR=mp&&epRoster().some(p=>p.id===mp),s=inR?epSt(e,mp):null;
+  return `<div class="epcard"><button class="epmain" data-act="epOpen" data-id="${esc(e.id)}"><span class="eptag" style="background:${k[1]};color:${k[2]}">${k[0]}</span><span class="epinfo"><b>${esc(e.title||k[3])}</b><span>${hm(d)}${e.ends?'–'+hm(new Date(e.ends)):''}${e.place?' · '+esc(e.place):''}</span><span class="epcnt"><b>${c.yes} dabei</b> · ${c.no} abgesagt · ${c.maybe?c.maybe+' unsicher · ':''}${c.open} offen</span></span></button>
+  ${inR&&d>new Date(Date.now()-3*36e5)?`<div class="eprs"><button class="${s&&s.status==='yes'?'y':''}" data-act="epRs" data-e="${esc(e.id)}" data-s="yes">Zusagen</button><button class="${s&&s.status==='no'?'n':''}" data-act="epRs" data-e="${esc(e.id)}" data-s="no">Absagen${s&&s.auto?' (abwesend)':''}</button></div>`:''}</div>`}
+function epTermine(){const f=V.epf||'all',past=!!V.epp,now=Date.now()-3*36e5;
+  let ev=EP.ev.filter(e=>(f==='all'||e.kind===f)&&(past?epD(e)<now:epD(e)>=now));if(past)ev=ev.slice().reverse().slice(0,40);else ev=ev.slice(0,60);
+  let last='';const list=ev.map(e=>{const day=dayLong(epD(e)),h=day!==last?`<div class="epday">${esc(day)}</div>`:'';last=day;return h+epCard(e)}).join('');
+  return `<section style="padding-bottom:0"><div class="side" style="margin-bottom:10px"><button class="${past?'':'on'}" data-act="epPast" data-v="0">Kommende</button><button class="${past?'on':''}" data-act="epPast" data-v="1">Vergangene</button></div>
+  <div class="chips">${[['all','Alle'],['game','Spiele'],['training','Trainings'],['event','Events']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-act="epF" data-v="${k}">${l}</button>`).join('')}</div></section>
+  <section>${list||`<div class="empty">${past?'Noch keine vergangenen Termine.':epEd()?'Noch keine Termine. Tippe oben auf + um einen Termin oder eine Trainingsserie zu erfassen.':'Noch keine Termine.'}</div>`}</section>`}
+
+function epEvent(e){const d=epD(e),k=EPK[e.kind]||EPK.event,c=epCnt(e),mp=myPid(),inR=mp&&epRoster().some(p=>p.id===mp),s=inR?epSt(e,mp):null,ed=epEd();
+  const grp={yes:[],maybe:[],no:[],open:[]};epRoster().forEach(p=>{const st=epSt(e,p.id);grp[st?st.status:'open'].push([p,st])});
+  const row=([p,st])=>`<${ed?'button':'div'} class="eprow"${ed?` data-act="epRsFor" data-e="${esc(e.id)}" data-p="${esc(p.id)}"`:''}>${av(p.id,32)}<span class="nm">${pName(p.id)}${st&&st.reason?`<small>${st.auto?'Abwesend: ':'Grund: '}${esc(st.reason)}</small>`:''}</span><span class="mut" style="font-size:13px">${esc(p.pos||'')}</span></${ed?'button':'div'}>`;
+  const lst=(k2,l)=>grp[k2].length?`<div class="eplab">${l} <span class="mut">${grp[k2].length}</span></div>${grp[k2].map(row).join('')}`:'';
+  const tasks=EP.tasks.filter(t=>t.event_id===e.id),rides=EP.rides.filter(r=>r.event_id===e.id),g=e.game_id&&S.games[e.game_id];
+  return `<header class="top epdark"><div class="wrap"><div class="row"><button class="btn ghost sm" data-act="epBack">‹ Termine</button>${ed?`<button class="btn ghost sm" data-act="epEdit" data-id="${esc(e.id)}">Bearbeiten</button>`:''}</div>
+  <div class="epkind">${esc(k[3].toUpperCase())}</div><h1>${esc(e.title||k[3])}</h1>
+  <div class="epgrid"><div><small>Datum</small><b>${esc(dayShort(d))} · ${hm(d)}${e.ends?'–'+hm(new Date(e.ends)):''}</b></div><div><small>Treffpunkt</small><b>${esc(e.meet||'–')}</b></div>
+  ${e.place?`<a class="span2" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.place)}" target="_blank" rel="noopener"><small>Ort</small><b>${esc(e.place)} ›</b></a>`:''}${e.note?`<div class="span2"><small>Info</small><b style="font-weight:500">${esc(e.note)}</b></div>`:''}</div></div></header>
+  <main class="wrap">
+  ${inR?`<section><div class="epans"><b>Deine Antwort</b><div class="eprs big">${[['yes','Zusagen','y'],['maybe','Unsicher','m'],['no','Absagen','n']].map(([v,l,cl])=>`<button class="${s&&s.status===v?cl:''}" data-act="epRs" data-e="${esc(e.id)}" data-s="${v}">${s&&s.status===v?(v==='yes'?'Zugesagt':v==='no'?'Abgesagt':'Unsicher'):l}</button>`).join('')}</div>${s&&s.auto?`<small>Automatisch abgesagt wegen Abwesenheit (${esc(s.reason)}). Du kannst trotzdem zusagen.</small>`:''}${e.kind==='game'?'<small>Zusagen kommen aufs Matchblatt der Statistik.</small>':''}</div></section>`:''}
+  <section><div class="epstat"><div><b style="color:var(--posc)">${c.yes}</b><small>Zusagen</small></div><div><b style="color:#b26b00">${c.maybe}</b><small>Unsicher</small></div><div><b style="color:var(--neg)">${c.no}</b><small>Absagen</small></div><div><b>${c.open}</b><small>Offen</small></div></div>
+  ${lst('yes','Zusagen')}${lst('maybe','Unsicher')}${lst('no','Absagen')}${lst('open','Noch offen')}
+  ${ed?`<p class="note" style="margin-top:8px">Tippe auf einen Spieler, um seine Antwort zu setzen.</p>`:''}
+  <div class="epacts">${ed&&c.open?`<button class="btn red wide" data-act="epRemind" data-id="${esc(e.id)}">Erinnerung an ${c.open} Offene im Chat senden</button>`:''}
+  ${ed&&e.kind==='game'?`<button class="btn ghost wide" data-act="epSheet" data-id="${esc(e.id)}">${g?'Zusagen aufs Matchblatt übernehmen':'Statistik-Spiel anlegen mit Zusagen als Matchblatt'}</button>`:''}
+  <button class="btn ghost wide" data-act="epShare" data-id="${esc(e.id)}">Im Team-Chat teilen</button></div></section>
+  <section><div class="sh"><h2>Aufgaben</h2>${ed?`<button class="btn ghost sm" data-act="epTaskNew" data-id="${esc(e.id)}">+ Aufgabe</button>`:''}</div>
+  ${tasks.length?tasks.map(t=>{const mine=mp&&t.player_id===mp;return `<div class="eptask">${epIco.task}<span class="nm"><b>${esc(t.label)}</b><small class="${t.player_id?'ok':'warn'}">${t.player_id?`${t.done?'Erledigt':'Übernommen'}: ${pName(t.player_id)}`:'Noch niemand'}</small></span>
+    ${!t.player_id&&mp?`<button class="btn sm" data-act="epTask" data-id="${esc(t.id)}" data-a="take">Übernehmen</button>`:''}${(mine||ed)&&t.player_id&&!t.done?`<button class="btn ghost sm" data-act="epTask" data-id="${esc(t.id)}" data-a="done">Erledigt</button>`:''}${(mine||ed)&&t.player_id?`<button class="btn ghost sm" data-act="epTask" data-id="${esc(t.id)}" data-a="drop" aria-label="Abgeben">×</button>`:''}${ed&&!t.player_id?`<button class="btn ghost sm" data-act="epTaskDel" data-id="${esc(t.id)}" aria-label="Aufgabe löschen">×</button>`:''}</div>`}).join(''):'<p class="note" style="margin:4px 0 0">Keine Aufgaben.</p>'}</section>
+  <section><div class="sh"><h2>Fahrgemeinschaften</h2>${mp||ed?`<button class="btn ghost sm" data-act="epRideNew" data-id="${esc(e.id)}">+ Ich fahre</button>`:''}</div>
+  ${rides.length?rides.map(r=>{const rid=r.riders||[],free=r.seats-rid.length,inC=mp&&rid.includes(mp);return `<div class="epride"><div class="top">${epIco.car}<span class="nm"><b>${pName(r.driver)}</b><small>ab ${esc(r.from_place||'?')}${r.at?' · '+esc(r.at):''}</small></span><b class="${free>0?'ok':''}">${free>0?free+(free===1?' Platz':' Plätze')+' frei':'voll'}</b></div>
+    <div class="chips">${rid.map(x=>`<span class="seat on">${esc(short(pl(x)))}</span>`).join('')}${Array.from({length:Math.max(0,free)},()=>'<span class="seat">frei</span>').join('')}</div>
+    <div class="row" style="gap:8px;margin-top:8px">${mp&&r.driver!==mp?(inC?`<button class="btn ghost sm" data-act="epRide" data-id="${esc(r.id)}" data-j="0">Aussteigen</button>`:free>0?`<button class="btn sm" data-act="epRide" data-id="${esc(r.id)}" data-j="1">Mitfahren</button>`:''):''}${ed||r.created_by===me.id?`<button class="btn ghost sm" data-act="epRideDel" data-id="${esc(r.id)}">Fahrt löschen</button>`:''}</div></div>`}).join(''):'<p class="note" style="margin:4px 0 0">Noch keine Fahrten angeboten.</p>'}</section>
+  <div class="pad"></div></main>`}
+
+function epEvForm(e){const d=e?epD(e):null,k=e?e.kind:(draft&&draft.kind)||'training';draft={kind:k,id:e?e.id:null};
+  modal(`<form data-act="epSaveEv" novalidate>${head(e?'Termin bearbeiten':'Neuer Termin')}
+  <div class="lab" style="margin-top:4px">Art</div><div class="chips">${Object.entries(EPK).map(([v,x])=>`<button type="button" class="chip ${k===v?'on':''}" data-act="epPick" data-k="kind" data-v="${v}">${x[3]}</button>`).join('')}</div>
+  <label class="f" style="margin-top:14px"><span>Titel</span><input class="in" name="title" maxlength="80" value="${esc(e?e.title:'')}" placeholder="z. B. Training oder vs. Gegner"></label>
+  <div class="grid2"><label class="f"><span>Datum</span><input class="in" type="date" name="date" value="${d?ymd(d):today()}"></label><label class="f"><span>Beginn</span><input class="in" type="time" name="t1" value="${d?hm(d):'19:30'}"></label></div>
+  <div class="grid2"><label class="f"><span>Ende (freiwillig)</span><input class="in" type="time" name="t2" value="${e&&e.ends?hm(new Date(e.ends)):''}"></label><label class="f"><span>Treffpunkt</span><input class="in" name="meet" maxlength="60" value="${esc(e?e.meet||'':'')}" placeholder="z. B. 13:15 · Halle"></label></div>
+  <label class="f"><span>Ort</span><input class="in" name="place" maxlength="120" value="${esc(e?e.place||'':'')}" placeholder="Halle, Adresse"></label>
+  <label class="f"><span>Info (freiwillig)</span><input class="in" name="note" maxlength="300" value="${esc(e?e.note||'':'')}"></label>
+  ${e?'':`<label class="f"><span>Wöchentlich wiederholen bis (freiwillig)</span><input class="in" type="date" name="until"></label>`}
+  <p class="err" id="ferr"></p><div class="acts">${e?`<button type="button" class="btn ghost" data-act="epDelEv" data-id="${esc(e.id)}">Löschen</button>`:''}<button class="btn red">${e?'Speichern':'Termin erfassen'}</button></div></form>`)}
+
+/* ---- Chat ---- */
+function epMsg(m){const mine=m.user_id===me.id,ev=m.event_id?EP.ev.find(x=>x.id===m.event_id):null;
+  const who=m.player_id&&S.club[m.player_id]?pName(m.player_id):esc(m.author||'');
+  const card=ev?`<button class="epshare" data-act="epOpen" data-id="${esc(ev.id)}"><small>TERMIN GETEILT</small><b>${esc(dayShort(epD(ev)))} · ${esc(ev.title||EPK[ev.kind][3])}</b><span>${epCnt(ev).yes} dabei · ${epCnt(ev).open} offen</span><span class="lnk">Termin öffnen ›</span></button>`:'';
+  const t=new Date(m.created_at);
+  return mine?`<div class="epmsg me">${m.body?`<div class="bub">${esc(m.body)}<small>${hm(t)}</small></div>`:''}${card}</div>`
+    :`<div class="epmsg">${m.player_id?av(m.player_id,30):`<span class="av" style="width:30px;height:30px;font-size:12px;background:#25272a;color:var(--teal)">${esc(initials({first:(m.author||'').split(' ')[0],last:(m.author||'').split(' ')[1]||''}))}</span>`}<div>${m.body?`<div class="bub"><b>${who}</b>${esc(m.body)}<small>${hm(t)}</small></div>`:`<div class="bub"><b>${who}</b></div>`}${card}</div></div>`}
+function epChat(){const ms=EP.msgs.filter(m=>!m.post_id);let last='';
+  const list=ms.map(m=>{const d=new Date(m.created_at).toDateString(),h=d!==last?`<div class="epday c">${esc(ymd(new Date(m.created_at))===today()?'Heute':dayLong(new Date(m.created_at)))}</div>`:'';last=d;return h+epMsg(m)}).join('');
+  return `<section class="epchat">${list||'<div class="empty">Noch keine Nachrichten. Schreib die erste!</div>'}</section>
+  <form class="epin" data-act="epSend" novalidate><label style="flex:1"><span class="sr">Nachricht</span><input class="in" name="body" maxlength="1000" autocomplete="off" placeholder="Nachricht an ${esc(S.team.name)} …"></label><button class="epsend" aria-label="Senden">${epIco.send}</button></form>`}
+
+/* ---- Pinnwand ---- */
+function epPost(p){const pc=p.kind==='poll',vs=EP.votes.filter(v=>v.post_id===p.id),my=vs.find(v=>v.user_id===me.id),open=!p.until||p.until>=today(),cm=EP.msgs.filter(m=>m.post_id===p.id),ed=epEd(),show=V.epc===p.id;
+  const opts=pc&&Array.isArray(p.options)?p.options:[];
+  return `<div class="eppost ${p.pinned?'pinned':''}">${p.pinned?`<div class="ptag">${epIco.pin} ANGEHEFTET</div>`:''}${pc?`<div class="ptag poll">UMFRAGE${p.until?` · ${open?'läuft bis':'beendet am'} ${fmtDate(p.until)}`:''}</div>`:''}
+  <b class="pt">${esc(p.title)}</b>${p.body?`<div class="pb">${esc(p.body)}</div>`:''}
+  ${pc?`<div class="poll">${opts.map((o,i)=>{const n=vs.filter(v=>v.opt===i).length,pct=vs.length?Math.round(n/vs.length*100):0;return `<button class="popt ${my&&my.opt===i?'on':''}" data-act="epVote" data-id="${esc(p.id)}" data-o="${i}" ${open?'':'disabled'}><span class="bar" style="width:${pct}%"></span><span class="l">${esc(o)}</span><span class="r">${pct}%</span></button>`}).join('')}<small>${vs.length} ${vs.length===1?'Stimme':'Stimmen'}${my?' · deine Stimme ist markiert':''}</small></div>`:''}
+  <div class="pm"><span>${esc(p.author||'')} · ${ago(p.created_at)}</span><button class="lnk" data-act="epCm" data-id="${esc(p.id)}">${cm.length} ${cm.length===1?'Kommentar':'Kommentare'}</button>${ed?`<button class="lnk" data-act="epPin" data-id="${esc(p.id)}">${p.pinned?'Lösen':'Anheften'}</button><button class="lnk" data-act="epDelPost" data-id="${esc(p.id)}">Löschen</button>`:''}</div>
+  ${show?`<div class="pcm">${cm.map(m=>`<div><b>${m.player_id&&S.club[m.player_id]?pName(m.player_id):esc(m.author)}</b> ${esc(m.body)} <small class="mut">${ago(m.created_at)}</small></div>`).join('')}<form class="epin sm" data-act="epSend" data-post="${esc(p.id)}" novalidate><label style="flex:1"><span class="sr">Kommentar</span><input class="in" name="body" maxlength="500" placeholder="Kommentar …"></label><button class="epsend" aria-label="Senden">${epIco.send}</button></form></div>`:''}</div>`}
+function epPinn(){const ps=EP.posts.slice().sort((a,b)=>(b.pinned-a.pinned)||String(b.created_at).localeCompare(String(a.created_at)));
+  return `${epEd()?`<section style="padding-bottom:0"><div class="row" style="gap:8px"><button class="btn red" data-act="epPostNew" data-k="post">+ Beitrag</button><button class="btn ghost" data-act="epPostNew" data-k="poll">+ Umfrage</button></div></section>`:''}
+  <section>${ps.map(epPost).join('')||'<div class="empty">Noch keine Beiträge.</div>'}</section>`}
+
+/* ---- Anwesenheit ---- */
+function epAnw(){const f=V.epa||'training',now=Date.now(),se=actSeason();
+  const ev=EP.ev.filter(e=>epD(e)<now&&seasonOf(ymd(epD(e)))===se&&(f==='all'||e.kind===f)),N=ev.length,ro=epRoster();
+  const rows=ro.map(p=>{const n=ev.filter(e=>{const s=epSt(e,p.id);return s&&s.status==='yes'}).length;return{p,n,pc:N?Math.round(n/N*100):0}}).sort((a,b)=>b.pc-a.pc||a.p.last.localeCompare(b.p.last));
+  const tot=rows.reduce((a,r)=>a+r.n,0),avg=rows.length&&N?Math.round(rows.reduce((a,r)=>a+r.pc,0)/rows.length):0;
+  return `<section style="padding-bottom:0"><div class="side3">${[['training','Trainings'],['game','Spiele'],['all','Alle']].map(([k,l])=>`<button class="${f===k?'on':''}" data-act="epA" data-v="${k}">${l}</button>`).join('')}</div></section>
+  <section><div class="epstat three"><div><b>${N}</b><small>${f==='training'?'Trainings':f==='game'?'Spiele':'Termine'}</small></div><div><b style="color:var(--posc)">${avg}%</b><small>Ø Beteiligung</small></div><div><b>${N?(tot/N).toFixed(1).replace('.',','):'–'}</b><small>Ø pro Termin</small></div></div>
+  <div class="eplab">Rangliste · Saison ${esc(se)}</div>${N?rows.map((r,i)=>`<div class="eprow"><span class="rk">${i+1}</span>${av(r.p.id,30)}<span class="nm">${pName(r.p.id)}<span class="bar"><span style="width:${r.pc}%;background:${r.pc>=75?'var(--teal)':r.pc>=50?'#e0a030':'var(--neg)'}"></span></span></span><span class="pc"><b>${r.pc}%</b><small>${r.n}/${N}</small></span></div>`).join(''):'<p class="note">Noch keine vergangenen Termine in dieser Saison.</p>'}
+  <p class="note">Gezählt werden Zusagen bei vergangenen Terminen. Trainer können die Antworten nachträglich korrigieren.</p></section>`}
+
+/* ---- Kasse ---- */
+function epKasse(){const ed=epEd(),mp=myPid(),sum=EP.sum||{balance:0,open:0},due=EP.cash.filter(c=>c.kind==='due'&&!c.paid).sort((a,b)=>String(b.day).localeCompare(String(a.day)));
+  const tx=EP.cash.filter(c=>c.kind!=='due'||c.paid).sort((a,b)=>String(b.day).localeCompare(String(a.day))||String(b.created_at).localeCompare(String(a.created_at))).slice(0,20),cat=Array.isArray(EP.cfg.catalog)?EP.cfg.catalog:[];
+  return `<section><div class="epcash"><div><small>Kassenstand</small><b>CHF ${chf(sum.balance)}</b></div><div class="r"><small>Offen</small><b>CHF ${chf(sum.open)}</b></div></div>
+  ${ed?`<div class="epb3"><button class="btn red" data-act="epCash" data-k="in">+ Einnahme</button><button class="btn ghost" data-act="epCash" data-k="out">− Ausgabe</button><button class="btn ghost" data-act="epCash" data-k="due">Strafe</button></div>`:''}
+  <div class="eplab">${ed?'Offene Beträge':'Meine offenen Beträge'}</div>${due.map(c=>`<div class="eprow">${c.player_id?av(c.player_id,32):''}<span class="nm">${c.player_id?pName(c.player_id):'–'}<small>${esc(c.label)} · ${fmtDate(c.day)}</small></span><b style="color:var(--neg)">${chf(c.amount)}</b>${ed?`<button class="btn ghost sm" data-act="epPaid" data-id="${esc(c.id)}">Bezahlt</button>`:''}</div>`).join('')||'<p class="note">Keine offenen Beträge.</p>'}
+  ${ed?`<div class="eplab">Letzte Buchungen</div>${tx.map(c=>`<div class="eprow"><span class="nm">${esc(c.label||(c.kind==='due'?'Bezahlt':''))}${c.player_id?` <span class="mut">· ${esc(short(pl(c.player_id)))}</span>`:''}<small>${fmtDate(c.day)}${c.kind==='due'?' · bezahlt':''}</small></span><b style="color:${c.kind==='out'?'var(--neg)':'var(--posc)'}">${c.kind==='out'?'− ':'+ '}${chf(c.amount)}</b><button class="btn ghost sm" data-act="epCashDel" data-id="${esc(c.id)}" aria-label="Buchung löschen">×</button></div>`).join('')||'<p class="note">Noch keine Buchungen.</p>'}`:''}
+  <div class="eplab">Strafenkatalog</div>${cat.length?cat.map(x=>`<div class="eprow"><span class="nm">${esc(x.label)}</span><b>CHF ${chf(x.amount)}</b></div>`).join(''):'<p class="note">Noch kein Strafenkatalog.</p>'}${ed?`<button class="btn ghost wide" style="margin-top:10px" data-act="epCat">Strafenkatalog bearbeiten</button>`:''}</section>`}
+
+/* ---- Abwesenheit ---- */
+function epAbw(){const mp=myPid(),ed=epEd(),ro=epRoster(),ids=new Set(ro.map(p=>p.id)),td=today();
+  const mine=EP.abs.filter(a=>a.player_id===mp&&a.to_d>=td).sort((a,b)=>a.from_d.localeCompare(b.from_d));
+  const team=EP.abs.filter(a=>ids.has(a.player_id)&&a.to_d>=td).sort((a,b)=>a.from_d.localeCompare(b.from_d));
+  const col={Verletzt:'var(--neg)',Krank:'var(--neg)',Ferien:'#b26b00'};
+  return `<section>${mp||ed?`<button class="btn red wide" data-act="epAbsNew">Abwesenheit melden</button>`:'<p class="note">Um eine Abwesenheit zu melden, muss dein Konto mit deinem Spielerprofil verknüpft sein.</p>'}
+  ${mine.length?`<div class="eplab">Meine Abwesenheiten</div>${mine.map(a=>`<div class="eprow"><span class="nm"><b>${esc(a.kind)}</b><small>${fmtDate(a.from_d)} – ${fmtDate(a.to_d)}${a.note?' · '+esc(a.note):''}</small></span><button class="btn ghost sm" data-act="epAbsDel" data-id="${esc(a.id)}">Löschen</button></div>`).join('')}`:''}
+  <div class="eplab">${esc(S.team.name)} · abwesend</div>${team.map(a=>`<div class="eprow">${av(a.player_id,30)}<span class="nm">${pName(a.player_id)}${a.note&&(ed||a.player_id===mp)?`<small>${esc(a.note)}</small>`:''}</span><span style="text-align:right;font-weight:600;color:${col[a.kind]||'var(--mut)'}">${esc(a.kind)}<small style="display:block;font-weight:500;color:var(--mut)">${fmtDate(a.from_d)} – ${fmtDate(a.to_d)}</small></span>${ed&&a.player_id!==mp?`<button class="btn ghost sm" data-act="epAbsDel" data-id="${esc(a.id)}" aria-label="Löschen">×</button>`:''}</div>`).join('')||'<p class="note">Niemand abwesend.</p>'}
+  <p class="note">In einer gemeldeten Abwesenheit sind alle Termine automatisch abgesagt.</p></section>`}
+
+/* ---- Aktionen ---- */
+function epReasonSheet(eid,pid){draft={kind:'epR',eid,pid,reason:''};const s=EP.rs[eid+'|'+pid];
+  modal(`<form data-act="epSaveNo" novalidate>${head('Absagen')}<p class="note" style="margin:0 0 6px">${pid===myPid()?'Warum kannst du nicht?':'Absage für '+pName(pid)}</p><div class="chips">${EP_REASONS.map(r=>`<button type="button" class="chip" data-act="epPick" data-k="reason" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+  <label class="f" style="margin-top:12px"><span>Bemerkung (freiwillig)</span><input class="in" name="txt" maxlength="120" value="${esc(s&&s.status==='no'&&s.reason&&!EP_REASONS.includes(s.reason)?s.reason:'')}"></label><div class="acts"><button class="btn red">Absage speichern</button></div></form>`)}
+function epSetRs(eid,pid,st,reason){const e=EP.ev.find(x=>x.id===eid);if(!e)return;const k=eid+'|'+pid,old=EP.rs[k];
+  if(!st){delete EP.rs[k];render();return epW(sb.from('ep_rsvps').delete().eq('event_id',eid).eq('player_id',pid))}
+  EP.rs[k]={event_id:eid,team_id:e.team_id,player_id:pid,status:st,reason:reason||null};render();
+  return epW(sb.from('ep_rsvps').upsert({event_id:eid,team_id:e.team_id,player_id:pid,status:st,reason:reason||null,updated_at:new Date().toISOString()}),st==='yes'?'Zugesagt':st==='no'?'Abgesagt':'Als unsicher gemeldet').then(ok=>{if(!ok&&old)EP.rs[k]=old})}
+function epStartGame(e){const date=ymd(epD(e)),opp=String(e.title||'Gegner').replace(/^\s*(vs\.?|gegen)\s*/i,'').trim()||'Gegner';
+  const g={id:'g'+uid(),team:cur,guests:[],nums:{},opp,date,season:seasonOf(date),home:true,oppBase:0,oppGoals:0,period:'1',status:'live',created:Date.now(),events:[]};
+  const ll=lastLineup(),ids=new Set(S.team.players.map(p=>p.id));g.lineup=normLineup(ll?ll.lineup:null);for(const k in g.lineup.slots)if(!ids.has(g.lineup.slots[k]))delete g.lineup.slots[k];
+  S.games[g.id]=g;return g}
+function epAct(a,d,el){const g0=null;
+  switch(a){
+    case 'epHub':V.v='ep';V.epe=null;V.ept=V.ept||'termine';render();scrollTo(0,0);return true;
+    case 'epTab':V.ept=d.t;V.epe=null;V.epc=null;render();scrollTo(0,d.t==='chat'?document.body.scrollHeight:0);return true;
+    case 'epF':V.epf=d.v;render();return true;
+    case 'epPast':V.epp=d.v==='1';render();return true;
+    case 'epA':V.epa=d.v;render();return true;
+    case 'epOpen':V.v='ep';V.epe=d.id;render();scrollTo(0,0);return true;
+    case 'epBack':V.epe=null;V.ept='termine';render();scrollTo(0,0);return true;
+    case 'epPick':{if(!draft)return true;draft[d.k]=d.v;const sh=el.closest('.sheet')||document;sh.querySelectorAll('[data-act="epPick"][data-k="'+d.k+'"]').forEach(c=>c.classList.toggle('on',c===el));return true}
+    case 'epNew':if(epEd())epEvForm(null);return true;
+    case 'epEdit':{const e=EP.ev.find(x=>x.id===d.id);if(e&&epEd())epEvForm(e);return true}
+    case 'epSaveEv':{if(!epEd())return true;const fd=new FormData(el),date=String(fd.get('date')||''),t1=String(fd.get('t1')||''),t2=String(fd.get('t2')||''),until=String(fd.get('until')||'');
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}/.test(t1)){$('#ferr').textContent='Bitte Datum und Beginn angeben.';return true}
+      const kind=draft.kind||'training',base={team_id:cur,kind,title:String(fd.get('title')||'').trim()||EPK[kind][3],meet:String(fd.get('meet')||'').trim()||null,place:String(fd.get('place')||'').trim()||null,note:String(fd.get('note')||'').trim()||null};
+      const mk=ds=>{const s=new Date(ds+'T'+t1),en=t2?new Date(ds+'T'+t2):null;return{starts:s.toISOString(),ends:en&&en>s?en.toISOString():null}};
+      if(draft.id){const id=draft.id;closeModal();epW(sb.from('ep_events').update({...base,...mk(date)}).eq('id',id),'Termin gespeichert');return true}
+      const days=[date];if(until&&until>date){let d0=new Date(date+'T12:00');for(let i=0;i<60;i++){d0=new Date(d0.getTime()+7*864e5);const s=ymd(d0);if(s>until)break;days.push(s)}}
+      const rows=days.map(ds=>({id:'e'+uid()+Math.random().toString(36).slice(2,5),...base,...mk(ds)}));closeModal();
+      epW(sb.from('ep_events').insert(rows),rows.length>1?rows.length+' Termine erfasst':'Termin erfasst');return true}
+    case 'epDelEv':{const id=d.id;modal(`${head('Termin löschen?')}<p>Der Termin wird mit allen Zu- und Absagen, Aufgaben und Fahrten gelöscht.</p><div class="acts"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn red" data-act="epDelEvOk" data-id="${esc(id)}">Löschen</button></div>`);return true}
+    case 'epDelEvOk':closeModal();V.epe=null;epW(sb.from('ep_events').delete().eq('id',d.id),'Termin gelöscht');return true;
+    case 'epRs':{const mp=myPid();if(!mp)return true;const s=epSt(EP.ev.find(x=>x.id===d.e)||{starts:0,id:''},mp);if(d.s==='no'){epReasonSheet(d.e,mp);return true}
+      epSetRs(d.e,mp,s&&s.status===d.s&&!s.auto?null:d.s,null);return true}
+    case 'epRsFor':{if(!epEd())return true;const p=pl(d.p),s=EP.rs[d.e+'|'+d.p];draft={kind:'epRF',eid:d.e,pid:d.p};
+      modal(`${head('Antwort setzen')}<p style="margin:0 0 10px"><b>${pName(d.p)}</b></p><div class="eprs big">${[['yes','Zusagen','y'],['maybe','Unsicher','m'],['no','Absagen','n']].map(([v,l,cl])=>`<button class="${s&&s.status===v?cl:''}" data-act="epRsSet" data-s="${v}">${l}</button>`).join('')}</div>${s?`<button class="btn ghost wide" style="margin-top:10px" data-act="epRsSet" data-s="">Antwort zurücksetzen</button>`:''}`);return true}
+    case 'epRsSet':{const D=draft;if(!D)return true;if(d.s==='no'){epReasonSheet(D.eid,D.pid);return true}closeModal();epSetRs(D.eid,D.pid,d.s||null,null);return true}
+    case 'epSaveNo':{const D=draft,fd=new FormData(el),txt=String(fd.get('txt')||'').trim(),r=[D.reason,txt].filter(Boolean).join(' – ');closeModal();epSetRs(D.eid,D.pid,'no',r||null);return true}
+    case 'epRemind':{const e=EP.ev.find(x=>x.id===d.id);if(!e)return true;const op=epRoster().filter(p=>!epSt(e,p.id));if(!op.length)return true;
+      epW(sb.from('ep_messages').insert({team_id:cur,author:myName(),player_id:myPid(),event_id:e.id,body:`Bitte zu- oder absagen: ${op.map(p=>short(p)).join(', ')}`}),'Erinnerung im Chat gesendet');return true}
+    case 'epShare':epW(sb.from('ep_messages').insert({team_id:cur,author:myName(),player_id:myPid(),event_id:d.id,body:''}),'Im Chat geteilt');return true;
+    case 'epSheet':{const e=EP.ev.find(x=>x.id===d.id);if(!e||!epEd())return true;const yes=epRoster().filter(p=>{const s=epSt(e,p.id);return s&&s.status==='yes'}).map(p=>p.id);
+      let g=e.game_id&&S.games[e.game_id];const neu=!g;if(!g){g=epStartGame(e);epW(sb.from('ep_events').update({game_id:g.id}).eq('id',e.id))}
+      g.sheet=[...new Set([...(g.sheet||[]),...yes])];saveGame(g);toast(neu?`Statistik-Spiel angelegt · ${yes.length} Spieler auf dem Matchblatt`:`${yes.length} Spieler auf dem Matchblatt`);return true}
+    case 'epTaskNew':{draft={kind:'epT',eid:d.id,label:''};modal(`<form data-act="epSaveTask" novalidate>${head('Neue Aufgabe')}<div class="chips">${['Trikots waschen','Getränke mitnehmen','Spiel filmen','Matchblatt / Zeitnehmer','Fahrdienst','Halle aufstellen'].map(x=>`<button type="button" class="chip" data-act="epPick" data-k="label" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><label class="f" style="margin-top:12px"><span>Oder eigene Aufgabe</span><input class="in" name="label" maxlength="60"></label><p class="err" id="ferr"></p><div class="acts"><button class="btn red">Aufgabe erfassen</button></div></form>`);return true}
+    case 'epSaveTask':{const fd=new FormData(el),l=String(fd.get('label')||'').trim()||draft.label;if(!l){$('#ferr').textContent='Bitte eine Aufgabe wählen.';return true}const eid=draft.eid;closeModal();epW(sb.from('ep_tasks').insert({id:'t'+uid(),event_id:eid,team_id:cur,label:l}),'Aufgabe erfasst');return true}
+    case 'epTask':epW(sb.rpc('ep_task',{p_id:d.id,p_action:d.a}),d.a==='take'?'Aufgabe übernommen':d.a==='done'?'Erledigt':'Aufgabe abgegeben');return true;
+    case 'epTaskDel':epW(sb.from('ep_tasks').delete().eq('id',d.id),'Aufgabe gelöscht');return true;
+    case 'epRideNew':{const ed=epEd(),mp=myPid();draft={kind:'epRd',eid:d.id,driver:mp||null};
+      modal(`<form data-act="epSaveRide" novalidate>${head('Fahrt anbieten')}${ed?`<div class="lab" style="margin-top:4px">Fahrer</div>${groupedChips(null,{act:'epPick',k:'driver',sel:mp,unit:null}).replace(/data-act="epPick"/g,'type="button" data-act="epPick"')}`:''}
+      <div class="grid2"><label class="f"><span>Ab</span><input class="in" name="from" maxlength="40" placeholder="z. B. Bahnhof"></label><label class="f"><span>Abfahrt</span><input class="in" type="time" name="at"></label></div>
+      <label class="f"><span>Freie Plätze</span><input class="in" type="number" name="seats" min="1" max="8" value="3"></label><p class="err" id="ferr"></p><div class="acts"><button class="btn red">Fahrt anbieten</button></div></form>`);return true}
+    case 'epSaveRide':{const fd=new FormData(el),D=draft;if(!D.driver){$('#ferr').textContent='Bitte den Fahrer wählen.';return true}closeModal();
+      epW(sb.from('ep_rides').insert({id:'r'+uid(),event_id:D.eid,team_id:cur,driver:D.driver,from_place:String(fd.get('from')||'').trim(),at:String(fd.get('at')||''),seats:Math.min(8,Math.max(1,+fd.get('seats')||3))}),'Fahrt angeboten');return true}
+    case 'epRide':epW(sb.rpc('ep_ride',{p_id:d.id,p_join:d.j==='1'}),d.j==='1'?'Du fährst mit':'Ausgestiegen');return true;
+    case 'epRideDel':epW(sb.from('ep_rides').delete().eq('id',d.id),'Fahrt gelöscht');return true;
+    case 'epSend':{const fd=new FormData(el),b=String(fd.get('body')||'').trim();if(!b)return true;el.reset();
+      const m={team_id:cur,author:myName(),player_id:myPid(),body:b,post_id:d.post||null};EP.msgs.push({...m,id:'tmp',user_id:me.id,created_at:new Date().toISOString()});render();if(!d.post)scrollTo(0,document.body.scrollHeight);
+      epW(sb.from('ep_messages').insert(m));return true}
+    case 'epPostNew':{const poll=d.k==='poll';draft={kind:'epP',poll,pinned:false};
+      modal(`<form data-act="epSavePost" novalidate>${head(poll?'Neue Umfrage':'Neuer Beitrag')}<label class="f"><span>${poll?'Frage':'Titel'}</span><input class="in" name="title" maxlength="120"></label>
+      ${poll?`<label class="f"><span>Antworten (eine pro Zeile)</span><textarea class="in" name="opts" rows="4" style="padding:10px 12px;min-height:110px"></textarea></label><label class="f"><span>Läuft bis (freiwillig)</span><input class="in" type="date" name="until"></label>`:`<label class="f"><span>Text</span><textarea class="in" name="body" rows="5" maxlength="2000" style="padding:10px 12px;min-height:130px"></textarea></label>`}
+      <label class="f" style="display:flex;gap:10px;align-items:center"><input type="checkbox" name="pinned" style="width:22px;height:22px"><span style="margin:0">Oben anheften</span></label><p class="err" id="ferr"></p><div class="acts"><button class="btn red">Veröffentlichen</button></div></form>`);return true}
+    case 'epSavePost':{const fd=new FormData(el),D=draft,title=String(fd.get('title')||'').trim();if(!title){$('#ferr').textContent='Bitte einen Titel eingeben.';return true}
+      const opts=D.poll?String(fd.get('opts')||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,10):null;if(D.poll&&(!opts||opts.length<2)){$('#ferr').textContent='Bitte mindestens zwei Antworten eingeben.';return true}
+      closeModal();epW(sb.from('ep_posts').insert({id:'p'+uid(),team_id:cur,kind:D.poll?'poll':'post',title,body:D.poll?null:String(fd.get('body')||'').trim()||null,pinned:!!fd.get('pinned'),options:opts,until:D.poll?String(fd.get('until')||'')||null:null,author:myName()}),'Veröffentlicht');return true}
+    case 'epVote':{const p=EP.posts.find(x=>x.id===d.id);if(!p)return true;const i=+d.o;EP.votes=EP.votes.filter(v=>!(v.post_id===p.id&&v.user_id===me.id));EP.votes.push({post_id:p.id,team_id:p.team_id,user_id:me.id,opt:i});render();
+      epW(sb.from('ep_votes').upsert({post_id:p.id,team_id:p.team_id,user_id:me.id,opt:i}),'Stimme gespeichert');return true}
+    case 'epCm':V.epc=V.epc===d.id?null:d.id;render();return true;
+    case 'epPin':{const p=EP.posts.find(x=>x.id===d.id);if(p)epW(sb.from('ep_posts').update({pinned:!p.pinned}).eq('id',p.id),p.pinned?'Gelöst':'Angeheftet');return true}
+    case 'epDelPost':modal(`${head('Beitrag löschen?')}<div class="acts"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn red" data-act="epDelPostOk" data-id="${esc(d.id)}">Löschen</button></div>`);return true;
+    case 'epDelPostOk':closeModal();epW(sb.from('ep_posts').delete().eq('id',d.id),'Beitrag gelöscht');return true;
+    case 'epCash':{if(!epEd())return true;const k=d.k,cat=Array.isArray(EP.cfg.catalog)?EP.cfg.catalog:[];draft={kind:'epC',k,player:null};
+      modal(`<form data-act="epSaveCash" novalidate>${head(k==='in'?'Einnahme':k==='out'?'Ausgabe':'Strafe / offener Betrag')}
+      ${k==='due'?`<div class="lab" style="margin-top:4px">Spieler</div>${groupedChips(null,{act:'epPick',k:'player',sel:null,unit:null}).replace(/data-act="epPick"/g,'type="button" data-act="epPick"')}${cat.length?`<div class="lab">Aus dem Strafenkatalog</div><div class="chips">${cat.map(x=>`<button type="button" class="chip" data-act="epCatPick" data-l="${esc(x.label)}" data-a="${esc(x.amount)}">${esc(x.label)} · ${chf(x.amount)}</button>`).join('')}</div>`:''}`:''}
+      <label class="f" style="margin-top:12px"><span>Bezeichnung</span><input class="in" name="label" id="cl" maxlength="80" placeholder="${k==='in'?'z. B. Saisonbeitrag, Sponsor':k==='out'?'z. B. Getränke':'z. B. zu spät'}"></label>
+      <div class="grid2"><label class="f"><span>Betrag CHF</span><input class="in" name="amount" id="ca" inputmode="decimal" placeholder="0.00"></label>${k==='due'?`<label class="f"><span>Anzahl</span><input class="in" type="number" name="n" min="1" max="20" value="1"></label>`:`<label class="f"><span>Datum</span><input class="in" type="date" name="day" value="${today()}"></label>`}</div>
+      <p class="err" id="ferr"></p><div class="acts"><button class="btn red">Speichern</button></div></form>`);return true}
+    case 'epCatPick':{const l=$('#cl'),am=$('#ca');if(l)l.value=d.l;if(am)am.value=d.a;el.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===el));return true}
+    case 'epSaveCash':{const fd=new FormData(el),D=draft,amt=Math.round(parseFloat(String(fd.get('amount')||'').replace(',','.'))*100)/100,n=Math.max(1,+fd.get('n')||1),label=String(fd.get('label')||'').trim();
+      if(!(amt>0)){$('#ferr').textContent='Bitte einen Betrag eingeben.';return true}if(D.k==='due'&&!D.player){$('#ferr').textContent='Bitte den Spieler wählen.';return true}
+      closeModal();epW(sb.from('ep_cash').insert({id:'c'+uid(),team_id:cur,kind:D.k,amount:Math.round(amt*n*100)/100,player_id:D.player||null,label:(label||(D.k==='in'?'Einnahme':D.k==='out'?'Ausgabe':'Strafe'))+(n>1?` (${n}×)`:''),day:D.k==='due'?today():String(fd.get('day')||today()),paid:false}),'Gebucht');return true}
+    case 'epPaid':epW(sb.from('ep_cash').update({paid:true,day:today()}).eq('id',d.id),'Als bezahlt markiert');return true;
+    case 'epCashDel':epW(sb.from('ep_cash').delete().eq('id',d.id),'Buchung gelöscht');return true;
+    case 'epCat':{const cat=Array.isArray(EP.cfg.catalog)?EP.cfg.catalog:[];modal(`<form data-act="epSaveCat" novalidate>${head('Strafenkatalog')}<p class="note" style="margin:0 0 8px">Eine Strafe pro Zeile: Bezeichnung; Betrag</p><textarea class="in" name="cat" rows="7" style="padding:10px 12px;min-height:170px">${esc(cat.map(x=>x.label+'; '+x.amount).join('\n'))}</textarea><div class="acts" style="margin-top:12px"><button class="btn red">Speichern</button></div></form>`);return true}
+    case 'epSaveCat':{const fd=new FormData(el),cat=String(fd.get('cat')||'').split('\n').map(l=>{const m=l.split(';');const am=parseFloat(String(m[1]||'').replace(',','.'));return m[0].trim()&&am>0?{label:m[0].trim().slice(0,60),amount:Math.round(am*100)/100}:null}).filter(Boolean).slice(0,30);
+      closeModal();epW(sb.from('ep_cfg').upsert({team_id:cur,data:{...EP.cfg,catalog:cat}}),'Strafenkatalog gespeichert');return true}
+    case 'epAbsNew':{const mp=myPid(),ed=epEd();draft={kind:'epAb',reason:'Ferien',player:mp};
+      modal(`<form data-act="epSaveAbs" novalidate>${head('Abwesenheit melden')}${ed?`<div class="lab" style="margin-top:4px">Spieler</div>${groupedChips(null,{act:'epPick',k:'player',sel:mp,unit:null}).replace(/data-act="epPick"/g,'type="button" data-act="epPick"')}`:''}
+      <div class="lab"${ed?'':' style="margin-top:4px"'}>Grund</div><div class="chips">${['Ferien','Verletzt','Krank','Militär / Schule','Andere'].map(r=>`<button type="button" class="chip ${r==='Ferien'?'on':''}" data-act="epPick" data-k="reason" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+      <div class="grid2" style="margin-top:12px"><label class="f"><span>Von</span><input class="in" type="date" name="from" value="${today()}"></label><label class="f"><span>Bis</span><input class="in" type="date" name="to" value="${today()}"></label></div>
+      <label class="f"><span>Bemerkung (freiwillig)</span><input class="in" name="note" maxlength="120"></label><p class="note">Alle Termine in diesem Zeitraum werden automatisch abgesagt. Die Trainer sehen es sofort.</p><p class="err" id="ferr"></p><div class="acts"><button class="btn red">Abwesenheit speichern</button></div></form>`);return true}
+    case 'epSaveAbs':{const fd=new FormData(el),D=draft,f=String(fd.get('from')||''),t=String(fd.get('to')||'');if(!D.player){$('#ferr').textContent='Bitte den Spieler wählen.';return true}
+      if(!f||!t||t<f){$('#ferr').textContent='Bitte einen gültigen Zeitraum wählen.';return true}closeModal();
+      const ab={id:'a'+uid(),player_id:D.player,kind:D.reason||'Andere',from_d:f,to_d:t,note:String(fd.get('note')||'').trim()||null};EP.abs.push(ab);
+      const ups=EP.ev.filter(e=>{const d0=ymd(epD(e)),r=EP.rs[e.id+'|'+D.player];return d0>=f&&d0<=t&&r&&r.status!=='no'}).map(e=>({event_id:e.id,team_id:e.team_id,player_id:D.player,status:'no',reason:ab.kind,updated_at:new Date().toISOString()}));
+      epW(sb.from('ep_absences').insert(ab).then(r=>r.error||!ups.length?r:sb.from('ep_rsvps').upsert(ups)),'Abwesenheit gespeichert');return true}
+    case 'epAbsDel':epW(sb.from('ep_absences').delete().eq('id',d.id),'Abwesenheit gelöscht');return true;
+  }
+  return false}
+
 function render(){render0();syncVideo();syncNav();if(phNeed.size)setTimeout(phFetch,0)}
 function render0(){
   if(['setup','nolib'].includes(V.v)||!me||!MEMBER(me.role)){$('#app').innerHTML=authView();return}
@@ -657,6 +947,7 @@ function render0(){
   if(V.v==='live'&&!canEdit())V.v='stats';
   if(V.v==='members'){$('#app').innerHTML=membersView();return}
   if(V.v==='club'){CUR_G=null;$('#app').innerHTML=clubView();return}
+  if(V.v==='ep'){CUR_G=null;$('#app').innerHTML=epView();return}
   if(V.v==='hub'){CUR_G=null;$('#app').innerHTML=hubView();return}
   if(V.v==='videos'){CUR_G=null;if(!(V.vpid||myPid()))V.v='home';else{$('#app').innerHTML=videosView();return}}
   const g=S.games[V.gid];if((V.v==='live'||V.v==='stats')&&!g)V.v='home';
@@ -1179,7 +1470,7 @@ async function authAct(a,el){
   if(a==='signup'&&!r.data.session)return err('Konto erstellt, aber die Anmeldung braucht eine E-Mail-Bestätigung. Der Admin muss in Supabase «Confirm email» ausschalten.');
   await startSession();
 }
-function act(a,d,el){
+function act(a,d,el){if(a&&a.startsWith('ep')&&epAct(a,d,el))return;
   if(EDIT.has(a)&&!canEdit())return;
   if(ADMIN.has(a)&&!isAdmin())return;
   const g=S.games[V.gid];
