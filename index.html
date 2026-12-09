@@ -285,6 +285,12 @@ tr[data-act]{cursor:pointer}
 .pcm{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .side3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.side3 button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}.side3 button.on{background:#25272a;border-color:#25272a;color:var(--teal)}
 .epcash{background:#25272a;border-radius:16px;padding:14px 16px;color:#fff;display:flex;justify-content:space-between;align-items:flex-end}.epcash small{display:block;font-size:13px;color:#a0a7ac}.epcash b{font:700 34px 'Barlow Condensed',sans-serif;color:var(--teal);line-height:1}.epcash .r{text-align:right}.epcash .r b{font-size:20px;color:#fff}
+.epcard.fk{border:1.5px solid var(--teal);background:light-dark(#f4fbfa,#16211f)}.epcard.fk .eptag{line-height:1.1;font-size:12px}
+.tgl{width:52px;height:30px;border-radius:999px;border:0;background:#cfd4d6;position:relative;flex:none;cursor:pointer;padding:0}.tgl span{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.15s}.tgl.on{background:var(--teal)}.tgl.on span{left:25px}
+.fkg{display:grid;gap:6px;align-items:center;margin-top:4px}.fkg .h{font-size:12px;font-weight:700;color:var(--mut);text-align:center;line-height:1.2}.fkg .n{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:1px solid var(--line);padding-bottom:6px}.fkg .n small{display:block;font-size:12px;color:var(--mut)}
+.fkc{height:42px;border-radius:10px;border:1.5px dashed #cfd4d6;background:var(--bg);color:var(--mut);font:700 13px Barlow,sans-serif;cursor:pointer;padding:0}
+.fkc.ok,.fkc.new{background:var(--teal);border:0;color:#17181a}.fkc.new{box-shadow:inset 0 0 0 3px #17181a}.fkc.call{background:light-dark(#e6f4f2,#1d3431);border:1.5px solid var(--teal);color:var(--posc)}.fkc.req{background:#fdf1dc;border:1.5px solid #e0a030;color:#b26b00}.fkc.x{background:#fbeaea;border:0;color:#c9302c}.fkc.st{background:var(--panel);border:0;color:var(--mut);font-size:12px}.fkc.del{border:1.5px solid var(--neg)}
+.fkleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mut);margin-top:12px}
 .epb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.epb3 .btn{padding:0 6px;white-space:nowrap}
 .epmap{position:relative;padding-right:44px!important}.epmap .go{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--teal)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hubb.ep .ic{background:#25272a;color:var(--teal);border:2px solid var(--teal)}
@@ -513,7 +519,7 @@ async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   booted=true;
   if(session)await startSession();else render();
-  sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){me=null;S={team:EMPTY_T(),teams:{},games:{},club:{},cfg:{seasons:[],active:null}};acc={};memAcc=[];members=[];cur=null;loaded=false;if(chan){sb.removeChannel(chan);chan=null}V={...V,v:'hub',auth:'login',pid:null,vpid:null,vback:false,gid:null,hs:null,cseason:null,season:null};render()}});
+  sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){me=null;S={team:EMPTY_T(),teams:{},games:{},club:{},cfg:{seasons:[],active:null}};acc={};memAcc=[];members=[];cur=null;loaded=false;if(chan){sb.removeChannel(chan);chan=null}V={...V,v:'hub',auth:'login',fkplan:false,fkp:{},epe:null,pid:null,vpid:null,vback:false,gid:null,hs:null,cseason:null,season:null};render()}});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&MEMBER(me.role)){loadAll();if(isAdmin())loadMembers()}});
 }
 
@@ -713,10 +719,11 @@ async function epLoad(){const t=cur;if(!t||!sb)return;
     if(ev.error){EP={...EP,team:t,ok:false,err:ev.error.message||'Fehler'};if(V.v==='ep')render();return}
     const rsm={};(rs.data||[]).forEach(r=>rsm[r.event_id+'|'+r.player_id]=r);
     EP={team:t,ok:true,err:null,ev:(ev.data||[]).sort((a,b)=>String(a.starts).localeCompare(String(b.starts))),rs:rsm,msgs:(ms.data||[]).slice().reverse(),posts:po.data||[],votes:vo.data||[],cash:ca.data||[],cfg:((cf.data||[])[0]||{}).data||{},tasks:ta.data||[],rides:ri.data||[],abs:ab.data||[],sum:su.error?null:su.data};
+    try{Object.assign(EP,await fkLoad(t))}catch(e){}
   }catch(e){EP={...EP,team:t,ok:false,err:String(e&&e.message||e)}}
   if(V.v==='ep')render()}
 function epSoon(){clearTimeout(epT);epT=setTimeout(()=>{if(EP.team===cur)epLoad()},350)}
-function epSub(){if(epChan||!sb)return;let ch=sb.channel('emmeplus');['ep_events','ep_rsvps','ep_absences','ep_messages','ep_posts','ep_votes','ep_cash','ep_cfg','ep_tasks','ep_rides'].forEach(tb=>{ch=ch.on('postgres_changes',{event:'*',schema:'public',table:tb},()=>epSoon())});epChan=ch.subscribe()}
+function epSub(){if(epChan||!sb)return;let ch=sb.channel('emmeplus');['ep_events','ep_rsvps','ep_absences','ep_messages','ep_posts','ep_votes','ep_cash','ep_cfg','ep_tasks','ep_rides','ep_fk','ep_fk_rs'].forEach(tb=>{ch=ch.on('postgres_changes',{event:'*',schema:'public',table:tb},()=>epSoon())});epChan=ch.subscribe()}
 async function epW(p,msg){try{const r=await p;if(r&&r.error){toast(/does not exist|relation|schema cache/i.test(r.error.message||'')?'Zuerst update-emmeplus.sql in Supabase ausführen':/row-level|Berechtigung|42501/i.test((r.error.message||'')+(r.error.code||''))?'Dafür fehlt dir die Berechtigung':(r.error.message||'Speichern fehlgeschlagen'));epLoad();return false}if(msg)toast(msg);epLoad();return true}catch(e){toast('Speichern fehlgeschlagen');return false}}
 const epIco={plus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   send:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z"/></svg>',
@@ -725,17 +732,19 @@ const epIco={plus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" s
   map:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
   pin:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 17v5M5 9l2-6h10l2 6-3 3v5H8v-5z"/></svg>'};
 const placeOf=v=>{const t=String(v||''),m=t.match(/https?:\/\/\S+/),url=m?m[0]:'',name=t.replace(url,'').replace(/\s+/g,' ').trim();return{name:name||(url?'Karte':''),url,link:url&&/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)/i.test(url)?url:(name?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name):'')}};
-const pName=id=>{const p=pl(id);return `${p.nr&&p.nr!=='?'?`<span class="mut">#${esc(p.nr)}</span> `:''}${esc(p.first)} ${esc(p.last)}`};
+const pName=id=>{const p=pl(id);return `${p.nr&&p.nr!=='?'&&p.nr!=='–'&&p.nr!=='-'?`<span class="mut">#${esc(p.nr)}</span> `:''}${esc(p.first)} ${esc(p.last)}`};
 
 function epView(){
   if(EP.team!==cur){EP={...EP,team:cur,ok:false,err:null};epLoad()}
   epSub();const tab=V.ept||'termine',e=V.epe?EP.ev.find(x=>x.id===V.epe):null;
   if(e)return epEvent(e);
+  if(tab==='fk'&&V.fkplan&&EP.ok&&epEd()&&EP.team===cur)return fkPlan();
+  const TABS=epEd()?[...EP_TABS,['fk','Förderkader']]:EP_TABS;
   const body=!EP.ok?(EP.err?`<section><div class="empty"><b>EmmePlus ist noch nicht eingerichtet.</b><br>${isAdmin()?'Führe in Supabase zuerst update-emmeplus.sql aus.':'Der Sportchef muss es noch einrichten.'}</div></section>`:'<section><div class="empty">Lädt …</div></section>')
-    :tab==='chat'?epChat():tab==='pinn'?epPinn():tab==='anw'?epAnw():tab==='kasse'?epKasse():tab==='abw'?epAbw():epTermine();
+    :tab==='fk'?fkTab():tab==='chat'?epChat():tab==='pinn'?epPinn():tab==='anw'?epAnw():tab==='kasse'?epKasse():tab==='abw'?epAbw():epTermine();
   return `<header class="top ephead"><div class="wrap"><div class="row"><button class="btn ghost sm" data-act="nav" data-t="team">‹ Team</button>${tab==='termine'&&epEd()&&EP.ok?`<button class="epplus" data-act="epNew" aria-label="Neuer Termin">${epIco.plus}</button>`:''}</div>
-  <div class="kick" style="margin-top:12px">${esc(S.team.name)} · EmmePlus</div><h1>${esc((EP_TABS.find(x=>x[0]===tab)||[])[1]||'Termine')}</h1>
-  <div class="eptabs" role="tablist">${EP_TABS.map(([k,l])=>`<button class="${k===tab?'on':''}" role="tab" aria-selected="${k===tab}" data-act="epTab" data-t="${k}">${l}</button>`).join('')}</div></div></header>
+  <div class="kick" style="margin-top:12px">${esc(S.team.name)} · EmmePlus</div><h1>${esc((TABS.find(x=>x[0]===tab)||[])[1]||'Termine')}</h1>
+  <div class="eptabs" role="tablist">${TABS.map(([k,l])=>`<button class="${k===tab?'on':''}" role="tab" aria-selected="${k===tab}" data-act="epTab" data-t="${k}">${l}</button>`).join('')}</div></div></header>
   <main class="wrap">${body}<div class="pad"></div></main>`}
 
 /* ---- Termine ---- */
@@ -743,8 +752,9 @@ function epCard(e){const d=epD(e),k=EPK[e.kind]||EPK.event,c=epCnt(e),mp=myPid()
   return `<div class="epcard"><button class="epmain" data-act="epOpen" data-id="${esc(e.id)}"><span class="eptag" style="background:${k[1]};color:${k[2]}">${k[0]}</span><span class="epinfo"><b>${esc(e.title||k[3])}</b><span>${hm(d)}${e.ends?'–'+hm(new Date(e.ends)):''}${e.place?' · '+esc(placeOf(e.place).name):''}</span><span class="epcnt"><b>${c.yes} dabei</b> · ${c.no} abgesagt · ${c.maybe?c.maybe+' unsicher · ':''}${c.open} offen</span></span></button>
   ${inR&&d>new Date(Date.now()-3*36e5)?`<div class="eprs"><button class="${s&&s.status==='yes'?'y':''}" data-act="epRs" data-e="${esc(e.id)}" data-s="yes">Zusagen</button><button class="${s&&s.status==='no'?'n':''}" data-act="epRs" data-e="${esc(e.id)}" data-s="no">Absagen${s&&s.auto?' (abwesend)':''}</button></div>`:''}</div>`}
 function epTermine(){const f=V.epf||'all',past=!!V.epp,now=Date.now()-3*36e5;
-  let ev=EP.ev.filter(e=>(f==='all'||e.kind===f)&&(past?epD(e)<now:epD(e)>=now));if(past)ev=ev.slice().reverse().slice(0,40);else ev=ev.slice(0,60);
-  let last='';const list=ev.map(e=>{const day=dayLong(epD(e)),h=day!==last?`<div class="epday">${esc(day)}</div>`:'';last=day;return h+epCard(e)}).join('');
+  const mp=myPid(),fkE=(EP.fkev||[]).filter(e=>e.kind==='training'||fkRs(e.id,mp)).map(e=>({...e,_fk:1}));
+  let ev=[...EP.ev,...fkE].filter(e=>(f==='all'||e.kind===f)&&(past?epD(e)<now:epD(e)>=now)).sort((a,b)=>String(a.starts).localeCompare(String(b.starts)));if(past)ev=ev.slice().reverse().slice(0,40);else ev=ev.slice(0,60);
+  let last='';const list=ev.map(e=>{const day=dayLong(epD(e)),h=day!==last?`<div class="epday">${esc(day)}</div>`:'';last=day;return h+(e._fk?fkCard(e):epCard(e))}).join('');
   return `<section style="padding-bottom:0"><div class="side" style="margin-bottom:10px"><button class="${past?'':'on'}" data-act="epPast" data-v="0">Kommende</button><button class="${past?'on':''}" data-act="epPast" data-v="1">Vergangene</button></div>
   <div class="chips">${[['all','Alle'],['game','Spiele'],['training','Trainings'],['event','Events']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-act="epF" data-v="${k}">${l}</button>`).join('')}</div></section>
   <section>${list||`<div class="empty">${past?'Noch keine vergangenen Termine.':epEd()?'Noch keine Termine. Tippe oben auf + um einen Termin oder eine Trainingsserie zu erfassen.':'Noch keine Termine.'}</div>`}</section>`}
@@ -766,6 +776,7 @@ function epEvent(e){const d=epD(e),k=EPK[e.kind]||EPK.event,c=epCnt(e),mp=myPid(
   <div class="epacts">${ed&&c.open?`<button class="btn red wide" data-act="epRemind" data-id="${esc(e.id)}">Erinnerung an ${c.open} Offene im Chat senden</button>`:''}
   ${ed&&e.kind==='game'?`<button class="btn ghost wide" data-act="epSheet" data-id="${esc(e.id)}">${g?'Zusagen aufs Matchblatt übernehmen':'Statistik-Spiel anlegen mit Zusagen als Matchblatt'}</button>`:''}
   <button class="btn ghost wide" data-act="epShare" data-id="${esc(e.id)}">Im Team-Chat teilen</button></div></section>
+  ${fkEventBlock(e)}
   <section><div class="sh"><h2>Aufgaben</h2>${ed?`<button class="btn ghost sm" data-act="epTaskNew" data-id="${esc(e.id)}">+ Aufgabe</button>`:''}</div>
   ${tasks.length?tasks.map(t=>{const mine=mp&&t.player_id===mp;return `<div class="eptask">${epIco.task}<span class="nm"><b>${esc(t.label)}</b><small class="${t.player_id?'ok':'warn'}">${t.player_id?`${t.done?'Erledigt':'Übernommen'}: ${pName(t.player_id)}`:'Noch niemand'}</small></span>
     ${!t.player_id&&mp?`<button class="btn sm" data-act="epTask" data-id="${esc(t.id)}" data-a="take">Übernehmen</button>`:''}${(mine||ed)&&t.player_id&&!t.done?`<button class="btn ghost sm" data-act="epTask" data-id="${esc(t.id)}" data-a="done">Erledigt</button>`:''}${(mine||ed)&&t.player_id?`<button class="btn ghost sm" data-act="epTask" data-id="${esc(t.id)}" data-a="drop" aria-label="Abgeben">×</button>`:''}${ed&&!t.player_id?`<button class="btn ghost sm" data-act="epTaskDel" data-id="${esc(t.id)}" aria-label="Aufgabe löschen">×</button>`:''}</div>`}).join(''):'<p class="note" style="margin:4px 0 0">Keine Aufgaben.</p>'}</section>
@@ -820,6 +831,8 @@ function epAnw(){const f=V.epa||'training',now=Date.now(),se=actSeason();
   return `<section style="padding-bottom:0"><div class="side3">${[['training','Trainings'],['game','Spiele'],['all','Alle']].map(([k,l])=>`<button class="${f===k?'on':''}" data-act="epA" data-v="${k}">${l}</button>`).join('')}</div></section>
   <section><div class="epstat three"><div><b>${N}</b><small>${f==='training'?'Trainings':f==='game'?'Spiele':'Termine'}</small></div><div><b style="color:var(--posc)">${avg}%</b><small>Ø Beteiligung</small></div><div><b>${N?(tot/N).toFixed(1).replace('.',','):'–'}</b><small>Ø pro Termin</small></div></div>
   <div class="eplab">Rangliste · Saison ${esc(se)}</div>${N?rows.map((r,i)=>`<div class="eprow"><span class="rk">${i+1}</span>${av(r.p.id,30)}<span class="nm">${pName(r.p.id)}<span class="bar"><span style="width:${r.pc}%;background:${r.pc>=75?'var(--teal)':r.pc>=50?'#e0a030':'var(--neg)'}"></span></span></span><span class="pc"><b>${r.pc}%</b><small>${r.n}/${N}</small></span></div>`).join(''):'<p class="note">Noch keine vergangenen Termine in dieser Saison.</p>'}
+  ${(()=>{const mem=fkMembers(cur);if(!mem.length||!N)return '';const fr=mem.map(f=>({f,n:ev.filter(e=>{const r=fkRs(e.id,f.player_id);return r&&r.status==='ok'}).length})).sort((a,b)=>b.n-a.n);
+    return `<div class="eplab">Förderkader</div>${fr.map(x=>`<div class="eprow">${av(x.f.player_id,30)}<span class="nm">${pName(x.f.player_id)}<small>FK aus ${esc(tName(x.f.from_team))}</small></span><span class="pc"><b>${x.n}×</b><small>dabei</small></span></div>`).join('')}`})()}
   <p class="note">Gezählt werden Zusagen bei vergangenen Terminen. Trainer können die Antworten nachträglich korrigieren.</p></section>`}
 
 /* ---- Kasse ---- */
@@ -841,6 +854,115 @@ function epAbw(){const mp=myPid(),ed=epEd(),ro=epRoster(),ids=new Set(ro.map(p=>
   <div class="eplab">${esc(S.team.name)} · abwesend</div>${team.map(a=>`<div class="eprow">${av(a.player_id,30)}<span class="nm">${pName(a.player_id)}${a.note&&(ed||a.player_id===mp)?`<small>${esc(a.note)}</small>`:''}</span><span style="text-align:right;font-weight:600;color:${col[a.kind]||'var(--mut)'}">${esc(a.kind)}<small style="display:block;font-weight:500;color:var(--mut)">${fmtDate(a.from_d)} – ${fmtDate(a.to_d)}</small></span>${ed&&a.player_id!==mp?`<button class="btn ghost sm" data-act="epAbsDel" data-id="${esc(a.id)}" aria-label="Löschen">×</button>`:''}</div>`).join('')||'<p class="note">Niemand abwesend.</p>'}
   <p class="note">In einer gemeldeten Abwesenheit sind alle Termine automatisch abgesagt.</p></section>`}
 
+/* ---------- Förderkader ---------- */
+const FKM={open:['Frei anmelden','Spieler melden sich selbst an, solange Plätze frei sind.'],req:['Anfragen','Spieler fragen an, du bestätigst. Ohne Bestätigung kein Platz.'],call:['Nur Aufgebot','Nur wer von dir aufgeboten wird, kommt. Spieler sagen zu oder ab.']};
+const FKS={req:['angefragt','#b26b00'],ok:['kommt','var(--posc)'],call:['aufgeboten – wartet auf Antwort','#b26b00'],wait:['Warteliste','var(--mut)'],no:['abgesagt','var(--neg)'],rej:['diesmal nicht','var(--neg)']};
+const fkCfg=t=>({mode:'req',slots:3,release:false,...((EP.fkcfg||{})[t]||{})});
+const tName=t=>(EP.tn&&EP.tn[t])||(S.teams[t]&&S.teams[t].name)||t;
+const fkRs=(eid,pid)=>(EP.fkrs||{})[eid+'|'+pid]||null;
+const fkMembers=t=>(EP.fk||[]).filter(f=>f.team_id===t);
+const fkOkCnt=eid=>Object.values(EP.fkrs||{}).filter(r=>r.event_id===eid&&r.status==='ok').length;
+async function fkLoad(t){const mp=myPid();
+  const [tn,fk,rs]=await Promise.all([sb.rpc('ep_team_names'),sb.from('ep_fk').select('*'),sb.from('ep_fk_rs').select('*')]);
+  const out={tn:{},fk:[],fkrs:{},fkev:[],fkcfg:{}};if(!tn.error)(tn.data||[]).forEach(x=>out.tn[x.id]=x.name);
+  if(fk.error)return out;out.fk=fk.data||[];(rs.data||[]).forEach(r=>out.fkrs[r.event_id+'|'+r.player_id]=r);
+  const tg=[...new Set([t,...out.fk.filter(f=>f.player_id===mp).map(f=>f.team_id)])];
+  const [ev,cf]=await Promise.all([sb.from('ep_events').select('*').in('team_id',tg.filter(x=>x!==t)),sb.from('ep_cfg').select('*').in('team_id',tg)]);
+  out.fkev=(ev.data||[]).filter(e=>e.team_id!==t);(cf.data||[]).forEach(c=>out.fkcfg[c.team_id]=(c.data||{}).fk||{});return out}
+async function fkW(eid,pid,a,msg){try{const {data,error}=await sb.rpc('ep_fk_act',{p_event:eid,p_player:pid,p_action:a});
+  if(error){toast(/does not exist|schema cache/i.test(error.message||'')?'Zuerst update-foerderkader.sql in Supabase ausführen':error.message||'Fehler');epLoad();return false}
+  const own=pid===myPid(),T={ok:own?'Du bist dabei':'Bestätigt',wait:'Auf der Warteliste',req:'Angefragt',call:'Aufgeboten',no:own?'Abgesagt':'Ausgeladen',rej:'Diesmal nicht',none:'Aufgebot entfernt',release:'Freigegeben',block:'Gesperrt',unblock:'Entsperrt'};if(msg!==false)toast(msg||T[data]||'Gespeichert');epLoad();return true}catch(e){toast('Fehler');return false}}
+
+/* Karte eines Förderkader-Trainings in der Terminliste des Spielers */
+function fkCard(e){const mp=myPid(),c=fkCfg(e.team_id),r=fkRs(e.id,mp),d=epD(e),ok=fkOkCnt(e.id),free=Math.max(0,c.slots-ok),st=r?r.status:null,future=d>Date.now()-36e5;
+  const own=EP.ev.some(x=>ymd(epD(x))===ymd(d));
+  let txt=st?FKS[st][0]:c.mode==='call'?'Nur auf Aufgebot':free?'Du kannst '+(c.mode==='open'?'dich anmelden':'anfragen'):'Voll',col=st?FKS[st][1]:'var(--mut)';
+  if(r&&r.blocked){txt='Dein Stammtrainer braucht dich an diesem Tag';col='var(--neg)'}else if(st==='req'&&c.release&&!r.released)txt='angefragt – wartet auf Freigabe Stammtrainer';
+  let btn='';if(future&&!(r&&r.blocked)){
+    if(st==='call')btn=`<div class="eprs"><button class="y" data-act="fkDo" data-e="${esc(e.id)}" data-a="accept">Zusagen</button><button data-act="fkDo" data-e="${esc(e.id)}" data-a="decline">Absagen</button></div>`;
+    else if(st==='ok'||st==='req'||st==='wait')btn=`<button class="btn ghost wide" data-act="fkDo" data-e="${esc(e.id)}" data-a="cancel">${st==='ok'?'Doch absagen':st==='wait'?'Von Warteliste nehmen':'Anfrage zurückziehen'}</button>`;
+    else if(c.mode!=='call')btn=`<button class="btn wide" style="background:#25272a;color:var(--teal)" data-act="fkDo" data-e="${esc(e.id)}" data-a="ask">${c.mode==='open'?(free?'Ich komme':'Auf Warteliste'):'Ich möchte kommen'}</button>`}
+  return `<div class="epcard fk"><div class="epmain" style="cursor:default"><span class="eptag" style="background:#25272a;color:var(--teal)">FK<br>${esc(tName(e.team_id))}</span><span class="epinfo"><b>${esc(e.title||'Training')} · ${esc(tName(e.team_id))}</b><span>${hm(d)}${e.ends?'–'+hm(new Date(e.ends)):''}${e.place?' · '+esc(placeOf(e.place).name):''}</span><span class="epcnt">${c.mode==='call'?'':`${ok} von ${c.slots} Plätzen belegt · `}<b style="color:${col}">${esc(txt)}</b></span>${own&&st!=='no'?'<span class="epcnt" style="color:#b26b00">Achtung: am selben Tag hast du einen eigenen Termin</span>':''}</span></div>${btn}</div>`}
+
+/* Förderkader-Block im Termin-Detail (Trainer des Zielteams) */
+function fkEventBlock(e){const mem=fkMembers(e.team_id);if(!mem.length||!epEd())return '';const c=fkCfg(e.team_id),ok=fkOkCnt(e.id),rows=mem.map(f=>({f,r:fkRs(e.id,f.player_id)}));
+  const by=s=>rows.filter(x=>x.r&&x.r.status===s),line=(x,btns)=>`<div class="eprow">${av(x.f.player_id,32)}<span class="nm">${pName(x.f.player_id)} <small>FK aus ${esc(tName(x.f.from_team))}${x.r&&x.r.blocked?' · <b style="color:var(--neg)">vom Stammtrainer gesperrt</b>':''}${x.r&&x.r.status==='req'&&c.release&&!x.r.released?' · wartet auf Freigabe':''}</small></span>${btns||''}</div>`;
+  const reqs=by('req'),okL=by('ok'),call=by('call'),wait=by('wait'),rest=rows.filter(x=>!x.r||['no','rej'].includes(x.r.status));
+  return `<section><div class="sh"><h2>Förderkader</h2><span class="mut" style="font-weight:700">${ok} von ${c.slots}</span></div><p class="note" style="margin:0 0 6px">${esc(FKM[c.mode][0])}</p>
+  ${reqs.length?`<div class="eplab">Anfragen</div>${reqs.map(x=>line(x,`<button class="btn sm" data-act="fkDo" data-e="${esc(e.id)}" data-p="${esc(x.f.player_id)}" data-a="confirm">Bestätigen</button><button class="btn ghost sm" data-act="fkDo" data-e="${esc(e.id)}" data-p="${esc(x.f.player_id)}" data-a="reject">Nein</button>`)).join('')}`:''}
+  ${okL.length?`<div class="eplab">Kommen</div>${okL.map(x=>line(x,`<button class="btn ghost sm" data-act="fkDo" data-e="${esc(e.id)}" data-p="${esc(x.f.player_id)}" data-a="reject" aria-label="Wieder ausladen">×</button>`)).join('')}`:''}
+  ${call.length?`<div class="eplab">Aufgeboten – Antwort offen</div>${call.map(x=>line(x,`<button class="btn ghost sm" data-act="fkDo" data-e="${esc(e.id)}" data-p="${esc(x.f.player_id)}" data-a="uncall" aria-label="Aufgebot zurücknehmen">×</button>`)).join('')}`:''}
+  ${wait.length?`<div class="eplab">Warteliste</div>${wait.map(x=>line(x,`<button class="btn ghost sm" data-act="fkDo" data-e="${esc(e.id)}" data-p="${esc(x.f.player_id)}" data-a="confirm">Doch dabei</button>`)).join('')}`:''}
+  ${rest.length?`<div class="eplab">Aufbieten</div>${rest.map(x=>line(x,x.r&&x.r.blocked?'':`<button class="btn ghost sm" data-act="fkDo" data-e="${esc(e.id)}" data-p="${esc(x.f.player_id)}" data-a="call">Aufbieten</button>`)).join('')}`:''}</section>`}
+
+/* Tab «Förderkader» */
+function fkTab(){const ed=epEd(),t=cur,c=fkCfg(t),mem=fkMembers(t),mine=(EP.fk||[]).filter(f=>f.from_team===t&&f.team_id!==t),now=Date.now();
+  if(!ed)return `<section><div class="empty">Den Förderkader verwalten die Trainer.</div></section>`;
+  const past=EP.ev.filter(e=>epD(e)<now&&seasonOf(ymd(epD(e)))===actSeason()).map(e=>e.id);
+  const upMine=Object.values(EP.fkrs||{}).filter(r=>r.from_team===t&&r.team_id!==t&&(!r.starts||new Date(r.starts)>now-36e5)).map(r=>({r,e:r.starts?{starts:r.starts}:null})).sort((a,b)=>String(a.r.starts).localeCompare(String(b.r.starts)));
+  return `<section><div class="sh"><h2>Förderkader ${esc(S.team.name)}</h2><button class="btn ghost sm" data-act="fkAdd" data-m="in">+ Spieler</button></div>
+  <p class="note" style="margin:0 0 8px">Spieler aus anderen Teams, die bei uns mittrainieren dürfen.</p>
+  ${mem.length?mem.map(f=>{const n=past.filter(id=>{const r=fkRs(id,f.player_id);return r&&r.status==='ok'}).length;return `<div class="eprow">${av(f.player_id,32)}<span class="nm">${pName(f.player_id)}<small>aus ${esc(tName(f.from_team))}</small></span><span class="mut" style="font-size:13px;font-weight:700">${n}× dabei</span><button class="btn ghost sm" data-act="fkDel" data-t="${esc(f.team_id)}" data-p="${esc(f.player_id)}" aria-label="Aus Förderkader entfernen">×</button></div>`}).join(''):'<p class="note">Noch niemand im Förderkader.</p>'}
+  ${mem.length?`<button class="btn red wide" style="margin-top:12px" data-act="fkPlan">Wochenplanung</button>`:''}</section>
+  <section><h2>Regeln</h2><div class="lab">Wie kommen sie ins Training?</div><div class="side3">${Object.entries(FKM).map(([k,x])=>`<button class="${c.mode===k?'on':''}" data-act="fkCfg" data-k="mode" data-v="${k}">${x[0]}</button>`).join('')}</div><p class="note" style="margin:6px 0 0">${esc(FKM[c.mode][1])}</p>
+  <div class="row" style="justify-content:space-between;margin-top:14px"><div><b>Plätze pro Training</b><div class="mut" style="font-size:13px">Danach ist das Training «voll»</div></div><div class="row" style="gap:8px"><button class="btn ghost sm" data-act="fkCfg" data-k="slots" data-v="${Math.max(1,c.slots-1)}" aria-label="Weniger">−</button><b style="font:700 26px 'Barlow Condensed',sans-serif;min-width:24px;text-align:center">${c.slots}</b><button class="btn ghost sm" data-act="fkCfg" data-k="slots" data-v="${Math.min(20,c.slots+1)}" aria-label="Mehr">+</button></div></div>
+  <div class="row" style="justify-content:space-between;margin-top:14px;gap:10px"><div><b>Stammtrainer gibt frei</b><div class="mut" style="font-size:13px">Der Trainer des Stammteams muss jede Anfrage bestätigen</div></div><button class="tgl ${c.release?'on':''}" data-act="fkCfg" data-k="release" data-v="${c.release?'0':'1'}" role="switch" aria-checked="${c.release}" aria-label="Stammtrainer gibt frei"><span></span></button></div></section>
+  <section><div class="sh"><h2>Unsere Spieler in anderen Förderkadern</h2><button class="btn ghost sm" data-act="fkAdd" data-m="out">+ Zuteilen</button></div>
+  ${mine.length?mine.map(f=>`<div class="eprow">${av(f.player_id,32)}<span class="nm">${pName(f.player_id)}<small>Förderkader ${esc(f.target_name||tName(f.team_id))}</small></span><button class="btn ghost sm" data-act="fkDel" data-t="${esc(f.team_id)}" data-p="${esc(f.player_id)}" aria-label="Entfernen">×</button></div>`).join(''):'<p class="note">Noch keine Spieler zugeteilt.</p>'}
+  ${upMine.length?`<div class="eplab">Anfragen und Aufgebote</div>${upMine.map(({r,e})=>`<div class="eprow">${av(r.player_id,30)}<span class="nm">${pName(r.player_id)}<small>${esc(tName(r.team_id))}${e?' · '+esc(dayShort(epD(e)))+' '+hm(epD(e)):''} · <b style="color:${(FKS[r.status]||['',''])[1]}">${esc((FKS[r.status]||[''])[0])}</b>${r.blocked?' · gesperrt':''}</small></span>${r.status==='req'&&!r.released?`<button class="btn sm" data-act="fkDo" data-e="${esc(r.event_id)}" data-p="${esc(r.player_id)}" data-a="release">Freigeben</button>`:''}<button class="btn ghost sm" data-act="fkDo" data-e="${esc(r.event_id)}" data-p="${esc(r.player_id)}" data-a="${r.blocked?'unblock':'block'}">${r.blocked?'Entsperren':'Sperren'}</button></div>`).join('')}`:''}</section>`}
+
+/* Wochenplanung */
+function fkPlan(){const t=cur,w=V.fkw||0,mem=fkMembers(t),d0=new Date();d0.setHours(0,0,0,0);const dow=(d0.getDay()+6)%7,mon=new Date(d0.getTime()-dow*864e5+w*7*864e5),sun=new Date(mon.getTime()+6*864e5);
+  const evs=EP.ev.filter(e=>{const d=epD(e);return d>=mon&&d<new Date(sun.getTime()+864e5)&&e.kind!=='event'}),pend=V.fkp||{},conf=EP.conf||[];
+  const cols=`minmax(0,1fr) repeat(${Math.max(1,evs.length)},58px)`;
+  const cell=(e,f)=>{const k=e.id+'|'+f.player_id,r=fkRs(e.id,f.player_id),p=pend[k],day=ymd(epD(e)),stamm=conf.some(c=>c.player_id===f.player_id&&String(c.day).slice(0,10)===day);
+    let t='',cls='';if(r&&r.blocked){t='✗';cls='x'}else if(p==='call'){t='✓';cls='new'}else if(p==='uncall'){t='';cls='del'}else if(r&&r.status==='ok'){t='✓';cls='ok'}else if(r&&r.status==='call'){t='✓?';cls='call'}else if(r&&r.status==='req'){t='?';cls='req'}else if(r&&['no','rej'].includes(r.status)){t='✗';cls='x'}else if(stamm){t='Stamm';cls='st'}
+    return `<button class="fkc ${cls}" data-act="fkCell" data-k="${esc(k)}" aria-label="${esc(pl(f.player_id).last)}: ${esc(t||'frei')}">${t}</button>`};
+  const nn=Object.keys(pend).length;
+  return `<header class="top ephead"><div class="wrap"><div class="row"><button class="btn ghost sm" data-act="fkPlanBack">‹ Förderkader</button></div><div class="kick" style="margin-top:12px">${esc(S.team.name)} · Förderkader</div><h1>Wochenplanung</h1>
+  <div class="row" style="justify-content:space-between;margin-top:8px"><button class="btn ghost sm" data-act="fkWeek" data-v="${w-1}" aria-label="Vorherige Woche">‹</button><b>${mon.getDate()}.${mon.getMonth()+1}. – ${sun.getDate()}.${sun.getMonth()+1}.${sun.getFullYear()}</b><button class="btn ghost sm" data-act="fkWeek" data-v="${w+1}" aria-label="Nächste Woche">›</button></div></div></header>
+  <main class="wrap"><section>${!evs.length?'<div class="empty">Keine Trainings oder Spiele in dieser Woche.</div>':!mem.length?'<div class="empty">Noch niemand im Förderkader.</div>':`
+  <div class="fkg" style="grid-template-columns:${cols}"><span class="h" style="text-align:left">Spieler</span>${evs.map(e=>`<span class="h">${esc(epD(e).toLocaleDateString('de-CH',{weekday:'short'}))} ${epD(e).getDate()}.<br>${e.kind==='game'?'Spiel':hm(epD(e))}</span>`).join('')}
+  ${mem.map(f=>`<span class="n">${pName(f.player_id)}<small>${esc(tName(f.from_team))}</small></span>${evs.map(e=>cell(e,f)).join('')}`).join('')}</div>
+  <div class="fkleg"><span><b style="color:var(--posc)">✓</b> kommt/aufgeboten</span><span><b style="color:#b26b00">?</b> fragt an</span><span><b style="color:var(--neg)">✗</b> kann nicht / gesperrt</span><span><b>Stamm</b> eigener Termin</span></div>
+  <p class="note">Tippe auf ein Feld, um einen Spieler aufzubieten oder eine Anfrage zu bestätigen. Erneut tippen nimmt es zurück.</p>
+  <button class="btn red wide" data-act="fkSend" ${nn?'':'disabled'}>Aufgebote senden${nn?` (${nn})`:''}</button>`}</section><div class="pad"></div></main>`}
+
+function fkAct(a,d,el){
+  switch(a){
+    case 'fkDo':{const pid=d.p||myPid();if(!pid)return true;fkW(d.e,pid,d.a);return true}
+    case 'fkCfg':{if(!epEd())return true;const c={...fkCfg(cur)};c[d.k]=d.k==='slots'?+d.v:d.k==='release'?d.v==='1':d.v;EP.fkcfg={...(EP.fkcfg||{}),[cur]:c};render();
+      epW(sb.from('ep_cfg').upsert({team_id:cur,data:{...EP.cfg,fk:c}}),'Regeln gespeichert');return true}
+    case 'fkAdd':{if(!epEd())return true;draft={kind:'fkA',m:d.m,q:'',pid:null,target:null};fkAddSheet();return true}
+    case 'fkPickP':draft.pid=d.id;fkAddSheet();return true;
+    case 'fkPickT':draft.target=d.id;fkAddSheet();return true;
+    case 'fkSaveAdd':{const D=draft;if(!D.pid||(D.m==='out'&&!D.target))return true;const p=S.club[D.pid]||{};
+      const row=D.m==='in'?{team_id:cur,player_id:D.pid,from_team:p.home||'',target_name:S.team.name}:{team_id:D.target,player_id:D.pid,from_team:cur,target_name:tName(D.target)};
+      if(!row.from_team){toast('Dieser Spieler hat kein Stammteam im Vereinsverzeichnis');return true}if(row.from_team===row.team_id){toast('Das ist bereits sein Stammteam');return true}
+      closeModal();epW(sb.from('ep_fk').upsert(row),'In den Förderkader aufgenommen');return true}
+    case 'fkDel':epW(sb.from('ep_fk').delete().eq('team_id',d.t).eq('player_id',d.p),'Aus dem Förderkader entfernt');return true;
+    case 'fkPlan':V.v='ep';V.fkplan=true;V.fkp={};V.fkw=0;fkConf();render();scrollTo(0,0);return true;
+    case 'fkPlanBack':V.fkplan=false;render();scrollTo(0,0);return true;
+    case 'fkWeek':V.fkw=+d.v;fkConf();render();return true;
+    case 'fkCell':{const [eid,pid]=d.k.split('|'),r=fkRs(eid,pid),p={...(V.fkp||{})};if(r&&r.blocked){toast('Vom Stammtrainer für diesen Tag gesperrt');return true}
+      if(p[d.k])delete p[d.k];else if(r&&['ok','call'].includes(r.status))p[d.k]='uncall';else p[d.k]='call';V.fkp=p;render();return true}
+    case 'fkSend':{const p=V.fkp||{};const ks=Object.keys(p);if(!ks.length)return true;V.fkp={};
+      Promise.all(ks.map(k=>{const [eid,pid]=k.split('|');return sb.rpc('ep_fk_act',{p_event:eid,p_player:pid,p_action:p[k]})})).then(rs=>{const bad=rs.filter(r=>r.error).length;toast(bad?`${ks.length-bad} gesendet, ${bad} fehlgeschlagen`:`${ks.length} ${ks.length===1?'Aufgebot':'Aufgebote'} gesendet`);epLoad()});return true}
+  }
+  return false}
+async function fkConf(){if(!sb)return;const w=V.fkw||0,d0=new Date();d0.setHours(0,0,0,0);const mon=new Date(d0.getTime()-((d0.getDay()+6)%7)*864e5+w*7*864e5),sun=new Date(mon.getTime()+6*864e5);
+  const {data}=await sb.rpc('ep_fk_conflicts',{p_team:cur,p_from:ymd(mon),p_to:ymd(sun)});EP.conf=data||[];if(V.v==='ep'&&V.fkplan)render()}
+function fkAddSheet(){const D=draft,q=(D.q||'').toLowerCase().trim(),inn=D.m==='in';
+  const pool=inn?Object.values(S.club).filter(p=>p.home&&p.home!==cur&&!fkMembers(cur).some(f=>f.player_id===p.id)):epRoster().map(p=>S.club[p.id]||{id:p.id,first:p.first,last:p.last,home:cur});
+  const ps=pool.filter(p=>!q||(p.first+' '+p.last).toLowerCase().includes(q)).sort((a,b)=>String(a.last).localeCompare(String(b.last))).slice(0,30);
+  const teams=Object.entries(EP.tn||{}).filter(([id])=>id!==cur);
+  renderSheet(`${head(inn?'Spieler in den Förderkader '+esc(S.team.name):'Spieler einem Förderkader zuteilen')}
+  ${inn?'':`<div class="lab" style="margin-top:4px">Förderkader von</div><div class="chips">${teams.map(([id,n])=>`<button class="chip ${D.target===id?'on':''}" data-act="fkPickT" data-id="${esc(id)}">${esc(n)}</button>`).join('')}</div>`}
+  <div class="lab">Spieler</div><input class="in" id="fkq" placeholder="Name suchen …" value="${esc(D.q||'')}" autocomplete="off">
+  <div class="chips" style="margin-top:8px">${ps.map(p=>`<button class="chip ${D.pid===p.id?'on':''}" data-act="fkPickP" data-id="${esc(p.id)}">${esc(p.first)} ${esc(p.last)}${inn&&p.home?` <small class="mut">&nbsp;${esc(tName(p.home))}</small>`:''}</button>`).join('')||'<span class="mut">Kein Spieler gefunden.</span>'}</div>
+  <div class="acts"><button class="btn red" data-act="fkSaveAdd" ${D.pid&&(inn||D.target)?'':'disabled'}>Aufnehmen</button></div>`);
+  const i=$('#fkq');if(i)i.oninput=()=>{draft.q=i.value;const pos=i.selectionStart;fkAddSheet();const j=$('#fkq');if(j){j.focus();try{j.setSelectionRange(pos,pos)}catch(e){}}}}
+
 /* ---- Aktionen ---- */
 function epReasonSheet(eid,pid){draft={kind:'epR',eid,pid,reason:''};const s=EP.rs[eid+'|'+pid];
   modal(`<form data-act="epSaveNo" novalidate>${head('Absagen')}<p class="note" style="margin:0 0 6px">${pid===myPid()?'Warum kannst du nicht?':'Absage für '+pName(pid)}</p><div class="chips">${EP_REASONS.map(r=>`<button type="button" class="chip" data-act="epPick" data-k="reason" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>
@@ -856,7 +978,7 @@ function epStartGame(e){const date=ymd(epD(e)),opp=String(e.title||'Gegner').rep
 function epAct(a,d,el){const g0=null;
   switch(a){
     case 'epHub':V.v='ep';V.epe=null;V.ept=V.ept||'termine';render();scrollTo(0,0);return true;
-    case 'epTab':V.ept=d.t;V.epe=null;V.epc=null;render();scrollTo(0,d.t==='chat'?document.body.scrollHeight:0);return true;
+    case 'epTab':V.ept=d.t;V.epe=null;V.epc=null;V.fkplan=false;render();scrollTo(0,d.t==='chat'?document.body.scrollHeight:0);return true;
     case 'epF':V.epf=d.v;render();return true;
     case 'epPast':V.epp=d.v==='1';render();return true;
     case 'epA':V.epa=d.v;render();return true;
@@ -887,7 +1009,8 @@ function epAct(a,d,el){const g0=null;
     case 'epShare':epW(sb.from('ep_messages').insert({team_id:cur,author:myName(),player_id:myPid(),event_id:d.id,body:''}),'Im Chat geteilt');return true;
     case 'epSheet':{const e=EP.ev.find(x=>x.id===d.id);if(!e||!epEd())return true;const yes=epRoster().filter(p=>{const s=epSt(e,p.id);return s&&s.status==='yes'}).map(p=>p.id);
       let g=e.game_id&&S.games[e.game_id];const neu=!g;if(!g){g=epStartGame(e);epW(sb.from('ep_events').update({game_id:g.id}).eq('id',e.id))}
-      g.sheet=[...new Set([...(g.sheet||[]),...yes])];saveGame(g);toast(neu?`Statistik-Spiel angelegt · ${yes.length} Spieler auf dem Matchblatt`:`${yes.length} Spieler auf dem Matchblatt`);return true}
+      const fkY=fkMembers(e.team_id).filter(f=>{const r=fkRs(e.id,f.player_id);return r&&r.status==='ok'}).map(f=>f.player_id);if(fkY.length)g.guests=[...new Set([...(g.guests||[]),...fkY])];
+      g.sheet=[...new Set([...(g.sheet||[]),...yes,...fkY])];saveGame(g);toast(neu?`Statistik-Spiel angelegt · ${yes.length+fkY.length} Spieler auf dem Matchblatt`:`${yes.length+fkY.length} Spieler auf dem Matchblatt`);return true}
     case 'epTaskNew':{draft={kind:'epT',eid:d.id,label:''};modal(`<form data-act="epSaveTask" novalidate>${head('Neue Aufgabe')}<div class="chips">${['Trikots waschen','Getränke mitnehmen','Spiel filmen','Matchblatt / Zeitnehmer','Fahrdienst','Halle aufstellen'].map(x=>`<button type="button" class="chip" data-act="epPick" data-k="label" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><label class="f" style="margin-top:12px"><span>Oder eigene Aufgabe</span><input class="in" name="label" maxlength="60"></label><p class="err" id="ferr"></p><div class="acts"><button class="btn red">Aufgabe erfassen</button></div></form>`);return true}
     case 'epSaveTask':{const fd=new FormData(el),l=String(fd.get('label')||'').trim()||draft.label;if(!l){$('#ferr').textContent='Bitte eine Aufgabe wählen.';return true}const eid=draft.eid;closeModal();epW(sb.from('ep_tasks').insert({id:'t'+uid(),event_id:eid,team_id:cur,label:l}),'Aufgabe erfasst');return true}
     case 'epTask':epW(sb.rpc('ep_task',{p_id:d.id,p_action:d.a}),d.a==='take'?'Aufgabe übernommen':d.a==='done'?'Erledigt':'Aufgabe abgegeben');return true;
@@ -1476,7 +1599,7 @@ async function authAct(a,el){
   if(a==='signup'&&!r.data.session)return err('Konto erstellt, aber die Anmeldung braucht eine E-Mail-Bestätigung. Der Admin muss in Supabase «Confirm email» ausschalten.');
   await startSession();
 }
-function act(a,d,el){if(a&&a.startsWith('ep')&&epAct(a,d,el))return;
+function act(a,d,el){if(a&&a.startsWith('ep')&&epAct(a,d,el))return;if(a&&a.startsWith('fk')&&fkAct(a,d,el))return;
   if(EDIT.has(a)&&!canEdit())return;
   if(ADMIN.has(a)&&!isAdmin())return;
   const g=S.games[V.gid];
@@ -1636,7 +1759,7 @@ function act(a,d,el){if(a&&a.startsWith('ep')&&epAct(a,d,el))return;
     case 'doMerge':{const [a,b]=String(d.id).split('|');mergePlayers(a,b);break}
     case 'secToggle':{$('#modal').hidden=true;$('#modal').innerHTML='';const on=!secOn();try{localStorage.setItem('uh-sect',on?'1':'0')}catch(e){}if(!on)V.secF=null;render();toast(on?'Sektoren eingeblendet':'Sektoren ausgeblendet');break}
     case 'secF':V.secF=!d.k||V.secF===d.k?null:d.k;render();if(V.secF)toast('Gefiltert: '+SECT.find(x=>x[0]===V.secF)[1]);break;
-    case 'team':V.secF=null;setCur(d.id);V.v=V.v==='hub'?'hub':'home';V.sel=null;saveLocal();render();scrollTo(0,0);break;
+    case 'team':V.secF=null;V.fkplan=false;V.epe=null;setCur(d.id);V.v=V.v==='hub'?'hub':'home';V.sel=null;saveLocal();render();scrollTo(0,0);break;
     case 'setAcc':{const m=members.find(x=>x.id===d.id);if(!m)break;const v=d.a,old=memAcc.slice();memAcc=memAcc.filter(a=>!(a.user_id===d.id&&a.team_id===d.t));if(v)memAcc.push({user_id:d.id,team_id:d.t,access:v});
       const wasPend=m.role==='pending'&&!!v;if(wasPend)m.role='member';render();
       (v?sb.from('team_members').upsert({user_id:d.id,team_id:d.t,access:v}):sb.from('team_members').delete().eq('user_id',d.id).eq('team_id',d.t)).then(({error})=>{
