@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
@@ -315,6 +315,9 @@ body.hasnav .fab{bottom:calc(108px + env(safe-area-inset-bottom))}body.hasnav .t
 .vgame{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}.vgame h3{margin:0;font-size:16px}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;transition:.2s;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;z-index:30;pointer-events:none;font-weight:600;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.net{position:fixed;left:0;right:0;top:0;z-index:60;padding:calc(4px + env(safe-area-inset-top)) 10px 4px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;text-align:center;line-height:1.3}
+.net.off{background:#f0a23b;color:#2a1a00}.net.up{background:#4fbaad;color:#fff}.net.ok{background:#2e9e5b;color:#fff}
+body.netbar{padding-top:calc(24px + env(safe-area-inset-top))}body.netbar .fbar,body.netbar #vidbox{top:calc(24px + env(safe-area-inset-top))}
 .rec{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:15px}
 .rec b{font:700 30px/1 'Barlow Condensed',sans-serif;display:block}
 .pad{height:110px}
@@ -327,6 +330,7 @@ body.hasnav .fab{bottom:calc(108px + env(safe-area-inset-bottom))}body.hasnav .t
 <div id="app"></div><nav id="bnav" hidden aria-label="Hauptnavigation"></nav>
 <div id="modal" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="net" class="net" role="status" aria-live="polite" hidden></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -447,7 +451,7 @@ let edFlag=false;
 function toast(m){if(edFlag){m='Eintrag geändert';edFlag=false}const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600)}
 
 /* ---------- Speichern: Supabase + Zwischenspeicher auf dem Handy ---------- */
-function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.teams&&me&&d.uid===me.id){S.teams={};for(const id in d.teams)S.teams[id]=normTeamRow(d.teams[id]);S.games={};for(const id in d.games||{})S.games[id]=normGame(id,d.games[id]);S.club={};for(const id in d.club||{})S.club[id]=normClub(d.club[id]);S.cfg=normCfg(d.cfg);acc=d.acc||{};setCur(d.cur||localStorage.getItem('uh-cur'))}}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.teams&&me&&d.uid===me.id){S.teams={};for(const id in d.teams)S.teams[id]=normTeamRow(d.teams[id]);S.games={};for(const id in d.games||{})S.games[id]=normGame(id,d.games[id]);S.club={};for(const id in d.club||{})S.club[id]=normClub(d.club[id]);S.cfg=normCfg(d.cfg);acc=d.acc||{};setCur(d.cur||localStorage.getItem('uh-cur'));loaded=true}}catch(e){}}
 function saveLocal(){try{if(me)localStorage.setItem(LS,JSON.stringify({uid:me.id,teams:S.teams,games:S.games,club:S.club,cfg:S.cfg,acc,cur}))}catch(e){}}
 function normTeamRow(r){return{id:String(r.id),name:String(r.name||'Team'),sort:+r.sort||0,players:normTeam(r.data||r).players}}
 function normTeam(d){return{name:String(d&&d.name||'Mein Team'),players:Array.isArray(d&&d.players)?d.players.filter(p=>p&&p.id).map(p=>({id:String(p.id),first:String(p.first||''),last:String(p.last||''),nr:String(p.nr||''),pos:String(p.pos||''),aus:!!p.aus})):[]}}
@@ -461,12 +465,25 @@ const goalies=()=>players().filter(p=>p.pos==='Torhüter');
 const curGk=g=>g.gk||g.lineup.slots.G1||null;
 const gkList=g=>[...new Set([g.lineup.slots.G1,g.lineup.slots.G2,...goalies().map(p=>p.id)].filter(Boolean))];
 const gkChips=(g,sel)=>`<div class="chips">${gkList(g).map(id=>`<button class="chip ${sel===id?'on':''}" data-act="d" data-k="gk" data-v="${esc(id)}">#${esc(pl(id).nr)} ${esc(pl(id).last)}</button>`).join('')}<button class="chip ${!sel?'on':''}" data-act="d" data-k="gk" data-v="__none">Unbekannt</button></div>`;
-const pend={},delIds={};
-function markDel(g,id){(delIds[g.id]||(delIds[g.id]=new Set())).add(id)}
+const pend={},delIds={},PQ='uhPend';
+/* Offline: offene Änderungen überleben auch das Schliessen der App */
+function pendSave(){try{if(!me)return;const del={};for(const k in delIds)if(delIds[k].size)del[k]=[...delIds[k]];const keys=Object.keys(pend);if(!keys.length&&!Object.keys(del).length)localStorage.removeItem(PQ);else localStorage.setItem(PQ,JSON.stringify({uid:me.id,keys,del}))}catch(e){}netUI()}
+function pendRestore(){try{const d=JSON.parse(localStorage.getItem(PQ)||'null');if(!d||!me||d.uid!==me.id)return;for(const k in d.del||{})delIds[k]=new Set(d.del[k]);for(const k of d.keys||[])if(!pend[k]){pend[k]={};pend[k].t=setTimeout(()=>flush(k),600)}}catch(e){}}
+const pendN=()=>Object.keys(pend).length;
+const isOff=()=>navigator.onLine===false||sync==='offline';
+let netWas=false,netT=null,netOkUntil=0;
+function netUI(){const el=$('#net');if(!el)return;const n=pendN(),show=t=>{el.hidden=false;document.body.classList.add('netbar');el.textContent=t},hide=()=>{el.hidden=true;document.body.classList.remove('netbar')};
+  if(!me||!MEMBER(me.role)){clearTimeout(netT);hide();return}
+  if(isOff()){clearTimeout(netT);netOkUntil=0;netWas=true;el.className='net off';show(n?'Offline · gespeichert auf dem Handy, folgt mit Internet':canEdit()?'Offline · Erfassen geht normal weiter':'Offline · du siehst den letzten Stand');return}
+  if(n&&netWas){clearTimeout(netT);el.className='net up';show('Wieder online · lädt hoch …');return}
+  if(netWas){netWas=false;el.className='net ok';show('Wieder online · alles hochgeladen');netOkUntil=Date.now()+2500;clearTimeout(netT);netT=setTimeout(hide,2500);return}
+  if(Date.now()<netOkUntil)return;clearTimeout(netT);hide()}
+function flushAll(){for(const k in pend){const p=pend[k];clearTimeout(p.t);if(!p.busy)flush(k)}}
+function markDel(g,id){(delIds[g.id]||(delIds[g.id]=new Set())).add(id);pendSave()}
 function saveTeam(){if(S.team&&S.team.players)S.team.players.forEach(r=>{const c=S.club[r.id];if(c){r.first=c.first;r.last=c.last;r.pos=c.pos}});saveLocal();if(cur)queue('t:'+cur)}
 function saveGame(g){g.oppGoals=oppCount(g);saveLocal();queue('g:'+g.id)}
 function dropGame(id){delete S.games[id];saveLocal();queue('g:'+id)}
-function queue(key){if(!sb||!canEdit())return;const p=pend[key]||(pend[key]={});clearTimeout(p.t);p.t=setTimeout(()=>flush(key),350);setSync('saving')}
+function queue(key){if(!sb||!canEdit())return;const p=pend[key]||(pend[key]={});clearTimeout(p.t);p.t=setTimeout(()=>flush(key),350);pendSave();if(!isOff())setSync('saving')}
 async function flush(key){
   const p=pend[key];if(!p)return;if(p.busy){p.again=true;return}
   p.busy=true;p.again=false;const id=key.slice(2);let error=null,result=null,del=[];
@@ -477,16 +494,16 @@ async function flush(key){
   }catch(e){error=e}
   p.busy=false;
   if(error){const perm=error.code==='42501'||/berechtigung|permission|row-level/i.test(error.message||'');
-    if(perm){delete pend[key];setSync('denied');return}
-    setSync('offline');clearTimeout(p.t);p.t=setTimeout(()=>flush(key),5000);return}
+    if(perm){delete pend[key];pendSave();setSync('denied');return}
+    setSync('offline');clearTimeout(p.t);p.t=setTimeout(()=>flush(key),navigator.onLine===false?15000:5000);return}
   if(del.length)del.forEach(x=>delIds[id].delete(x));
   if(p.again)return flush(key);
-  delete pend[key];
+  delete pend[key];pendSave();
   if(result&&S.games[id]){S.games[id]=normGame(id,{...result,team:S.games[id].team});saveLocal();render()}
   if(!Object.keys(pend).length)setSync('ok');
 }
 const SYNC={loading:'Lade Daten …',ok:'Synchronisiert – live auf allen Handys',saving:'Speichert …',offline:'Keine Verbindung – wird automatisch nachgeholt',denied:'Keine Berechtigung zum Speichern',ro:'Nur ansehen – du hast Leserechte'};
-function setSync(s){sync=s;const el=$('#sync');if(el)el.textContent=SYNC[!canEdit()&&s==='ok'?'ro':s]}
+function setSync(s){sync=s;const el=$('#sync');if(el)el.textContent=s==='offline'&&pendN()?'Offline – auf dem Handy gespeichert, wird nachgeholt':SYNC[!canEdit()&&s==='ok'?'ro':s];netUI()}
 async function loadAll(){
   const [tm,t,g,pc,sc]=await Promise.all([sb.from('team_members').select('team_id,access').eq('user_id',me.id),sb.from('teams').select('id,name,sort,data'),sb.from('games').select('id,team_id,data'),sb.from('players').select('*'),sb.from('settings').select('key,value')]);
   if(!sc.error){const r=(sc.data||[]).find(x=>x.key==='seasons');S.cfg=normCfg(r&&r.value);cfgOk=true}
@@ -495,7 +512,7 @@ async function loadAll(){
   acc={};for(const r of tm.data||[])acc[r.team_id]=r.access;
   const teams={};for(const r of t.data||[])teams[r.id]=pend['t:'+r.id]&&S.teams[r.id]?S.teams[r.id]:normTeamRow(r);S.teams=teams;
   const keep={};for(const id in S.games)if(pend['g:'+id])keep[id]=S.games[id];
-  for(const r of g.data||[])if(!keep[r.id])keep[r.id]=normGame(r.id,{...r.data,team:r.team_id});
+  for(const r of g.data||[])if(!keep[r.id]&&!pend['g:'+r.id])keep[r.id]=normGame(r.id,{...r.data,team:r.team_id});
   S.games=keep;for(const id in keep){if(!keep[id].pub&&!isAdmin()&&acc[keep[id].team]!=='edit'){delete keep[id];continue}const x=keep[id];if(x._mig){delete x._mig;if(isAdmin()||acc[x.team]==='edit')queueGame(x)}}loaded=true;setCur(cur||localStorage.getItem('uh-cur'));saveLocal();render();if(!Object.keys(pend).length)setSync('ok');
 }
 let chan=null,clubOk=false,cfgOk=false;
@@ -511,13 +528,21 @@ function subscribe(){
     .subscribe();
 }
 async function loadProfile(){
-  const {data:{user}}=await sb.auth.getUser();if(!user){me=null;return}
+  let user=null,uerr=null;try{const r=await sb.auth.getUser();user=r.data&&r.data.user;uerr=r.error}catch(e){uerr=e}
+  if(!user){const off=navigator.onLine===false||netErr(uerr),su=OFFU||(((await sb.auth.getSession().catch(()=>({data:{}}))).data||{}).session||{}).user,c=meCache();
+    if(off&&su&&c&&c.id===su.id){me=c;sync='offline';return}me=null;return}
   const {data,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
+  if(error&&netErr(error)){const c=meCache();if(c&&c.id===user.id){me=c;sync='offline';return}}
   me=data?{id:user.id,email:user.email,first:data.first,last:data.last,role:data.role,player_id:data.player_id||null,coach_teams:Array.isArray(data.coach_teams)?data.coach_teams:[]}:{id:user.id,email:user.email,first:'',last:'',role:error?'error':'pending'};
+  if(data)try{localStorage.setItem('uhMe',JSON.stringify(me))}catch(e){}
 }
+const netErr=e=>!!e&&(e.name==='AuthRetryableFetchError'||e.status===0||/fetch|network|load failed|offline/i.test(String(e.message||e)));
+const meCache=()=>{try{return JSON.parse(localStorage.getItem('uhMe')||'null')}catch(e){return null}};
+let OFFU=null;
+function storedUser(){try{const ref=new URL(CFG.url).hostname.split('.')[0],k='sb-'+ref+'-auth-token',o=JSON.parse(localStorage.getItem(k)||'null');if(o&&o.user)return o.user;const u=JSON.parse(localStorage.getItem(k+'-user')||'null');return u&&(u.user||u)||null}catch(e){return null}}
 async function startSession(){
   await loadProfile();
-  if(me&&MEMBER(me.role)){loadLocal();render();setSync('loading');await loadAll();subscribe();if(isAdmin())loadMembers()}
+  if(me&&MEMBER(me.role)){loadLocal();pendRestore();render();if(navigator.onLine===false)setSync('offline');else{setSync('loading');await loadAll()}subscribe();if(isAdmin())loadMembers()}
   render();
 }
 async function loadMembers(){if(!isAdmin())return;const [p,a]=await Promise.all([sb.from('profiles').select('*').order('created_at'),sb.from('team_members').select('*')]);members=p.data||[];memAcc=a.data||[];render()}
@@ -526,11 +551,15 @@ async function boot(){
   if(!CFG.url||!CFG.key||/DEIN|xxxx/i.test(CFG.url+CFG.key)){V.v='setup';render();return}
   if(!window.supabase||!supabase.createClient){V.v='nolib';render();return}
   sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});
-  const {data:{session}}=await sb.auth.getSession();
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  let session=null,serr=null;try{const r=await sb.auth.getSession();session=r.data&&r.data.session;serr=r.error}catch(e){serr=e}
+  if(!session&&(navigator.onLine===false||netErr(serr))){const u=storedUser();if(u&&meCache())OFFU=u}
   booted=true;
-  if(session)await startSession();else render();
-  sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){me=null;S={team:EMPTY_T(),teams:{},games:{},club:{},cfg:{seasons:[],active:null}};acc={};memAcc=[];members=[];cur=null;loaded=false;if(chan){sb.removeChannel(chan);chan=null}V={...V,v:'hub',auth:'login',fkplan:false,fkp:{},epe:null,pid:null,vpid:null,vback:false,gid:null,hs:null,cseason:null,season:null};render()}});
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&MEMBER(me.role)){loadAll();if(isAdmin())loadMembers()}});
+  if(session||OFFU)await startSession();else render();
+  addEventListener('online',()=>{sync=pendN()?'saving':'ok';netUI();flushAll();if(me&&MEMBER(me.role)){loadAll();if(isAdmin())loadMembers()}});
+  addEventListener('offline',()=>setSync('offline'));
+  sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){for(const k in pend){clearTimeout(pend[k].t);delete pend[k]}for(const k in delIds)delete delIds[k];OFFU=null;me=null;S={team:EMPTY_T(),teams:{},games:{},club:{},cfg:{seasons:[],active:null}};acc={};memAcc=[];members=[];cur=null;loaded=false;if(chan){sb.removeChannel(chan);chan=null}V={...V,v:'hub',auth:'login',fkplan:false,fkp:{},epe:null,pid:null,vpid:null,vback:false,gid:null,hs:null,cseason:null,season:null};render()}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&MEMBER(me.role)&&navigator.onLine!==false){flushAll();loadAll();if(isAdmin())loadMembers()}});
 }
 
 /* ---------- Spielfeld ---------- */
@@ -580,7 +609,7 @@ async function mergePlayers(a,b){const rep=v=>v===b?a:v;let nt=0,ng=0;
     if(g.gk===b){g.gk=a;ch=true}
     if(ch){ng++;g.oppGoals=oppCount(g);queueGame(g)}}
   await sb.from('players').delete().eq('id',b);delete S.club[b];saveLocal();closeModal();toast(`Zusammengeführt: ${nt} Kader, ${ng} Spiele angepasst`)}
-function queueGame(g){saveLocal();const key='g:'+g.id,p=pend[key]||(pend[key]={});clearTimeout(p.t);p.t=setTimeout(()=>flush(key),350);setSync('saving')}
+function queueGame(g){saveLocal();const key='g:'+g.id,p=pend[key]||(pend[key]={});clearTimeout(p.t);p.t=setTimeout(()=>flush(key),350);pendSave();if(!isOff())setSync('saving')}
 function clubView(){
   const all=Object.values(S.games);if(!V.cseason)V.cseason=actSeason();
   const gs=all.filter(g=>inS(g,V.cseason)),{rows}=calc(gs),R_=Object.fromEntries(rows.map(r=>[r.id,r])),P_=Object.fromEntries(scoreGames(gs).map(a=>[a.id,a]));
@@ -736,7 +765,7 @@ function epCnt(e){const c={yes:0,maybe:0,no:0,open:0};epRoster().forEach(p=>{con
 async function epLoad(){const t=cur;if(!t||!sb)return;
   const q=tb=>sb.from(tb).select('*').eq('team_id',t);
   try{const [ev,rs,ms,po,vo,ca,cf,ta,ri,ab,su]=await Promise.all([q('ep_events'),q('ep_rsvps'),sb.from('ep_messages').select('*').eq('team_id',t).order('id',{ascending:false}).limit(300),q('ep_posts'),q('ep_votes'),q('ep_cash'),q('ep_cfg'),q('ep_tasks'),q('ep_rides'),sb.from('ep_absences').select('*'),sb.rpc('ep_cash_summary',{p_team:t})]);
-    if(ev.error){EP={...EP,team:t,ok:false,err:ev.error.message||'Fehler'};if(V.v==='ep')render();return}
+    if(ev.error){EP={...EP,team:t,ok:false,err:navigator.onLine===false||netErr(ev.error)?'Keine Internetverbindung – EmmePlus braucht Internet. Die Statistik-Erfassung geht auch offline.':ev.error.message||'Fehler'};if(V.v==='ep')render();return}
     const rsm={};(rs.data||[]).forEach(r=>rsm[r.event_id+'|'+r.player_id]=r);
     EP={team:t,ok:true,err:null,ev:(ev.data||[]).sort((a,b)=>String(a.starts).localeCompare(String(b.starts))),rs:rsm,msgs:(ms.data||[]).slice().reverse(),posts:po.data||[],votes:vo.data||[],cash:ca.data||[],cfg:((cf.data||[])[0]||{}).data||{},tasks:ta.data||[],rides:ri.data||[],abs:ab.data||[],sum:su.error?null:su.data};
     try{Object.assign(EP,await fkLoad(t))}catch(e){}
@@ -1731,7 +1760,7 @@ function act(a,d,el){if(a&&a.startsWith('ep')&&epAct(a,d,el))return;if(a&&a.star
     case 'copy':copySummary(g);break;
     case 'authMode':V.auth=d.m;render();break;
     case 'login':case 'signup':authAct(a,el);break;
-    case 'logout':$('#modal').hidden=true;$('#modal').innerHTML='';sb.auth.signOut();try{localStorage.removeItem(LS)}catch(e){}break;
+    case 'logout':if(pendN()){toast('Noch nicht alles hochgeladen – bitte zuerst mit dem Internet verbinden');break}$('#modal').hidden=true;$('#modal').innerHTML='';sb.auth.signOut();try{localStorage.removeItem(LS);localStorage.removeItem('uhMe');localStorage.removeItem(PQ)}catch(e){}break;
     case 'recheck':startSession();break;
     case 'reload':location.reload();break;
     case 'members':$('#modal').hidden=true;$('#modal').innerHTML='';V.v='members';render();loadMembers();scrollTo(0,0);break;
