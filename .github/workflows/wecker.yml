@@ -1,0 +1,44 @@
+# Unihockey Emme – Supabase-Wecker
+# Ruft zweimal pro Woche die Datenbank auf, damit Supabase das Gratis-Projekt nicht pausiert.
+# Adresse und öffentlicher Schlüssel kommen aus config.js (die sind sowieso öffentlich).
+# Der Aufruf ping() schreibt nur einen Zeitstempel – er kann keine Daten lesen oder ändern.
+
+name: Supabase-Wecker
+
+on:
+  schedule:
+    - cron: '17 5 * * 1,4'   # Montag und Donnerstag, ca. 6:17 Uhr Schweizer Zeit
+  workflow_dispatch:          # Knopf «Run workflow» zum Testen
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  wecken:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Datenbank wecken
+        run: |
+          URL=$(grep -oE "https://[a-z0-9]+\.supabase\.co" config.js | head -1)
+          KEY=$(grep -oE "key *: *['\"][^'\"]+" config.js | head -1 | sed -E "s/key *: *['\"]//")
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "config.js nicht gefunden oder unvollständig"; exit 1; fi
+          for i in 1 2 3; do
+            CODE=$(curl -s -o antwort.txt -w '%{http_code}' -X POST "$URL/rest/v1/rpc/ping" \
+              -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}')
+            echo "Versuch $i – Antwort $CODE: $(cat antwort.txt)"
+            if [ "$CODE" = "200" ]; then exit 0; fi
+            sleep 60
+          done
+          echo "Supabase hat nicht geantwortet. Ist das Projekt pausiert? Im Supabase-Dashboard «Restore» wählen."
+          exit 1
+
+      - name: Wecker selbst aktiv halten
+        # GitHub stoppt geplante Abläufe in öffentlichen Repositories nach 60 Tagen ohne Aktivität.
+        # Dieser Schritt meldet den Wecker bei jedem Lauf neu an, damit das nicht passiert.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/wecker.yml/enable" || echo "Hinweis - Neu-Anmeldung nicht moeglich (nicht schlimm)"
