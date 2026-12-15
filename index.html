@@ -382,7 +382,9 @@ const blockNum=(g,pid)=>+blockOf(g,pid).slice(1)||0;
 const blockPlayers=(g,b)=>new Set(b?SL.map(([s])=>g.lineup.slots[`b${b}-${s}`]).filter(Boolean):[]);
 const blkChips=(g,cur,act,k)=>{let h='';for(let b=1;b<=g.lineup.blocks;b++)h+=`<button class="chip ${cur===b?'on':''}" data-act="${act}" ${k?`data-k="${k}" `:''}data-v="${b}">Block ${b}</button>`;return h+UNITS.map(([u,l])=>`<button class="chip st ${cur===u?'on':''}" data-act="${act}" ${k?`data-k="${k}" `:''}data-v="${u}">${l}</button>`).join('')+`<button class="chip ${cur===0?'on':''}" data-act="${act}" ${k?`data-k="${k}" `:''}data-v="0">Über-/Unterzahl</button>`};
 const parseUnit=v=>isUnit(v)?v:+v;
-const played=(g,pid)=>(g.sheet?g.sheet.includes(pid):activeSlots(g).some(([,v])=>v===pid))||g.events.some(e=>e.pid===pid||e.ast===pid||e.gk===pid||e.blk===pid||e.dflp===pid||e.drawn===pid);
+/* Wer war beim Spiel dabei? Matchblatt + alle Spieler in den Blöcken (auch nur zeitweise, z. B. vor einem Wechsel) + alle mit einer Aktion */
+const luSet=g=>new Set([...(g.sheet||[]),...activeSlots(g).map(([,v])=>v),...(g.luAll||[]),...(g.subs||[]).flatMap(x=>[x.in,x.out]),...g.events.flatMap(e=>[e.pid,e.ast,e.gk,e.blk,e.dflp,e.drawn])].filter(x=>x&&x!=='opp'&&x!=='__unk'));
+const played=(g,pid)=>!!pid&&luSet(g).has(pid);
 const LS='uhstats-cache-v2';
 const EMPTY_T=()=>({id:null,name:'',sort:0,players:[]});
 let S={team:EMPTY_T(),teams:{},games:{},club:{},cfg:{seasons:[],active:null}};
@@ -1157,7 +1159,7 @@ function live(g){
     const used=new Set(activeSlots(g).map(([,v])=>v)),free=players().filter(p=>!used.has(p.id));
     const ms=g.sheet,act0=new Set(g.events.flatMap(e=>[e.pid,e.ast,e.gk,e.blk,e.drawn]).filter(x=>x&&x!=='opp')),missing=ms?[...act0].filter(id=>!ms.includes(id)):[];
     body=`<section class="msheet" style="padding-top:0"><div class="sh"><h2>Matchblatt <span class="mut">${ms?ms.length:'–'}</span></h2></div>
-    <p class="note" style="margin:0 0 8px">${ms?'Nur diese Spieler waren beim Spiel dabei und bekommen «Im Line-up» und Teamtor/Teamgegentor. Tippe, um Spieler hinzuzufügen oder zu entfernen.':'Noch kein Matchblatt. Ohne Matchblatt zählen die Spieler aus den Blöcken als «dabei». Tippe Spieler an oder übernimm sie mit einem Knopf – Blöcke brauchst du dafür nicht.'}</p>
+    <p class="note" style="margin:0 0 8px">${ms?'Diese Spieler und alle Spieler in den Blöcken waren beim Spiel dabei und bekommen «Im Line-up», Teamtor/Teamgegentor und Sieg/Niederlage – ob sie bei einer Aktion auf dem Feld waren oder nicht. Tippe, um Spieler hinzuzufügen oder zu entfernen.':'Noch kein Matchblatt. Die Spieler aus den Blöcken zählen immer als «dabei». Tippe Spieler an oder übernimm sie mit einem Knopf – Blöcke brauchst du dafür nicht.'}</p>
     <div class="chips" style="margin-bottom:8px">${activeSlots(g).length?'<button class="chip" data-act="msLu">Aus Blöcken übernehmen</button>':''}<button class="chip" data-act="msAll">Ganzes Kader</button>${ms?'<button class="chip" data-act="msClr">Matchblatt löschen</button>':''}</div>
     ${groupedChips(g,{act:'msT',selSet:new Set(ms||[]),unit:null})}
     ${missing.length?`<p class="note" style="margin-top:8px">Nicht auf dem Matchblatt, aber mit Einträgen in diesem Spiel (zählen trotzdem als dabei): ${missing.map(id=>`<b>#${esc(pl(id).nr)} ${esc(short(pl(id)))}</b>`).join(', ')}</p>`:''}</section>
@@ -1336,7 +1338,7 @@ const posK=(pid,g,bl)=>{if(g&&hasLineup(g)){const sl=Object.entries(g.lineup.slo
 function scoreGame(g){
   const R_={},add=(pid,k,n=1)=>{if(!pid||pid==='opp')return;const r=R_[pid]||(R_[pid]={t:0,it:{}});r.it[k]=(r.it[k]||0)+n;r.t+=PV[k]*n};
   const actors=[...new Set(g.events.flatMap(e=>[e.pid,e.ast,e.gk,e.blk,e.drawn]).filter(x=>x&&x!=='opp'))];
-  let lu=g.sheet?[...new Set([...g.sheet,...actors])]:[...new Set([...(g.luAll||[]),...(g.luAll&&g.luAll.length?[]:activeSlots(g).map(([,v])=>v))])];
+  let lu=[...luSet(g)];
   if(!lu.length)lu=[...new Set(g.events.flatMap(e=>[e.pid,e.ast,e.gk,e.blk,e.drawn]).filter(x=>x&&x!=='opp'))];
   const onF=bl=>isUnit(bl)?[...unitPlayers(g,bl)]:typeof bl==='number'&&bl>0?[...blockPlayers(g,bl)]:[];
   const goals={},gks=new Set([g.lineup.slots.G1].filter(Boolean));
