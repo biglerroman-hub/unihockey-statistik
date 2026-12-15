@@ -146,6 +146,8 @@ svg.field{display:block;width:100%;height:auto;max-height:72vh;margin:0 auto}
 .mem .who{flex:1 1 180px}.mem .who small{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
 .mem .chips{flex:1 1 100%;gap:6px}.mem .chip{min-height:40px;padding:0 12px;font-size:14px}
 .chip.warn.on{background:var(--neg);border-color:var(--neg);color:#fff}
+.bkhint{display:flex;align-items:center;gap:10px;width:100%;margin:14px 0 0;padding:12px 14px;border-radius:14px;border:1.5px solid #f0a23b;background:#fdf1dc;color:#6b3f00;font:600 14px/1.3 inherit;text-align:left;cursor:pointer}.bkhint b{display:block;font-size:15px}.bkhint .ar{margin-left:auto;font-size:22px}
+.bkbox{border:1px solid var(--line,#e3e6e8);border-radius:14px;padding:12px 14px;margin:10px 0}.bkbox h4{margin:0 0 4px;font-size:15px}.bkbox p{margin:4px 0;font-size:14px}.bkwarn{color:#a4540b;font-weight:600}.bkok{color:#2e9e5b;font-weight:600}.bkcnt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.bkcnt span{background:#eef2f3;border-radius:999px;padding:3px 9px;font-size:12.5px}
 .newb{background:var(--neg);color:#fff;border-radius:999px;font:700 12px/1 Barlow,sans-serif;padding:3px 7px;margin-left:6px}
 .ro-note{background:var(--panel);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mut);margin-top:14px}
 .tsw{display:flex;gap:8px;overflow-x:auto;margin:14px -4px 0;padding:2px 4px 4px;scrollbar-width:none}.tsw::-webkit-scrollbar{display:none}
@@ -506,7 +508,7 @@ const SYNC={loading:'Lade Daten …',ok:'Synchronisiert – live auf allen Handy
 function setSync(s){sync=s;const el=$('#sync');if(el)el.textContent=s==='offline'&&pendN()?'Offline – auf dem Handy gespeichert, wird nachgeholt':SYNC[!canEdit()&&s==='ok'?'ro':s];netUI()}
 async function loadAll(){
   const [tm,t,g,pc,sc]=await Promise.all([sb.from('team_members').select('team_id,access').eq('user_id',me.id),sb.from('teams').select('id,name,sort,data'),sb.from('games').select('id,team_id,data'),sb.from('players').select('*'),sb.from('settings').select('key,value')]);
-  if(!sc.error){const r=(sc.data||[]).find(x=>x.key==='seasons');S.cfg=normCfg(r&&r.value);cfgOk=true}
+  if(!sc.error){const r=(sc.data||[]).find(x=>x.key==='seasons');S.cfg=normCfg(r&&r.value);cfgOk=true;const b=(sc.data||[]).find(x=>x.key==='backup');BK=b&&b.value||null}
   if(!pc.error){S.club={};for(const r of pc.data||[])S.club[r.id]=normClub(r);clubOk=true}
   if(tm.error||t.error||g.error){setSync('offline');return}
   acc={};for(const r of tm.data||[])acc[r.team_id]=r.access;
@@ -524,7 +526,7 @@ function subscribe(){
     .on('postgres_changes',{event:'*',schema:'public',table:'players'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id)return;if(m.eventType==='DELETE')delete S.club[id];else S.club[id]=normClub(m.new);saveLocal();render()})
     .on('postgres_changes',{event:'*',schema:'public',table:'teams'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id||pend['t:'+id])return;
       if(m.eventType==='DELETE')delete S.teams[id];else S.teams[id]=normTeamRow(m.new);setCur(cur);saveLocal();render()})
-    .on('postgres_changes',{event:'*',schema:'public',table:'settings'},m=>{const r=m.new||{};if(r.key==='seasons'){S.cfg=normCfg(r.value);saveLocal();render()}})
+    .on('postgres_changes',{event:'*',schema:'public',table:'settings'},m=>{const r=m.new||{};if(r.key==='seasons'){S.cfg=normCfg(r.value);saveLocal();render()}if(r.key==='backup'){BK=r.value||null;render()}})
     .subscribe();
 }
 async function loadProfile(){
@@ -737,13 +739,50 @@ function videosView(){const pid=V.vpid||myPid(),p=pl(pid),vs=V.vs||actSeason(),m
 let COACH={};
 function coachLine(t){if(!t||!sb)return '';const c=COACH[t];if(c===undefined){COACH[t]=null;sb.rpc('team_coaches',{p_team:t}).then(({data,error})=>{COACH[t]=error?[]:(data||[]);if(V.v==='hub'&&cur===t)render()});return ''}
   return c&&c.length?`<div class="sub" style="margin-top:6px">Trainer: ${c.map(x=>esc(`${x.first} ${x.last}`.trim())).join(', ')}</div>`:''}
+/* ================= Sicherung & Wecker (nur Sportchef) ================= */
+let BK=null;const BK_DAYS=30;
+const daysSince=iso=>{const t=Date.parse(iso||'');return isFinite(t)?Math.max(0,Math.floor((Date.now()-t)/864e5)):null};
+const bkDays=()=>BK&&BK.at?daysSince(BK.at):null;
+const bkDue=()=>isAdmin()&&cfgOk&&(bkDays()==null||bkDays()>=BK_DAYS);
+const fmtTs=iso=>{const d=new Date(iso);return isNaN(d)?'–':fmtDate(d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()))+', '+pad2(d.getHours())+':'+pad2(d.getMinutes())};
+const fmtKB=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const BK_LBL=[['games','Spiele'],['players','Spieler'],['teams','Teams'],['profiles','Konten'],['ep_events','Termine'],['ep_rsvps','Zu-/Absagen'],['ep_messages','Chat'],['ep_cash','Kasse']];
+const vorTagen=d=>d===0?'heute':d===1?'gestern':'vor '+d+' Tagen';
+function bkSheet(){const d=draft||{},bd=bkDays(),hb=d.hb;
+  const cnt=c=>c?`<div class="bkcnt">${BK_LBL.filter(([k])=>c[k]!=null).map(([k,l])=>`<span>${c[k]} ${l}</span>`).join('')}</div>`:'';
+  const sec1=`<div class="bkbox"><h4>Sicherung</h4>
+    <p>${bd==null?'<span class="bkwarn">Noch keine Sicherung gemacht.</span>':`Letzte Sicherung: ${fmtTs(BK.at)} (${vorTagen(bd)})${BK.by?' · '+esc(BK.by):''}${bd>=BK_DAYS?' – <span class="bkwarn">fällig</span>':''}`}</p>
+    <p class="note">Eine Datei mit allen Spielen, Spielern, Teams, Konten und allem aus EmmePlus. Bewahre sie an einem sicheren Ort auf (z.B. OneDrive/SharePoint des Vereins), nicht öffentlich. Empfehlung: einmal pro Monat. Profilbilder sind nicht in der Datei.</p>
+    ${d.err?`<p class="bkwarn">${esc(d.err)}</p>`:''}
+    ${d.file?`<p class="bkok">Sicherung bereit · ${fmtKB(d.file.size)}</p>${cnt(d.counts)}<button class="btn red wide" data-act="bkSave" style="margin-top:10px">Datei speichern</button>${d.saved?'<p class="bkok">Gespeichert. Danke!</p>':''}`
+      :`<button class="btn red wide" data-act="bkMake" ${d.busy?'disabled':''} style="margin-top:6px">${d.busy?'Erstelle Sicherung …':'Sicherung erstellen'}</button>`}</div>`;
+  const hd=hb&&hb.at?daysSince(hb.at):null;
+  const sec2=`<div class="bkbox"><h4>Wecker gegen die Sommerpause</h4>
+    <p>${hb==null?'Lade …':hb.missing?'<span class="bkwarn">Noch nicht eingerichtet – zuerst update-sicherung.sql ausführen.</span>':!hb.at?'<span class="bkwarn">Noch kein Weckruf angekommen – Wecker auf GitHub einrichten.</span>':`Letzter Weckruf: ${fmtTs(hb.at)} (${vorTagen(hd)})${hd>4?' – <span class="bkwarn">überfällig, bitte auf GitHub unter «Actions» nachsehen</span>':' – <span class="bkok">läuft</span>'}`}</p>
+    <p class="note">Supabase pausiert Gratis-Projekte nach rund einer Woche ohne Datenbank-Zugriffe. Der Wecker auf GitHub meldet sich jeden Montag und Donnerstag automatisch.</p></div>`;
+  return `${head('Sicherung & Wecker')}${sec1}${sec2}`}
+async function bkHb(){if(!sb)return;let hb;try{const {data,error}=await sb.from('heartbeat').select('at,n').maybeSingle();hb=error?(netErr(error)?{at:null,off:true}:{missing:true}):{at:data&&data.at||null,n:data&&data.n||0}}catch(e){hb={missing:true}}
+  if(draft&&draft.bk){draft.hb=hb;renderSheet(bkSheet())}}
+async function bkMake(){const d=draft;if(!d||!d.bk||d.busy||!isAdmin())return;d.busy=true;d.err=null;renderSheet(bkSheet());
+  let res;try{res=await sb.rpc('admin_export')}catch(e){res={error:e}}
+  if(draft!==d)return;d.busy=false;
+  if(res.error){const m=String(res.error.message||res.error);d.err=navigator.onLine===false||netErr(res.error)?'Keine Internetverbindung – die Sicherung braucht Internet.':/admin_export|could not find|does not exist/i.test(m)?'Bitte zuerst update-sicherung.sql in Supabase ausführen.':m;renderSheet(bkSheet());return}
+  const txt=JSON.stringify(res.data,null,1),name='unihockey-emme-sicherung-'+today()+'.json';
+  d.file=new File([txt],name,{type:'application/json'});d.counts={};for(const k in (res.data&&res.data.tables)||{})d.counts[k]=(res.data.tables[k]||[]).length;renderSheet(bkSheet())}
+async function bkSave(){const d=draft;if(!d||!d.file)return;const f=d.file;let ok=false;
+  const mobile=matchMedia('(pointer:coarse)').matches;
+  if(mobile&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:f.name});ok=true}catch(e){if(e&&e.name==='AbortError')return}}
+  if(!ok){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);ok=true}
+  const v={at:new Date().toISOString(),by:((me.first||'')+' '+(me.last||'')).trim()||me.email,size:f.size};
+  const prev=BK;BK=v;d.saved=true;if(draft===d)renderSheet(bkSheet());render();
+  const {error}=await sb.from('settings').upsert({key:'backup',value:v});if(error){BK=prev;toast('Datei gespeichert, Datum konnte nicht vermerkt werden');render()}}
 function hubView(){
   return `<header class="top"><div class="wrap"><div class="row"><div class="brand"><span class="crest"><img src="${LOGO_S}" alt="Unihockey Emme"></span><div><div class="kick">Unihockey Emme · Saison ${esc(actSeason())}</div><h1 class="tname">${esc(S.team.name||'Kein Team')}</h1></div></div></div>${coachLine(cur)}${teamList().length>1?`<div class="tsw" role="tablist" aria-label="Team wählen">${teamList().map(t=>`<button class="tchip ${t.id===cur?'on':''}" role="tab" aria-selected="${t.id===cur}" data-act="team" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div>`:''}</div></header>
   <main class="wrap"><section><div class="hub">
   <button class="hubb" data-act="hubStats"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span>Statistik<small>Saison, Spiele, Kader und Ranglisten</small></span><span class="ar">›</span></button>
   <button class="hubb ep" data-act="epHub"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2.5 2.5L16 12"/></svg></span><span>EmmePlus<small>Termine, Zu- und Absagen, Chat, Kasse</small></span><span class="ar">›</span></button>
   <a class="hubb sp" href="https://www.spielerplus.de/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span><span>SpielerPlus<small>Öffnet die SpielerPlus-Webseite</small></span><span class="ar">›</span></a>
-  </div></section><div class="pad"></div></main>`}
+  </div>${bkDue()?`<button class="bkhint" data-act="backup"><span><b>Sicherung fällig</b>${bkDays()==null?'Es wurde noch keine Sicherung gemacht.':'Letzte Sicherung vor '+bkDays()+' Tagen.'}</span><span class="ar">›</span></button>`:''}</section><div class="pad"></div></main>`}
 /* ================= EmmePlus (Teamorganisation) ================= */
 let EP={team:null,ok:false,err:null,ev:[],rs:{},abs:[],msgs:[],posts:[],votes:[],cash:[],cfg:{},sum:null,tasks:[],rides:[]},epT=null,epChan=null;
 const EPK={training:['TRAIN','#e6f4f2','#1f8a7e','Training'],game:['SPIEL','#25272a','#4fbaad','Spiel'],event:['EVENT','#fdecc8','#7a4b00','Event']};
@@ -1765,7 +1804,10 @@ function act(a,d,el){if(a&&a.startsWith('ep')&&epAct(a,d,el))return;if(a&&a.star
     case 'reload':location.reload();break;
     case 'members':$('#modal').hidden=true;$('#modal').innerHTML='';V.v='members';render();loadMembers();scrollTo(0,0);break;
     case 'refreshMembers':loadMembers();break;
-    case 'menu':{const np=members.filter(m=>m.role==='pending').length;modal(`${head('Menü')}<div class="menu">${myPid()?`<button class="btn wide" data-act="myProfile">Mein Spielerprofil</button>`:''}<button class="btn wide" data-act="club">Vereinsübersicht</button>${isAdmin()?`<button class="btn wide" data-act="members">Mitglieder & Teams${np?`<span class="newb">${np} neu</span>`:''}</button>`:''}${canEdit()?'<button class="btn ghost wide" data-act="editTeam">Team umbenennen</button>':''}<button class="btn ghost wide" data-act="secToggle">Sektoren ${secOn()?'ausblenden':'einblenden'}</button><button class="btn ghost wide" data-act="logout">Abmelden</button></div><p class="note">Angemeldet als ${esc(me.email)}</p>`);break}
+    case 'backup':{if(!isAdmin())break;draft={bk:true};modal(bkSheet());bkHb();break}
+    case 'bkMake':bkMake();break;
+    case 'bkSave':bkSave();break;
+    case 'menu':{const np=members.filter(m=>m.role==='pending').length;modal(`${head('Menü')}<div class="menu">${myPid()?`<button class="btn wide" data-act="myProfile">Mein Spielerprofil</button>`:''}<button class="btn wide" data-act="club">Vereinsübersicht</button>${isAdmin()?`<button class="btn wide" data-act="members">Mitglieder & Teams${np?`<span class="newb">${np} neu</span>`:''}</button><button class="btn ghost wide" data-act="backup">Sicherung & Wecker${bkDue()?'<span class="newb">fällig</span>':''}</button>`:''}${canEdit()?'<button class="btn ghost wide" data-act="editTeam">Team umbenennen</button>':''}<button class="btn ghost wide" data-act="secToggle">Sektoren ${secOn()?'ausblenden':'einblenden'}</button><button class="btn ghost wide" data-act="logout">Abmelden</button></div><p class="note">Angemeldet als ${esc(me.email)}</p>`);break}
     case 'kader':V.kader=!V.kader;render();break;
     case 'club':$('#modal').hidden=true;$('#modal').innerHTML='';V.v='club';render();scrollTo(0,0);break;
     case 'cseason':V.cseason=d.s;render();break;
