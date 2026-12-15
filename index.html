@@ -215,7 +215,9 @@ select.in{appearance:auto}
 table.club td:first-child{white-space:nowrap}table.club td:nth-child(3),table.club th:nth-child(3){text-align:left}table.club td:nth-child(3){white-space:normal;min-width:5em}
 #vidbox{position:sticky;top:0;z-index:8;background:#000;max-width:620px;margin:0 auto}
 .vwrap{position:relative;aspect-ratio:16/9;max-height:42vh;margin:0 auto}.vwrap iframe,#ytp{position:absolute;inset:0;width:100%;height:100%;border:0}
-.vctl{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#17181a;flex-wrap:wrap}.vctl button{min-height:38px;min-width:40px;padding:0 8px;border-radius:9px;border:1px solid #3a3e43;background:#25272a;color:#fff;font:600 14px Barlow,sans-serif}
+.vctl{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#17181a;flex-wrap:wrap}
+.vrates{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#17181a;border-top:1px solid #2d3034;flex-wrap:wrap}.vrates[hidden]{display:none}.vrates span{color:#a0a7ac;font-size:13px;margin-right:2px}.vrates button{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid #3a3e43;background:#25272a;color:#fff;font:600 14px Barlow,sans-serif;cursor:pointer}.vrates button.on{background:var(--teal);border-color:var(--teal);color:#17181a}
+#vrateb{min-width:46px}.vctl button{min-height:38px;min-width:40px;padding:0 8px;border-radius:9px;border:1px solid #3a3e43;background:#25272a;color:#fff;font:600 14px Barlow,sans-serif}
 .vctl #vtime{color:var(--teal);font:700 18px 'Barlow Condensed',sans-serif;min-width:3.5em;text-align:center}.vctl .vh{margin-left:auto}
 .vgrip{display:none;align-items:center;justify-content:space-between;gap:8px;padding:0 6px 0 10px;height:34px;background:#2d3034;color:#cfd3d6;font:600 13px Barlow,sans-serif;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .vgrip button{min-height:30px;min-width:36px;border-radius:8px;border:1px solid #3a3e43;background:#25272a;color:#fff;font:600 13px Barlow,sans-serif}
@@ -317,7 +319,7 @@ body.hasnav .fab{bottom:calc(108px + env(safe-area-inset-bottom))}body.hasnav .t
 </style>
 </head>
 <body>
-<div id="vidbox" hidden><div class="vgrip" id="vgrip"><span>⠿ Video verschieben</span><button data-act="vsize" aria-label="Grösse ändern">↔ Grösse</button></div><div class="vwrap"><div id="ytp"></div></div><div class="vctl"><button data-act="vskip" data-d="-10" aria-label="10 Sekunden zurück">−10s</button><button data-act="vskip" data-d="-3" aria-label="3 Sekunden zurück">−3s</button><button data-act="vplay" aria-label="Abspielen oder pausieren">⏯</button><button data-act="vskip" data-d="3" aria-label="3 Sekunden vor">+3s</button><button data-act="vskip" data-d="10" aria-label="10 Sekunden vor">+10s</button><span id="vtime">0:00</span><button data-act="vmode" class="vh" id="vmodeb" aria-label="Video als verschiebbares Fenster">⧉</button><button data-act="vfull" id="vfullb" aria-label="Vollbild">⛶</button><button data-act="vhide" aria-label="Video ausblenden">✕</button></div></div>
+<div id="vidbox" hidden><div class="vgrip" id="vgrip"><span>⠿ Video verschieben</span><button data-act="vsize" aria-label="Grösse ändern">↔ Grösse</button></div><div class="vwrap"><div id="ytp"></div></div><div class="vctl"><button data-act="vskip" data-d="-10" aria-label="10 Sekunden zurück">−10s</button><button data-act="vskip" data-d="-3" aria-label="3 Sekunden zurück">−3s</button><button data-act="vplay" aria-label="Abspielen oder pausieren">⏯</button><button data-act="vskip" data-d="3" aria-label="3 Sekunden vor">+3s</button><button data-act="vskip" data-d="10" aria-label="10 Sekunden vor">+10s</button><span id="vtime">0:00</span><button data-act="vrateMenu" id="vrateb" aria-label="Geschwindigkeit" aria-expanded="false">1×</button><button data-act="vmode" class="vh" id="vmodeb" aria-label="Video als verschiebbares Fenster">⧉</button><button data-act="vfull" id="vfullb" aria-label="Vollbild">⛶</button><button data-act="vhide" aria-label="Video ausblenden">✕</button></div><div class="vrates" id="vrates" hidden><span>Tempo</span><button data-act="vrate" data-v="0.25">0,25×</button><button data-act="vrate" data-v="0.5">0,5×</button><button data-act="vrate" data-v="0.75">0,75×</button><button data-act="vrate" data-v="1">1×</button><button data-act="vrate" data-v="1.5">1,5×</button><button data-act="vrate" data-v="2">2×</button></div></div>
 <div id="app"></div><nav id="bnav" hidden aria-label="Hauptnavigation"></nav>
 <div id="modal" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -1269,7 +1271,7 @@ function syncVideo(){const box=$('#vidbox');if(!box)return;const g=vidGame();
   if(!g||V.vidOff===g.id){vposSave();if(vFull)setFull(false);box.hidden=true;try{YT_P&&YT_P.pauseVideo&&YT_P.pauseVideo()}catch(e){}return}
   box.hidden=false;applyVwin();const key=g.id+':'+g.yt;if(ytFor===key)return;vposSave();ytFor=key;const startAt=vposGet(key);if(startAt&&ytWant==null)toast('Video geht weiter bei '+fmtT(startAt));
   ytLoad().then(()=>{if(YT_P&&ytReady){YT_P.cueVideoById({videoId:g.yt,startSeconds:startAt});if(ytWant!=null){const w=ytWant;ytWant=null;setTimeout(()=>seek(w),400)}return}
-    if(YT_P)return;YT_P=new YT.Player('ytp',{videoId:g.yt,playerVars:{rel:0,playsinline:1,modestbranding:1,fs:0,start:startAt},events:{onReady:()=>{ytReady=true;if(ytWant!=null){const w=ytWant;ytWant=null;seek(w)}},onError:()=>toast('Video nicht verfügbar – ist es «Nicht gelistet» statt «Privat»?')}})});
+    if(YT_P)return;YT_P=new YT.Player('ytp',{videoId:g.yt,playerVars:{rel:0,playsinline:1,modestbranding:1,fs:0,start:startAt},events:{onStateChange:ev=>{if(ev&&ev.data===1)applyRate()},onReady:()=>{ytReady=true;applyRate();if(ytWant!=null){const w=ytWant;ytWant=null;seek(w)}},onError:()=>toast('Video nicht verfügbar – ist es «Nicht gelistet» statt «Privat»?')}})});
   if(!ytTick)ytTick=setInterval(()=>{const el=$('#vtime');if(el&&ytReady&&!$('#vidbox').hidden)try{el.textContent=fmtT(YT_P.getCurrentTime())}catch(e){}vposSave()},500)}
 /* Video-Fenster: angedockt / schwebend / Vollbild */
 const VSZ=[240,340,480];let VW=(()=>{try{return Object.assign({mode:'dock',x:null,y:null,s:1},JSON.parse(localStorage.getItem('uhVidWin')||'{}'))}catch(e){return {mode:'dock',x:null,y:null,s:1}}})();
@@ -1298,6 +1300,9 @@ addEventListener('resize',()=>vClamp());
 let VOFF=(()=>{try{const v=localStorage.getItem('uhVorlauf');return v==null?5:Math.max(0,+v||0)}catch(e){return 5}})();const VOFFS=[0,3,5,8,10,15];
 let vtMark=null;/* Videozeit beim Öffnen eines Erfassungsfensters */
 function vtNow(g){const t=ytTimeFor(g);return t==null?null:Math.max(0,t-VOFF)}
+let VRATE=(()=>{try{const v=+localStorage.getItem('uhVRate');return [0.25,0.5,0.75,1,1.5,2].includes(v)?v:1}catch(e){return 1}})();
+function applyRate(){const b=$('#vrateb');if(b)b.textContent=String(VRATE).replace('.',',')+'×';document.querySelectorAll('#vrates [data-act=vrate]').forEach(x=>x.classList.toggle('on',+x.dataset.v===VRATE));
+  if(!ytReady||!YT_P)return;try{if(YT_P.getPlaybackRate&&YT_P.getPlaybackRate()!==VRATE)YT_P.setPlaybackRate(VRATE)}catch(e){}}
 function ytTimeFor(g){if(!ytReady||!YT_P||!g||!ytFor.startsWith(g.id+':')||$('#vidbox').hidden)return null;try{return Math.floor(YT_P.getCurrentTime())}catch(e){return null}}
 function seek(t){const g=vidGame();if(!g)return;if(V.vidOff===g.id){V.vidOff=null;syncVideo()}
   if(!ytReady||!ytFor.startsWith(g.id+':')){ytWant=t;syncVideo();return}
@@ -1713,6 +1718,8 @@ function act(a,d,el){if(a&&a.startsWith('ep')&&epAct(a,d,el))return;if(a&&a.star
     case 'vmode':if(vFull)setFull(false);VW.mode=VW.mode==='float'?'dock':'float';vwSave();applyVwin();break;
     case 'vsize':VW.s=(VW.s+1)%VSZ.length;vwSave();vClamp();break;
     case 'vfull':setFull(!vFull);break;
+    case 'vrateMenu':{const r=$('#vrates');if(r){r.hidden=!r.hidden;el.setAttribute('aria-expanded',String(!r.hidden));applyRate()}break}
+    case 'vrate':{VRATE=+d.v||1;try{localStorage.setItem('uhVRate',VRATE)}catch(e){}applyRate();const r=$('#vrates');if(r)r.hidden=true;toast(VRATE===1?'Normale Geschwindigkeit':'Geschwindigkeit '+String(VRATE).replace('.',',')+'×');break}
     case 'subSheet':draft={kind:'sub',inP:null,outP:null,from:d.m==='late'?(PER.includes(g.period)&&g.period!=='1'?g.period:'2'):'now'};subSheet();break;
     case 'saveSub':{const D=draft;if(!D.inP||!D.outP||D.inP===D.outP){$('#serr').textContent='Bitte beide Spieler wählen.';break}
       if(D.from==='now'){const sl=g.lineup.slots;if(!Object.values(sl).includes(D.outP)){$('#serr').textContent='Wer rausgeht, muss in einem Block eingeteilt sein. Sonst teile den neuen Spieler einfach in den Blöcken ein.';break}
