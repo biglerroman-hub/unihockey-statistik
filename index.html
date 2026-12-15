@@ -511,7 +511,7 @@ function subscribe(){
 async function loadProfile(){
   const {data:{user}}=await sb.auth.getUser();if(!user){me=null;return}
   const {data,error}=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
-  me=data?{id:user.id,email:user.email,first:data.first,last:data.last,role:data.role,player_id:data.player_id||null}:{id:user.id,email:user.email,first:'',last:'',role:error?'error':'pending'};
+  me=data?{id:user.id,email:user.email,first:data.first,last:data.last,role:data.role,player_id:data.player_id||null,coach_teams:Array.isArray(data.coach_teams)?data.coach_teams:[]}:{id:user.id,email:user.email,first:'',last:'',role:error?'error':'pending'};
 }
 async function startSession(){
   await loadProfile();
@@ -652,7 +652,7 @@ async function phFetch(){if(phBusy||!phNeed.size||!sb||!me)return;phBusy=true;co
     for(const k in PH)if(PH[k].exp<now)delete PH[k];try{localStorage.setItem('uhPh',JSON.stringify(PH))}catch(e){}}catch(e){}
   phBusy=false;render()}
 const initials=p=>(((p.first||'')[0]||'')+((p.last||'')[0]||'')).toUpperCase()||'?';
-function av(pid,sz=30,big){const p=pl(pid),u=pid?phUrl(pid,!big):null;return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:esc(initials(p))}</span>`}
+function av(pid,sz=30,big){if(isCoachId(pid)){const n=coachName(pid).split(' ');return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px;background:#25272a;color:var(--teal)">${esc(initials({first:n[0]||'',last:n[1]||''}))}</span>`}const p=pl(pid),u=pid?phUrl(pid,!big):null;return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:esc(initials(p))}</span>`}
 const canPhoto=pid=>!!pid&&!!S.club[pid]&&(isAdmin()||Object.values(acc).includes('edit')||myPid()===pid);
 async function resizeTo(file,n,q){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
   const w=img.naturalWidth,h=img.naturalHeight,m=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.imageSmoothingQuality='high';
@@ -744,8 +744,15 @@ const epIco={plus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" s
   map:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
   pin:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 17v5M5 9l2-6h10l2 6-3 3v5H8v-5z"/></svg>'};
 const placeOf=v=>{const t=String(v||''),m=t.match(/https?:\/\/\S+/),url=m?m[0]:'',name=t.replace(url,'').replace(/\s+/g,' ').trim();return{name:name||(url?'Karte':''),url,link:url&&/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.[a-z.]+)/i.test(url)?url:(name?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name):'')}};
-const pName=id=>{const p=pl(id);return `${p.nr&&p.nr!=='?'&&p.nr!=='–'&&p.nr!=='-'?`<span class="mut">#${esc(p.nr)}</span> `:''}${esc(p.first)} ${esc(p.last)}`};
+const pName=id=>{if(isCoachId(id))return `${esc(coachName(id))} <span class="mut" style="font-size:12px">Trainer</span>`;const p=pl(id);return `${p.nr&&p.nr!=='?'&&p.nr!=='–'&&p.nr!=='-'?`<span class="mut">#${esc(p.nr)}</span> `:''}${esc(p.first)} ${esc(p.last)}`};
 
+/* Trainer in EmmePlus: ID «u:<konto>» */
+const isCoachId=id=>typeof id==='string'&&id.startsWith('u:');
+function epCoaches(){const t=cur;if(!t)return [];if(COACH[t]===undefined){COACH[t]=null;sb&&sb.rpc('team_coaches',{p_team:t}).then(({data,error})=>{COACH[t]=error?[]:(data||[]);if(V.v==='ep'||V.v==='hub')render()})}return (COACH[t]||[]).map(c=>({id:'u:'+c.id,first:c.first||'',last:c.last||''}))}
+const coachName=id=>{const c=epCoaches().find(x=>x.id===id);return c?`${c.first} ${c.last}`.trim():'Trainer'};
+const myCoachId=()=>me&&cur&&(me.coach_teams||[]).includes(cur)?'u:'+me.id:null;
+function epMe(){const mp=myPid();if(mp&&epRoster().some(p=>p.id===mp))return mp;return myCoachId()}
+function epCoachCnt(e){const c={yes:0,maybe:0,no:0,open:0};epCoaches().forEach(x=>{const s=epSt(e,x.id);c[s?s.status:'open']++});return c}
 function epView(){
   if(EP.team!==cur){EP={...EP,team:cur,ok:false,err:null};epLoad()}
   epSub();const tab=V.ept||'termine',e=V.epe?EP.ev.find(x=>x.id===V.epe):null;
@@ -760,8 +767,8 @@ function epView(){
   <main class="wrap">${body}<div class="pad"></div></main>`}
 
 /* ---- Termine ---- */
-function epCard(e){const d=epD(e),k=EPK[e.kind]||EPK.event,c=epCnt(e),mp=myPid(),inR=mp&&epRoster().some(p=>p.id===mp),s=inR?epSt(e,mp):null;
-  return `<div class="epcard"><button class="epmain" data-act="epOpen" data-id="${esc(e.id)}"><span class="eptag" style="background:${k[1]};color:${k[2]}">${k[0]}</span><span class="epinfo"><b>${esc(e.title||k[3])}</b><span>${hm(d)}${e.ends?'–'+hm(new Date(e.ends)):''}${e.place?' · '+esc(placeOf(e.place).name):''}</span><span class="epcnt"><b>${c.yes} dabei</b> · ${c.no} abgesagt · ${c.maybe?c.maybe+' unsicher · ':''}${c.open} offen</span></span></button>
+function epCard(e){const d=epD(e),k=EPK[e.kind]||EPK.event,c=epCnt(e),mp=epMe(),inR=!!mp,s=inR?epSt(e,mp):null,cc=epCoaches().length?epCoachCnt(e):null;
+  return `<div class="epcard"><button class="epmain" data-act="epOpen" data-id="${esc(e.id)}"><span class="eptag" style="background:${k[1]};color:${k[2]}">${k[0]}</span><span class="epinfo"><b>${esc(e.title||k[3])}</b><span>${hm(d)}${e.ends?'–'+hm(new Date(e.ends)):''}${e.place?' · '+esc(placeOf(e.place).name):''}</span><span class="epcnt"><b>${c.yes} dabei</b> · ${c.no} abgesagt · ${c.maybe?c.maybe+' unsicher · ':''}${c.open} offen${cc?` · Trainer ${cc.yes}/${epCoaches().length}`:''}</span></span></button>
   ${inR&&d>new Date(Date.now()-3*36e5)?`<div class="eprs"><button class="${s&&s.status==='yes'?'y':''}" data-act="epRs" data-e="${esc(e.id)}" data-s="yes">Zusagen</button><button class="${s&&s.status==='no'?'n':''}" data-act="epRs" data-e="${esc(e.id)}" data-s="no">Absagen${s&&s.auto?' (abwesend)':''}</button></div>`:''}</div>`}
 function epTermine(){const f=V.epf||'all',past=!!V.epp,now=Date.now()-3*36e5;
   const mp=myPid(),fkE=(EP.fkev||[]).filter(e=>e.kind==='training'||fkRs(e.id,mp)).map(e=>({...e,_fk:1}));
@@ -771,7 +778,7 @@ function epTermine(){const f=V.epf||'all',past=!!V.epp,now=Date.now()-3*36e5;
   <div class="chips">${[['all','Alle'],['game','Spiele'],['training','Trainings'],['event','Events']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-act="epF" data-v="${k}">${l}</button>`).join('')}</div></section>
   <section>${list||`<div class="empty">${past?'Noch keine vergangenen Termine.':epEd()?'Noch keine Termine. Tippe oben auf + um einen Termin oder eine Trainingsserie zu erfassen.':'Noch keine Termine.'}</div>`}</section>`}
 
-function epEvent(e){const d=epD(e),k=EPK[e.kind]||EPK.event,c=epCnt(e),mp=myPid(),inR=mp&&epRoster().some(p=>p.id===mp),s=inR?epSt(e,mp):null,ed=epEd();
+function epEvent(e){const d=epD(e),k=EPK[e.kind]||EPK.event,c=epCnt(e),mp=epMe(),inR=!!mp,s=inR?epSt(e,mp):null,ed=epEd(),co=epCoaches();
   const grp={yes:[],maybe:[],no:[],open:[]};epRoster().forEach(p=>{const st=epSt(e,p.id);grp[st?st.status:'open'].push([p,st])});
   const row=([p,st])=>`<${ed?'button':'div'} class="eprow"${ed?` data-act="epRsFor" data-e="${esc(e.id)}" data-p="${esc(p.id)}"`:''}>${av(p.id,32)}<span class="nm">${pName(p.id)}${st&&st.reason?`<small>${st.auto?'Abwesend: ':'Grund: '}${esc(st.reason)}</small>`:''}</span><span class="mut" style="font-size:13px">${esc(p.pos||'')}</span></${ed?'button':'div'}>`;
   const lst=(k2,l)=>grp[k2].length?`<div class="eplab">${l} <span class="mut">${grp[k2].length}</span></div>${grp[k2].map(row).join('')}`:'';
@@ -781,8 +788,9 @@ function epEvent(e){const d=epD(e),k=EPK[e.kind]||EPK.event,c=epCnt(e),mp=myPid(
   <div class="epgrid"><div><small>Datum</small><b>${esc(dayShort(d))} · ${hm(d)}${e.ends?'–'+hm(new Date(e.ends)):''}</b></div><div><small>Treffpunkt</small><b>${esc(e.meet||'–')}</b></div>
   ${e.place?(()=>{const P=placeOf(e.place);return `<a class="span2 epmap" href="${esc(P.link)}" target="_blank" rel="noopener"><small>Ort · in Google Maps öffnen</small><b>${esc(P.name)}</b><span class="go">${epIco.map}</span></a>`})():''}${e.note?`<div class="span2"><small>Info</small><b style="font-weight:500">${esc(e.note)}</b></div>`:''}</div></div></header>
   <main class="wrap">
-  ${inR?`<section><div class="epans"><b>Deine Antwort</b><div class="eprs big">${[['yes','Zusagen','y'],['maybe','Unsicher','m'],['no','Absagen','n']].map(([v,l,cl])=>`<button class="${s&&s.status===v?cl:''}" data-act="epRs" data-e="${esc(e.id)}" data-s="${v}">${s&&s.status===v?(v==='yes'?'Zugesagt':v==='no'?'Abgesagt':'Unsicher'):l}</button>`).join('')}</div>${s&&s.auto?`<small>Automatisch abgesagt wegen Abwesenheit (${esc(s.reason)}). Du kannst trotzdem zusagen.</small>`:''}${e.kind==='game'?'<small>Zusagen kommen aufs Matchblatt der Statistik.</small>':''}</div></section>`:''}
+  ${inR?`<section><div class="epans"><b>Deine Antwort</b><div class="eprs big">${[['yes','Zusagen','y'],['maybe','Unsicher','m'],['no','Absagen','n']].map(([v,l,cl])=>`<button class="${s&&s.status===v?cl:''}" data-act="epRs" data-e="${esc(e.id)}" data-s="${v}">${s&&s.status===v?(v==='yes'?'Zugesagt':v==='no'?'Abgesagt':'Unsicher'):l}</button>`).join('')}</div>${isCoachId(mp)?'<small>Du meldest dich als Trainer an oder ab.</small>':''}${s&&s.auto?`<small>Automatisch abgesagt wegen Abwesenheit (${esc(s.reason)}). Du kannst trotzdem zusagen.</small>`:''}${e.kind==='game'?'<small>Zusagen kommen aufs Matchblatt der Statistik.</small>':''}</div></section>`:''}
   <section><div class="epstat"><div><b style="color:var(--posc)">${c.yes}</b><small>Zusagen</small></div><div><b style="color:#b26b00">${c.maybe}</b><small>Unsicher</small></div><div><b style="color:var(--neg)">${c.no}</b><small>Absagen</small></div><div><b>${c.open}</b><small>Offen</small></div></div>
+  ${co.length?`<div class="eplab">Trainer</div>${co.map(x=>{const st=epSt(e,x.id),sl=st?{yes:['dabei','var(--posc)'],maybe:['unsicher','#b26b00'],no:['abgemeldet','var(--neg)']}[st.status]:['offen','var(--mut)'];return `<${ed?'button':'div'} class="eprow"${ed?` data-act="epRsFor" data-e="${esc(e.id)}" data-p="${esc(x.id)}"`:''}>${av(x.id,32)}<span class="nm">${esc(`${x.first} ${x.last}`.trim())}${st&&st.reason?`<small>${st.auto?'Abwesend: ':'Grund: '}${esc(st.reason)}</small>`:''}</span><b style="font-size:13px;color:${sl[1]}">${sl[0]}</b></${ed?'button':'div'}>`}).join('')}`:''}
   ${lst('yes','Zusagen')}${lst('maybe','Unsicher')}${lst('no','Absagen')}${lst('open','Noch offen')}
   ${ed?`<p class="note" style="margin-top:8px">Tippe auf einen Spieler, um seine Antwort zu setzen.</p>`:''}
   <div class="epacts">${ed&&c.open?`<button class="btn red wide" data-act="epRemind" data-id="${esc(e.id)}">Erinnerung an ${c.open} Offene im Chat senden</button>`:''}
@@ -857,11 +865,11 @@ function epKasse(){const ed=epEd(),mp=myPid(),sum=EP.sum||{balance:0,open:0},due
   <div class="eplab">Strafenkatalog</div>${cat.length?cat.map(x=>`<div class="eprow"><span class="nm">${esc(x.label)}</span><b>CHF ${chf(x.amount)}</b></div>`).join(''):'<p class="note">Noch kein Strafenkatalog.</p>'}${ed?`<button class="btn ghost wide" style="margin-top:10px" data-act="epCat">Strafenkatalog bearbeiten</button>`:''}</section>`}
 
 /* ---- Abwesenheit ---- */
-function epAbw(){const mp=myPid(),ed=epEd(),ro=epRoster(),ids=new Set(ro.map(p=>p.id)),td=today();
+function epAbw(){const mp=epMe()||myPid(),ed=epEd(),ro=epRoster(),ids=new Set([...ro.map(p=>p.id),...epCoaches().map(c=>c.id)]),td=today();
   const mine=EP.abs.filter(a=>a.player_id===mp&&a.to_d>=td).sort((a,b)=>a.from_d.localeCompare(b.from_d));
   const team=EP.abs.filter(a=>ids.has(a.player_id)&&a.to_d>=td).sort((a,b)=>a.from_d.localeCompare(b.from_d));
   const col={Verletzt:'var(--neg)',Krank:'var(--neg)',Ferien:'#b26b00'};
-  return `<section>${mp||ed?`<button class="btn red wide" data-act="epAbsNew">Abwesenheit melden</button>`:'<p class="note">Um eine Abwesenheit zu melden, muss dein Konto mit deinem Spielerprofil verknüpft sein.</p>'}
+  return `<section>${mp||ed||myCoachId()?`<button class="btn red wide" data-act="epAbsNew">Abwesenheit melden</button>`:'<p class="note">Um eine Abwesenheit zu melden, muss dein Konto mit deinem Spielerprofil verknüpft sein.</p>'}
   ${mine.length?`<div class="eplab">Meine Abwesenheiten</div>${mine.map(a=>`<div class="eprow"><span class="nm"><b>${esc(a.kind)}</b><small>${fmtDate(a.from_d)} – ${fmtDate(a.to_d)}${a.note?' · '+esc(a.note):''}</small></span><button class="btn ghost sm" data-act="epAbsDel" data-id="${esc(a.id)}">Löschen</button></div>`).join('')}`:''}
   <div class="eplab">${esc(S.team.name)} · abwesend</div>${team.map(a=>`<div class="eprow">${av(a.player_id,30)}<span class="nm">${pName(a.player_id)}${a.note&&(ed||a.player_id===mp)?`<small>${esc(a.note)}</small>`:''}</span><span style="text-align:right;font-weight:600;color:${col[a.kind]||'var(--mut)'}">${esc(a.kind)}<small style="display:block;font-weight:500;color:var(--mut)">${fmtDate(a.from_d)} – ${fmtDate(a.to_d)}</small></span>${ed&&a.player_id!==mp?`<button class="btn ghost sm" data-act="epAbsDel" data-id="${esc(a.id)}" aria-label="Löschen">×</button>`:''}</div>`).join('')||'<p class="note">Niemand abwesend.</p>'}
   <p class="note">In einer gemeldeten Abwesenheit sind alle Termine automatisch abgesagt.</p></section>`}
@@ -977,7 +985,7 @@ function fkAddSheet(){const D=draft,q=(D.q||'').toLowerCase().trim(),inn=D.m==='
 
 /* ---- Aktionen ---- */
 function epReasonSheet(eid,pid){draft={kind:'epR',eid,pid,reason:''};const s=EP.rs[eid+'|'+pid];
-  modal(`<form data-act="epSaveNo" novalidate>${head('Absagen')}<p class="note" style="margin:0 0 6px">${pid===myPid()?'Warum kannst du nicht?':'Absage für '+pName(pid)}</p><div class="chips">${EP_REASONS.map(r=>`<button type="button" class="chip" data-act="epPick" data-k="reason" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+  modal(`<form data-act="epSaveNo" novalidate>${head('Absagen')}<p class="note" style="margin:0 0 6px">${pid===myPid()||pid===myCoachId()?'Warum kannst du nicht?':'Absage für '+pName(pid)}</p><div class="chips">${EP_REASONS.map(r=>`<button type="button" class="chip" data-act="epPick" data-k="reason" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>
   <label class="f" style="margin-top:12px"><span>Bemerkung (freiwillig)</span><input class="in" name="txt" maxlength="120" value="${esc(s&&s.status==='no'&&s.reason&&!EP_REASONS.includes(s.reason)?s.reason:'')}"></label><div class="acts"><button class="btn red">Absage speichern</button></div></form>`)}
 function epSetRs(eid,pid,st,reason){const e=EP.ev.find(x=>x.id===eid);if(!e)return;const k=eid+'|'+pid,old=EP.rs[k];
   if(!st){delete EP.rs[k];render();return epW(sb.from('ep_rsvps').delete().eq('event_id',eid).eq('player_id',pid))}
@@ -1010,7 +1018,7 @@ function epAct(a,d,el){const g0=null;
       epW(sb.from('ep_events').insert(rows),rows.length>1?rows.length+' Termine erfasst':'Termin erfasst');return true}
     case 'epDelEv':{const id=d.id;modal(`${head('Termin löschen?')}<p>Der Termin wird mit allen Zu- und Absagen, Aufgaben und Fahrten gelöscht.</p><div class="acts"><button class="btn ghost" data-act="close">Abbrechen</button><button class="btn red" data-act="epDelEvOk" data-id="${esc(id)}">Löschen</button></div>`);return true}
     case 'epDelEvOk':closeModal();V.epe=null;epW(sb.from('ep_events').delete().eq('id',d.id),'Termin gelöscht');return true;
-    case 'epRs':{const mp=myPid();if(!mp)return true;const s=epSt(EP.ev.find(x=>x.id===d.e)||{starts:0,id:''},mp);if(d.s==='no'){epReasonSheet(d.e,mp);return true}
+    case 'epRs':{const mp=epMe();if(!mp)return true;const s=epSt(EP.ev.find(x=>x.id===d.e)||{starts:0,id:''},mp);if(d.s==='no'){epReasonSheet(d.e,mp);return true}
       epSetRs(d.e,mp,s&&s.status===d.s&&!s.auto?null:d.s,null);return true}
     case 'epRsFor':{if(!epEd())return true;const p=pl(d.p),s=EP.rs[d.e+'|'+d.p];draft={kind:'epRF',eid:d.e,pid:d.p};
       modal(`${head('Antwort setzen')}<p style="margin:0 0 10px"><b>${pName(d.p)}</b></p><div class="eprs big">${[['yes','Zusagen','y'],['maybe','Unsicher','m'],['no','Absagen','n']].map(([v,l,cl])=>`<button class="${s&&s.status===v?cl:''}" data-act="epRsSet" data-s="${v}">${l}</button>`).join('')}</div>${s?`<button class="btn ghost wide" style="margin-top:10px" data-act="epRsSet" data-s="">Antwort zurücksetzen</button>`:''}`);return true}
@@ -1066,8 +1074,8 @@ function epAct(a,d,el){const g0=null;
     case 'epCat':{const cat=Array.isArray(EP.cfg.catalog)?EP.cfg.catalog:[];modal(`<form data-act="epSaveCat" novalidate>${head('Strafenkatalog')}<p class="note" style="margin:0 0 8px">Eine Strafe pro Zeile: Bezeichnung; Betrag</p><textarea class="in" name="cat" rows="7" style="padding:10px 12px;min-height:170px">${esc(cat.map(x=>x.label+'; '+x.amount).join('\n'))}</textarea><div class="acts" style="margin-top:12px"><button class="btn red">Speichern</button></div></form>`);return true}
     case 'epSaveCat':{const fd=new FormData(el),cat=String(fd.get('cat')||'').split('\n').map(l=>{const m=l.split(';');const am=parseFloat(String(m[1]||'').replace(',','.'));return m[0].trim()&&am>0?{label:m[0].trim().slice(0,60),amount:Math.round(am*100)/100}:null}).filter(Boolean).slice(0,30);
       closeModal();epW(sb.from('ep_cfg').upsert({team_id:cur,data:{...EP.cfg,catalog:cat}}),'Strafenkatalog gespeichert');return true}
-    case 'epAbsNew':{const mp=myPid(),ed=epEd();draft={kind:'epAb',reason:'Ferien',player:mp};
-      modal(`<form data-act="epSaveAbs" novalidate>${head('Abwesenheit melden')}${ed?`<div class="lab" style="margin-top:4px">Spieler</div>${groupedChips(null,{act:'epPick',k:'player',sel:mp,unit:null}).replace(/data-act="epPick"/g,'type="button" data-act="epPick"')}`:''}
+    case 'epAbsNew':{const mp=epMe()||myPid(),ed=epEd();draft={kind:'epAb',reason:'Ferien',player:mp};
+      modal(`<form data-act="epSaveAbs" novalidate>${head('Abwesenheit melden')}${ed?`<div class="lab" style="margin-top:4px">Für wen?</div>${myCoachId()?`<div class="chips"><button type="button" class="chip ${mp===myCoachId()?'on':''}" data-act="epPick" data-k="player" data-v="${esc(myCoachId())}">Mich (Trainer)</button></div>`:''}${groupedChips(null,{act:'epPick',k:'player',sel:mp,unit:null}).replace(/data-act="epPick"/g,'type="button" data-act="epPick"')}`:''}
       <div class="lab"${ed?'':' style="margin-top:4px"'}>Grund</div><div class="chips">${['Ferien','Verletzt','Krank','Militär / Schule','Andere'].map(r=>`<button type="button" class="chip ${r==='Ferien'?'on':''}" data-act="epPick" data-k="reason" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>
       <div class="grid2" style="margin-top:12px"><label class="f"><span>Von</span><input class="in" type="date" name="from" value="${today()}"></label><label class="f"><span>Bis</span><input class="in" type="date" name="to" value="${today()}"></label></div>
       <label class="f"><span>Bemerkung (freiwillig)</span><input class="in" name="note" maxlength="120"></label><p class="note">Alle Termine in diesem Zeitraum werden automatisch abgesagt. Die Trainer sehen es sofort.</p><p class="err" id="ferr"></p><div class="acts"><button class="btn red">Abwesenheit speichern</button></div></form>`);return true}
