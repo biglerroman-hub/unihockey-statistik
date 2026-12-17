@@ -1,0 +1,188 @@
+# Unihockey Emme – Spielplan von swiss unihockey holen
+# Holt einmal pro Tag die Meisterschaftsspiele aller Emme-Teams aus der öffentlichen
+# swiss unihockey Schnittstelle (Kalender pro Team) und speichert sie als spielplan.json
+# neben der App. Die App liest diese Datei. Es werden nur öffentliche Spieldaten gespeichert.
+
+name: Spielplan swiss unihockey
+
+on:
+  schedule:
+    - cron: '41 3 * * *'     # täglich ca. 4:41 Uhr Schweizer Zeit
+  workflow_dispatch:          # Knopf «Run workflow» zum Testen
+
+permissions:
+  contents: write
+
+env:
+  CLUB_NAME: 'Unihockey Emme'   # Vereinsname wie bei swiss unihockey
+  CLUB_ID: ''                   # optional: Vereins-ID, falls der Name nicht eindeutig gefunden wird
+
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Spielplan holen
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, hashlib, urllib.request, urllib.parse
+          from datetime import datetime, timezone, timedelta
+          from zoneinfo import ZoneInfo
+
+          API = 'https://api-v2.swissunihockey.ch/api'
+          ZH = ZoneInfo('Europe/Zurich')
+
+          def get(path, **params):
+              url = API + path + ('?' + urllib.parse.urlencode(params) if params else '')
+              req = urllib.request.Request(url, headers={'User-Agent': 'UnihockeyEmme-Statistikapp/1.0'})
+              with urllib.request.urlopen(req, timeout=40) as r:
+                  return r.read().decode('utf-8', 'replace')
+
+          def entries(obj, key):
+              """Sucht in einer Dropdown-Antwort alle Einträge mit set_in_context.<key>."""
+              out = []
+              def walk(o):
+                  if isinstance(o, dict):
+                      ctx = o.get('set_in_context')
+                      if isinstance(ctx, dict) and ctx.get(key) is not None:
+                          out.append((str(o.get('text', '')).strip(), ctx[key]))
+                      for v in o.values():
+                          walk(v)
+                  elif isinstance(o, list):
+                      for v in o:
+                          walk(v)
+              walk(obj)
+              seen, res = set(), []
+              for t, i in out:
+                  if i not in seen:
+                      seen.add(i); res.append((t, i))
+              return res
+
+          now = datetime.now(ZH)
+          season = now.year if now.month >= 5 else now.year - 1
+
+          # 1) Verein finden
+          club_id = os.environ.get('CLUB_ID', '').strip()
+          club_name = os.environ.get('CLUB_NAME', 'Unihockey Emme').strip()
+          if not club_id:
+              clubs = entries(json.loads(get('/clubs', season=season)), 'club_id')
+              norm = lambda s: re.sub(r'\s+', ' ', s.lower()).strip()
+              exact = [c for c in clubs if norm(c[0]) == norm(club_name)]
+              part = [c for c in clubs if norm(club_name) in norm(c[0])]
+              pick = exact or part
+              print('Gefundene Vereine:', pick[:5] if pick else '(keiner)')
+              if not pick:
+                  sys.exit('Verein «%s» nicht gefunden. Bitte CLUB_ID oben in der Datei eintragen.' % club_name)
+              club_name, club_id = pick[0]
+          print('Verein:', club_name, club_id, '· Saison', season)
+
+          # 2) Teams des Vereins
+          teams = entries(json.loads(get('/teams', mode='by_club', club_id=club_id, season=season)), 'team_id')
+          print('Teams:', teams)
+
+          # Name-Teil, an dem man «uns» im Spieltitel erkennt (z.B. «emme»)
+          generic = {'unihockey', 'uhc', 'uh', 'ufc', 'fc', 'club', 'floorball', 'verein', 'sc', 'ihc'}
+          keys = [w for w in re.findall(r'[a-zäöüé]+', club_name.lower()) if w not in generic] or [club_name.lower()]
+
+          def unesc(s):
+              return s.replace('\\n', '\n').replace('\\N', '\n').replace('\\,', ',').replace('\\;', ';').replace('\\\\', '\\').strip()
+
+          def when(prop, val):
+              tz = None
+              m = re.search(r'TZID=([^;:]+)', prop)
+              if m:
+                  try: tz = ZoneInfo(m.group(1))
+                  except Exception: tz = ZH
+              v = val.strip()
+              if re.fullmatch(r'\d{8}', v):
+                  d = datetime.strptime(v, '%Y%m%d').replace(tzinfo=ZH)
+              elif v.endswith('Z'):
+                  d = datetime.strptime(v[:15], '%Y%m%dT%H%M%S').replace(tzinfo=timezone.utc)
+              else:
+                  d = datetime.strptime(v[:15], '%Y%m%dT%H%M%S').replace(tzinfo=tz or ZH)
+              return d.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+          def parse_ics(txt):
+              lines = []
+              for raw in txt.replace('\r\n', '\n').replace('\r', '\n').split('\n'):
+                  if raw[:1] in (' ', '\t') and lines:
+                      lines[-1] += raw[1:]
+                  else:
+                      lines.append(raw)
+              evs, cur = [], None
+              for ln in lines:
+                  if ln == 'BEGIN:VEVENT':
+                      cur = {}
+                  elif ln == 'END:VEVENT':
+                      if cur is not None: evs.append(cur)
+                      cur = None
+                  elif cur is not None and ':' in ln:
+                      prop, val = ln.split(':', 1)
+                      name = prop.split(';', 1)[0].upper()
+                      cur[name] = (prop, val)
+              return evs
+
+          def ours(side):
+              s = side.lower()
+              return any(re.search(r'(?<![a-zäöüé])' + re.escape(k) + r'(?![a-zäöüé])', s) for k in keys)
+
+          out_teams = []
+          for tname, tid in teams:
+              try:
+                  ics = get('/calendars', team_id=tid)
+              except Exception as e:
+                  print('  Kalender fehlt für', tname, e); continue
+              games = []
+              for ev in parse_ics(ics):
+                  if 'DTSTART' not in ev: continue
+                  summ = unesc(ev.get('SUMMARY', ('', ''))[1])
+                  uid = unesc(ev.get('UID', ('', ''))[1]) or summ + ev['DTSTART'][1]
+                  url = unesc(ev.get('URL', ('', ''))[1])
+                  desc = unesc(ev.get('DESCRIPTION', ('', ''))[1])
+                  m = re.search(r'(?:game_id=|/game/|/games/|spiel/)(\d{4,})', url + ' ' + uid + ' ' + desc) or re.search(r'(\d{5,})', uid)
+                  gid = m.group(1) if m else hashlib.sha1(uid.encode()).hexdigest()[:12]
+                  body = summ.split(': ', 1)[1] if ': ' in summ and ' - ' in summ.split(': ', 1)[1] else summ
+                  sides = [s.strip() for s in re.split(r'\s+[-–]\s+', body, maxsplit=1)]
+                  home, opp = None, body
+                  if len(sides) == 2:
+                      a, b = ours(sides[0]), ours(sides[1])
+                      if a and not b: home, opp = True, sides[1]
+                      elif b and not a: home, opp = False, sides[0]
+                  g = {'id': gid, 'start': when(*ev['DTSTART']), 'title': summ, 'opp': opp, 'home': home,
+                       'place': unesc(ev.get('LOCATION', ('', ''))[1]), 'info': desc[:400], 'url': url}
+                  if 'DTEND' in ev:
+                      try: g['end'] = when(*ev['DTEND'])
+                      except Exception: pass
+                  games.append(g)
+              games.sort(key=lambda g: g['start'])
+              print('  %-40s %3d Spiele' % (tname, len(games)))
+              if games: print('     Beispiel:', games[0]['title'], '|', games[0]['start'], '|', games[0]['place'])
+              out_teams.append({'id': str(tid), 'name': tname, 'games': games})
+
+          data = {'source': 'swiss unihockey (api-v2.swissunihockey.ch, öffentlicher Team-Kalender)',
+                  'club': {'id': str(club_id), 'name': club_name}, 'season': season, 'teams': out_teams}
+          old = None
+          if os.path.exists('spielplan.json'):
+              try:
+                  old = json.load(open('spielplan.json', encoding='utf-8')); old.pop('updated', None)
+              except Exception: old = None
+          if old == data:
+              print('Keine Änderungen.')
+          else:
+              data['updated'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+              json.dump(data, open('spielplan.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+              print('spielplan.json aktualisiert.')
+          PY
+
+      - name: Speichern
+        run: |
+          if git status --porcelain spielplan.json | grep -q .; then
+            git config user.name "Spielplan-Bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add spielplan.json
+            git commit -m "Spielplan aktualisiert"
+            git push
+          else
+            echo "Nichts zu speichern."
+          fi
