@@ -148,6 +148,8 @@ svg.field{display:block;width:100%;height:auto;max-height:72vh;margin:0 auto}
 .chip.warn.on{background:var(--neg);border-color:var(--neg);color:#fff}
 .bkhint{display:flex;align-items:center;gap:10px;width:100%;margin:14px 0 0;padding:12px 14px;border-radius:14px;border:1.5px solid #f0a23b;background:#fdf1dc;color:#6b3f00;font:600 14px/1.3 inherit;text-align:left;cursor:pointer}.bkhint b{display:block;font-size:15px}.bkhint .ar{margin-left:auto;font-size:22px}
 .bkbox{border:1px solid var(--line,#e3e6e8);border-radius:14px;padding:12px 14px;margin:10px 0}.bkbox h4{margin:0 0 4px;font-size:15px}.bkbox p{margin:4px 0;font-size:14px}.bkwarn{color:#a4540b;font-weight:600}.bkok{color:#2e9e5b;font-weight:600}.bkcnt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.bkcnt span{background:#eef2f3;border-radius:999px;padding:3px 9px;font-size:12.5px}
+.suhrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line,#e3e6e8)}.suhrow:first-of-type{border-top:0}.suhrow input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#4fbaad}.suhrow b{display:block;font-size:15px}.suhrow small{display:block;color:var(--mut);font-size:13px;line-height:1.35}.suhrow .old{text-decoration:line-through;opacity:.7}
+.suhmap{display:grid;grid-template-columns:1fr 1.6fr;gap:8px 10px;align-items:center;margin:8px 0}.suhmap label{font-weight:600;font-size:14px}.suhmap select{width:100%;padding:9px 8px;border-radius:10px;border:1px solid var(--line,#d5dadd);font:inherit;font-size:14px;background:#fff}
 .newb{background:var(--neg);color:#fff;border-radius:999px;font:700 12px/1 Barlow,sans-serif;padding:3px 7px;margin-left:6px}
 .ro-note{background:var(--panel);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mut);margin-top:14px}
 .tsw{display:flex;gap:8px;overflow-x:auto;margin:14px -4px 0;padding:2px 4px 4px;scrollbar-width:none}.tsw::-webkit-scrollbar{display:none}
@@ -508,7 +510,7 @@ const SYNC={loading:'Lade Daten …',ok:'Synchronisiert – live auf allen Handy
 function setSync(s){sync=s;const el=$('#sync');if(el)el.textContent=s==='offline'&&pendN()?'Offline – auf dem Handy gespeichert, wird nachgeholt':SYNC[!canEdit()&&s==='ok'?'ro':s];netUI()}
 async function loadAll(){
   const [tm,t,g,pc,sc]=await Promise.all([sb.from('team_members').select('team_id,access').eq('user_id',me.id),sb.from('teams').select('id,name,sort,data'),sb.from('games').select('id,team_id,data'),sb.from('players').select('*'),sb.from('settings').select('key,value')]);
-  if(!sc.error){const r=(sc.data||[]).find(x=>x.key==='seasons');S.cfg=normCfg(r&&r.value);cfgOk=true;const b=(sc.data||[]).find(x=>x.key==='backup');BK=b&&b.value||null}
+  if(!sc.error){const r=(sc.data||[]).find(x=>x.key==='seasons');S.cfg=normCfg(r&&r.value);cfgOk=true;const b=(sc.data||[]).find(x=>x.key==='backup');BK=b&&b.value||null;const su=(sc.data||[]).find(x=>x.key==='suh');SUHMAP=su&&su.value&&su.value.map||{}}
   if(!pc.error){S.club={};for(const r of pc.data||[])S.club[r.id]=normClub(r);clubOk=true}
   if(tm.error||t.error||g.error){setSync('offline');return}
   acc={};for(const r of tm.data||[])acc[r.team_id]=r.access;
@@ -526,7 +528,7 @@ function subscribe(){
     .on('postgres_changes',{event:'*',schema:'public',table:'players'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id)return;if(m.eventType==='DELETE')delete S.club[id];else S.club[id]=normClub(m.new);saveLocal();render()})
     .on('postgres_changes',{event:'*',schema:'public',table:'teams'},m=>{const id=(m.new&&m.new.id)||(m.old&&m.old.id);if(!id||pend['t:'+id])return;
       if(m.eventType==='DELETE')delete S.teams[id];else S.teams[id]=normTeamRow(m.new);setCur(cur);saveLocal();render()})
-    .on('postgres_changes',{event:'*',schema:'public',table:'settings'},m=>{const r=m.new||{};if(r.key==='seasons'){S.cfg=normCfg(r.value);saveLocal();render()}if(r.key==='backup'){BK=r.value||null;render()}})
+    .on('postgres_changes',{event:'*',schema:'public',table:'settings'},m=>{const r=m.new||{};if(r.key==='seasons'){S.cfg=normCfg(r.value);saveLocal();render()}if(r.key==='backup'){BK=r.value||null;render()}if(r.key==='suh'){SUHMAP=r.value&&r.value.map||{};render()}})
     .subscribe();
 }
 async function loadProfile(){
@@ -561,7 +563,8 @@ async function boot(){
   addEventListener('online',()=>{sync=pendN()?'saving':'ok';netUI();flushAll();if(me&&MEMBER(me.role)){loadAll();if(isAdmin())loadMembers()}});
   addEventListener('offline',()=>setSync('offline'));
   sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){for(const k in pend){clearTimeout(pend[k].t);delete pend[k]}for(const k in delIds)delete delIds[k];OFFU=null;me=null;S={team:EMPTY_T(),teams:{},games:{},club:{},cfg:{seasons:[],active:null}};acc={};memAcc=[];members=[];cur=null;loaded=false;if(chan){sb.removeChannel(chan);chan=null}V={...V,v:'hub',auth:'login',fkplan:false,fkp:{},epe:null,pid:null,vpid:null,vback:false,gid:null,hs:null,cseason:null,season:null};render()}});
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&MEMBER(me.role)&&navigator.onLine!==false){flushAll();loadAll();if(isAdmin())loadMembers()}});
+  document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.suhmap!=null&&draft&&draft.suhm){draft.map[t.dataset.suhmap]=t.value||null}else if(t&&t.dataset&&t.dataset.suhpick!=null&&draft&&draft.suh){draft.sel[t.dataset.suhpick]=t.checked;renderSheet(suhSheet())}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&MEMBER(me.role)&&navigator.onLine!==false){flushAll();loadAll();if(isAdmin())loadMembers()}});
 }
 
 /* ---------- Spielfeld ---------- */
@@ -776,6 +779,60 @@ async function bkSave(){const d=draft;if(!d||!d.file)return;const f=d.file;let o
   const v={at:new Date().toISOString(),by:((me.first||'')+' '+(me.last||'')).trim()||me.email,size:f.size};
   const prev=BK;BK=v;d.saved=true;if(draft===d)renderSheet(bkSheet());render();
   const {error}=await sb.from('settings').upsert({key:'backup',value:v});if(error){BK=prev;toast('Datei gespeichert, Datum konnte nicht vermerkt werden');render()}}
+/* ================= Spielplan swiss unihockey ================= */
+let SUHMAP={},SUH=null,suhT=0;
+function suhUrls(){const u=[],m=location.hostname.match(/^([^.]+)\.github\.io$/i),repo=location.pathname.split('/').filter(Boolean)[0];
+  if(m&&repo&&!/\./.test(repo))for(const br of ['main','master'])u.push(`https://raw.githubusercontent.com/${m[1]}/${repo}/${br}/spielplan.json`);
+  u.push('spielplan.json');return u}
+async function suhLoad(force){if(SUH&&!force&&Date.now()-suhT<10*6e4)return SUH;
+  if(!SUH)try{SUH=JSON.parse(localStorage.getItem('uhSuh')||'null')}catch(e){}
+  for(const u of suhUrls()){try{const r=await fetch(u+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store'});if(!r.ok)continue;const d=await r.json();if(d&&Array.isArray(d.teams)){SUH=d;suhT=Date.now();try{localStorage.setItem('uhSuh',JSON.stringify(d))}catch(e){}break}}catch(e){}}
+  return SUH}
+const suhIgn=()=>{try{return new Set(JSON.parse(localStorage.getItem('uhSuhIgn')||'[]'))}catch(e){return new Set()}};
+const suhTeam=tid=>{const sid=SUHMAP[tid];return sid&&SUH&&SUH.teams.find(x=>String(x.id)===String(sid))||null};
+function suhRow(g,tid){const st=new Date(g.start),en=g.end?new Date(g.end):new Date(st.getTime()+2*36e5);const lg=String(g.info||'').split('\n')[0].trim();
+  return{id:'suh_'+tid+'_'+g.id,team_id:tid,kind:'game',title:g.home===false?'bei '+g.opp:g.home===true?'vs '+g.opp:(g.opp||g.title||'Spiel'),starts:st.toISOString(),ends:en>st?en.toISOString():null,place:g.place||null,meet:null,note:((lg&&lg.length<80?lg+' · ':'')+'aus dem swiss unihockey Spielplan').slice(0,300)}}
+function suhDiff(){const t=suhTeam(cur),out={neu:[],chg:[],team:t};if(!t)return out;const ig=suhIgn(),lim=Date.now()-6*36e5;
+  for(const g of t.games||[]){if(!g.start||Date.parse(g.start)<lim)continue;const row=suhRow(g,cur),ex=EP.ev.find(e=>e.id===row.id);
+    if(!ex){if(!ig.has(row.id))out.neu.push({row,g})}
+    else{const moved=Date.parse(ex.starts)!==Date.parse(row.starts),pl=row.place&&!String(ex.place||'').includes(row.place);if(moved||pl)out.chg.push({row,g,ex,moved,pl})}}
+  return out}
+function suhBanner(){if(!epEd()||!SUHMAP[cur]||!SUH)return'';const d=suhDiff(),n=d.neu.length,c=d.chg.length;if(!n&&!c)return'';
+  return `<button class="bkhint" data-act="epSuhOpen" style="margin:0 0 12px;border-color:#4fbaad;background:#e6f4f2;color:#155e56"><span><b>Spielplan swiss unihockey</b>${[n?n+(n===1?' neues Spiel':' neue Spiele'):'',c?c+(c===1?' Änderung':' Änderungen'):''].filter(Boolean).join(' · ')}</span><span class="ar">›</span></button>`}
+const suhWhen=iso=>{const d=new Date(iso);return isNaN(d)?'–':dayLong(d)+', '+pad2(d.getHours())+':'+pad2(d.getMinutes())};
+function suhSheet(){const df=suhDiff(),sel=(draft&&draft.sel)||{},n=Object.keys(sel).filter(k=>sel[k]&&[...df.neu,...df.chg].some(x=>x.row.id===k)).length;
+  const row=(x,chg)=>`<label class="suhrow"><input type="checkbox" data-suhpick="${esc(x.row.id)}" ${sel[x.row.id]?'checked':''}><span><b>${esc(x.row.title)}</b>
+    ${chg&&x.moved?`<small class="old">${esc(suhWhen(x.ex.starts))}</small>`:''}<small>${esc(suhWhen(x.row.starts))}</small>
+    ${chg&&x.pl&&x.ex.place?`<small class="old">${esc(placeOf(x.ex.place).name)}</small>`:''}${x.row.place?`<small>${esc(x.row.place)}</small>`:''}</span></label>`;
+  return `${head('Spielplan swiss unihockey')}
+    <p class="note" style="margin-top:0">${esc(df.team?df.team.name:'')}${SUH&&SUH.updated?' · Stand '+esc(fmtTs(SUH.updated)):''}</p>
+    ${df.neu.length?`<div class="bkbox"><h4>Neue Spiele</h4>${df.neu.map(x=>row(x,false)).join('')}</div>`:''}
+    ${df.chg.length?`<div class="bkbox"><h4>Geändert (Zeit oder Ort)</h4>${df.chg.map(x=>row(x,true)).join('')}</div>`:''}
+    ${!df.neu.length&&!df.chg.length?'<p>Alles ist auf dem neuesten Stand.</p>':''}
+    <p class="note">Neue Spiele werden als Termin «Spiel» in EmmePlus erfasst; Zu- und Absagen sind sofort möglich. Treffpunkt und Notizen kannst du danach selbst ergänzen – sie werden bei späteren Änderungen nicht überschrieben.</p>
+    <button class="btn red wide" data-act="epSuhGo" ${n?'':'disabled'}>${n?n+' übernehmen':'Nichts ausgewählt'}</button>
+    ${df.neu.some(x=>!sel[x.row.id])?'<button class="btn ghost wide" data-act="epSuhHide" style="margin-top:8px">Nicht ausgewählte ausblenden</button>':''}`}
+async function suhImport(){const d=draft;if(!d||!d.suh||!epEd())return;const df=suhDiff(),sel=d.sel;
+  const neu=df.neu.filter(x=>sel[x.row.id]).map(x=>x.row),chg=df.chg.filter(x=>sel[x.row.id]);if(!neu.length&&!chg.length)return;closeModal();
+  let ok=true;if(neu.length)ok=await epW(sb.from('ep_events').upsert(neu,{onConflict:'id',ignoreDuplicates:true}));
+  for(const x of chg){const r=await sb.from('ep_events').update({starts:x.row.starts,ends:x.row.ends,place:x.pl?x.row.place:x.ex.place}).eq('id',x.row.id);if(r.error)ok=false}
+  if(chg.length)epLoad();toast(ok?[neu.length?neu.length+(neu.length===1?' Spiel':' Spiele')+' übernommen':'',chg.length?chg.length+' aktualisiert':''].filter(Boolean).join(' · '):'Nicht alles konnte gespeichert werden')}
+function suhGuess(){const out={},st=(SUH&&SUH.teams)||[];const lvl=n=>/NLA|L-UPL|Unihockey Prime/i.test(n)?-2:/NLB/i.test(n)?-1:+((n.match(/(\d)\.\s*Liga/)||[])[1]||9);
+  const men=st.filter(t=>/herren/i.test(t.name)&&!/senior|plausch/i.test(t.name)).sort((a,b)=>lvl(a.name)-lvl(b.name)||a.name.localeCompare(b.name));
+  for(const t of teamList()){const u=(t.name.match(/U\s?(\d{2})/i)||[])[1];
+    if(u){const m=st.find(x=>new RegExp('U\\s?'+u+'(?!\\d)','i').test(x.name));if(m)out[t.id]=String(m.id);continue}
+    const h=t.name.match(/^Herren\s*(\d)/i);if(h&&men[+h[1]-1])out[t.id]=String(men[+h[1]-1].id)}
+  return out}
+function suhMapSheet(){const d=draft||{},st=(SUH&&SUH.teams)||[];
+  const status=!SUH?'<p class="bkwarn">Noch keine Spielplan-Datei gefunden. Zuerst den GitHub-Ablauf «Spielplan swiss unihockey» einrichten und einmal starten.</p>'
+    :`<p>Verein: <b>${esc(SUH.club&&SUH.club.name||'')}</b> · ${st.length} Teams · Stand ${esc(fmtTs(SUH.updated))}</p>`;
+  return `${head('Spielplan swiss unihockey')}<div class="bkbox"><h4>Zuordnung der Teams</h4>${status}
+    ${st.length?`<div class="suhmap">${teamList().map(t=>`<label for="sm_${esc(t.id)}">${esc(t.name)}</label><select id="sm_${esc(t.id)}" data-suhmap="${esc(t.id)}"><option value="">– nicht verknüpft –</option>${st.map(x=>`<option value="${esc(x.id)}" ${String(d.map[t.id]||'')===String(x.id)?'selected':''}>${esc(x.name)} (${(x.games||[]).length})</option>`).join('')}</select>`).join('')}</div>
+    <button class="btn ghost wide" data-act="suhAuto">Automatisch zuordnen</button>`:''}
+    <p class="note">Danach sehen die Trainer jedes Teams in EmmePlus unter «Termine» die neuen Meisterschaftsspiele und können sie mit einem Tipp übernehmen. Die Datei wird jeden Morgen automatisch aktualisiert.</p></div>
+    ${st.length?'<button class="btn red wide" data-act="suhMapSave">Speichern</button>':''}`}
+async function suhMapSave(){const d=draft;if(!d||!d.suhm||!isAdmin())return;const map={};for(const k in d.map)if(d.map[k])map[k]=String(d.map[k]);
+  const {error}=await sb.from('settings').upsert({key:'suh',value:{map}});if(error){toast('Speichern fehlgeschlagen');return}SUHMAP=map;closeModal();toast('Zuordnung gespeichert')}
 function hubView(){
   return `<header class="top"><div class="wrap"><div class="row"><div class="brand"><span class="crest"><img src="${LOGO_S}" alt="Unihockey Emme"></span><div><div class="kick">Unihockey Emme · Saison ${esc(actSeason())}</div><h1 class="tname">${esc(S.team.name||'Kein Team')}</h1></div></div></div>${coachLine(cur)}${teamList().length>1?`<div class="tsw" role="tablist" aria-label="Team wählen">${teamList().map(t=>`<button class="tchip ${t.id===cur?'on':''}" role="tab" aria-selected="${t.id===cur}" data-act="team" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('')}</div>`:''}</div></header>
   <main class="wrap"><section><div class="hub">
@@ -801,7 +858,7 @@ const myName=()=>`${me.first||''} ${me.last||''}`.trim()||me.email||'';
 function epAbs(pid,day){return EP.abs.find(a=>a.player_id===pid&&a.from_d<=day&&a.to_d>=day)||null}
 function epSt(e,pid){const r=EP.rs[e.id+'|'+pid];if(r)return r;const a=epAbs(pid,ymd(epD(e)));return a?{status:'no',reason:a.kind,auto:true}:null}
 function epCnt(e){const c={yes:0,maybe:0,no:0,open:0};epRoster().forEach(p=>{const s=epSt(e,p.id);c[s?s.status:'open']++});return c}
-async function epLoad(){const t=cur;if(!t||!sb)return;
+async function epLoad(){const t=cur;if(!t||!sb)return;if(epEd()&&SUHMAP[t])suhLoad().then(d=>{if(d&&V.v==='ep'&&cur===t&&!$('#modal').hidden===false)render()});
   const q=tb=>sb.from(tb).select('*').eq('team_id',t);
   try{const [ev,rs,ms,po,vo,ca,cf,ta,ri,ab,su]=await Promise.all([q('ep_events'),q('ep_rsvps'),sb.from('ep_messages').select('*').eq('team_id',t).order('id',{ascending:false}).limit(300),q('ep_posts'),q('ep_votes'),q('ep_cash'),q('ep_cfg'),q('ep_tasks'),q('ep_rides'),sb.from('ep_absences').select('*'),sb.rpc('ep_cash_summary',{p_team:t})]);
     if(ev.error){EP={...EP,team:t,ok:false,err:navigator.onLine===false||netErr(ev.error)?'Keine Internetverbindung – EmmePlus braucht Internet. Die Statistik-Erfassung geht auch offline.':ev.error.message||'Fehler'};if(V.v==='ep')render();return}
@@ -850,7 +907,7 @@ function epTermine(){const f=V.epf||'all',past=!!V.epp,now=Date.now()-3*36e5;
   const mp=myPid(),fkE=(EP.fkev||[]).filter(e=>e.kind==='training'||fkRs(e.id,mp)).map(e=>({...e,_fk:1}));
   let ev=[...EP.ev,...fkE].filter(e=>(f==='all'||e.kind===f)&&(past?epD(e)<now:epD(e)>=now)).sort((a,b)=>String(a.starts).localeCompare(String(b.starts)));if(past)ev=ev.slice().reverse().slice(0,40);else ev=ev.slice(0,60);
   let last='';const list=ev.map(e=>{const day=dayLong(epD(e)),h=day!==last?`<div class="epday">${esc(day)}</div>`:'';last=day;return h+(e._fk?fkCard(e):epCard(e))}).join('');
-  return `<section style="padding-bottom:0"><div class="side" style="margin-bottom:10px"><button class="${past?'':'on'}" data-act="epPast" data-v="0">Kommende</button><button class="${past?'on':''}" data-act="epPast" data-v="1">Vergangene</button></div>
+  return `<section style="padding-bottom:0">${past?'':suhBanner()}<div class="side" style="margin-bottom:10px"><button class="${past?'':'on'}" data-act="epPast" data-v="0">Kommende</button><button class="${past?'on':''}" data-act="epPast" data-v="1">Vergangene</button></div>
   <div class="chips">${[['all','Alle'],['game','Spiele'],['training','Trainings'],['event','Events']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-act="epF" data-v="${k}">${l}</button>`).join('')}</div></section>
   <section>${list||`<div class="empty">${past?'Noch keine vergangenen Termine.':epEd()?'Noch keine Termine. Tippe oben auf + um einen Termin oder eine Trainingsserie zu erfassen.':'Noch keine Termine.'}</div>`}</section>`}
 
@@ -1070,8 +1127,8 @@ function epSetRs(eid,pid,st,reason){const e=EP.ev.find(x=>x.id===eid);if(!e)retu
   if(!st){delete EP.rs[k];render();return epW(sb.from('ep_rsvps').delete().eq('event_id',eid).eq('player_id',pid))}
   EP.rs[k]={event_id:eid,team_id:e.team_id,player_id:pid,status:st,reason:reason||null};render();
   return epW(sb.from('ep_rsvps').upsert({event_id:eid,team_id:e.team_id,player_id:pid,status:st,reason:reason||null,updated_at:new Date().toISOString()}),st==='yes'?'Zugesagt':st==='no'?'Abgesagt':'Als unsicher gemeldet').then(ok=>{if(!ok&&old)EP.rs[k]=old})}
-function epStartGame(e){const date=ymd(epD(e)),opp=String(e.title||'Gegner').replace(/^\s*(vs\.?|gegen)\s*/i,'').trim()||'Gegner';
-  const g={id:'g'+uid(),team:cur,guests:[],nums:{},opp,date,season:seasonOf(date),home:true,oppBase:0,oppGoals:0,period:'1',status:'live',created:Date.now(),events:[],subs:[],sheet:null,pub:false};
+function epStartGame(e){const date=ymd(epD(e)),away=/^\s*(bei|@|auswärts)\s+/i.test(String(e.title||'')),opp=String(e.title||'Gegner').replace(/^\s*(vs\.?|gegen|bei|@|auswärts)\s+/i,'').trim()||'Gegner';
+  const g={id:'g'+uid(),team:cur,guests:[],nums:{},opp,date,season:seasonOf(date),home:!away,oppBase:0,oppGoals:0,period:'1',status:'live',created:Date.now(),events:[],subs:[],sheet:null,pub:false};
   const ll=lastLineup(),ids=new Set(S.team.players.map(p=>p.id));g.lineup=normLineup(ll?ll.lineup:null);for(const k in g.lineup.slots)if(!ids.has(g.lineup.slots[k]))delete g.lineup.slots[k];
   S.games[g.id]=g;return g}
 function epAct(a,d,el){const g0=null;
@@ -1086,6 +1143,9 @@ function epAct(a,d,el){const g0=null;
     case 'epPick':{if(!draft)return true;draft[d.k]=d.v;const sh=el.closest('.sheet')||document;sh.querySelectorAll('[data-act="epPick"][data-k="'+d.k+'"]').forEach(c=>c.classList.toggle('on',c===el));return true}
     case 'epMapFind':{const v=($('#epPlace')||{}).value||'';if(!v.trim()){toast('Zuerst Ort oder Adresse eingeben');return true}window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.trim()),'_blank','noopener');return true}
     case 'epNew':if(epEd())epEvForm(null);return true;
+    case 'epSuhOpen':{if(!epEd())return true;const df=suhDiff();draft={suh:true,sel:{}};for(const x of [...df.neu,...df.chg])draft.sel[x.row.id]=true;modal(suhSheet());return true}
+    case 'epSuhGo':suhImport();return true;
+    case 'epSuhHide':{if(!draft||!draft.suh)return true;const ig=suhIgn(),df=suhDiff();for(const x of df.neu)if(!draft.sel[x.row.id])ig.add(x.row.id);try{localStorage.setItem('uhSuhIgn',JSON.stringify([...ig]))}catch(e){}renderSheet(suhSheet());render();return true}
     case 'epEdit':{const e=EP.ev.find(x=>x.id===d.id);if(e&&epEd())epEvForm(e);return true}
     case 'epSaveEv':{if(!epEd())return true;const fd=new FormData(el),date=String(fd.get('date')||''),t1=String(fd.get('t1')||''),t2=String(fd.get('t2')||''),until=String(fd.get('until')||'');
       if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}/.test(t1)){$('#ferr').textContent='Bitte Datum und Beginn angeben.';return true}
@@ -1806,8 +1866,11 @@ function act(a,d,el){if(a&&a.startsWith('ep')&&epAct(a,d,el))return;if(a&&a.star
     case 'refreshMembers':loadMembers();break;
     case 'backup':{if(!isAdmin())break;draft={bk:true};modal(bkSheet());bkHb();break}
     case 'bkMake':bkMake();break;
+    case 'suhMap':{if(!isAdmin())break;draft={suhm:true,map:{...SUHMAP}};modal(suhMapSheet());suhLoad(true).then(()=>{if(draft&&draft.suhm)renderSheet(suhMapSheet())});break}
+    case 'suhAuto':{if(!draft||!draft.suhm)break;draft.map={...draft.map,...suhGuess()};renderSheet(suhMapSheet());break}
+    case 'suhMapSave':suhMapSave();break;
     case 'bkSave':bkSave();break;
-    case 'menu':{const np=members.filter(m=>m.role==='pending').length;modal(`${head('Menü')}<div class="menu">${myPid()?`<button class="btn wide" data-act="myProfile">Mein Spielerprofil</button>`:''}<button class="btn wide" data-act="club">Vereinsübersicht</button>${isAdmin()?`<button class="btn wide" data-act="members">Mitglieder & Teams${np?`<span class="newb">${np} neu</span>`:''}</button><button class="btn ghost wide" data-act="backup">Sicherung & Wecker${bkDue()?'<span class="newb">fällig</span>':''}</button>`:''}${canEdit()?'<button class="btn ghost wide" data-act="editTeam">Team umbenennen</button>':''}<button class="btn ghost wide" data-act="secToggle">Sektoren ${secOn()?'ausblenden':'einblenden'}</button><button class="btn ghost wide" data-act="logout">Abmelden</button></div><p class="note">Angemeldet als ${esc(me.email)}</p>`);break}
+    case 'menu':{const np=members.filter(m=>m.role==='pending').length;modal(`${head('Menü')}<div class="menu">${myPid()?`<button class="btn wide" data-act="myProfile">Mein Spielerprofil</button>`:''}<button class="btn wide" data-act="club">Vereinsübersicht</button>${isAdmin()?`<button class="btn wide" data-act="members">Mitglieder & Teams${np?`<span class="newb">${np} neu</span>`:''}</button><button class="btn ghost wide" data-act="backup">Sicherung & Wecker${bkDue()?'<span class="newb">fällig</span>':''}</button><button class="btn ghost wide" data-act="suhMap">Spielplan swiss unihockey</button>`:''}${canEdit()?'<button class="btn ghost wide" data-act="editTeam">Team umbenennen</button>':''}<button class="btn ghost wide" data-act="secToggle">Sektoren ${secOn()?'ausblenden':'einblenden'}</button><button class="btn ghost wide" data-act="logout">Abmelden</button></div><p class="note">Angemeldet als ${esc(me.email)}</p>`);break}
     case 'kader':V.kader=!V.kader;render();break;
     case 'club':$('#modal').hidden=true;$('#modal').innerHTML='';V.v='club';render();scrollTo(0,0);break;
     case 'cseason':V.cseason=d.s;render();break;
