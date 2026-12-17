@@ -1,6 +1,6 @@
 # Unihockey Emme – Spielplan von swiss unihockey holen
-# Holt einmal pro Tag die Meisterschaftsspiele aller Emme-Teams aus der öffentlichen
-# swiss unihockey Schnittstelle (Kalender pro Team) und speichert sie als spielplan.json
+# Holt einmal pro Tag die Meisterschaftsspiele aller Emme-Teams aus der freien, öffentlichen
+# swiss unihockey Schnittstelle (wc.swissunihockey.ch) und speichert sie als spielplan.json
 # neben der App. Die App liest diese Datei. Es werden nur öffentliche Spieldaten gespeichert.
 
 name: Spielplan swiss unihockey
@@ -26,18 +26,23 @@ jobs:
       - name: Spielplan holen
         run: |
           python3 - <<'PY'
-          import json, os, re, sys, hashlib, urllib.request, urllib.parse
+          import json, os, re, sys, hashlib, urllib.request, urllib.parse, urllib.error
           from datetime import datetime, timezone, timedelta
           from zoneinfo import ZoneInfo
 
-          API = 'https://api-v2.swissunihockey.ch/api'
+          API = os.environ.get('SUH_API', 'https://wc.swissunihockey.ch').rstrip('/')
           ZH = ZoneInfo('Europe/Zurich')
 
           def get(path, **params):
               url = API + path + ('?' + urllib.parse.urlencode(params) if params else '')
               req = urllib.request.Request(url, headers={'User-Agent': 'UnihockeyEmme-Statistikapp/1.0'})
-              with urllib.request.urlopen(req, timeout=40) as r:
-                  return r.read().decode('utf-8', 'replace')
+              try:
+                  with urllib.request.urlopen(req, timeout=40) as r:
+                      return r.read().decode('utf-8', 'replace')
+              except urllib.error.HTTPError as e:
+                  if path in ('/clubs', '/teams'):
+                      sys.exit('swiss unihockey antwortet mit Fehler %s auf %s. Bitte Screenshot an Claude schicken.' % (e.code, url))
+                  raise
 
           def entries(obj, key):
               """Sucht in einer Dropdown-Antwort alle Einträge mit set_in_context.<key>."""
@@ -127,12 +132,110 @@ jobs:
               s = side.lower()
               return any(re.search(r'(?<![a-zäöüé])' + re.escape(k) + r'(?![a-zäöüé])', s) for k in keys)
 
+          # --- Spielliste (JSON-Tabelle) lesen, falls kein Kalender verfügbar ist ---
+          def cell_txt(c):
+              t = c.get('text') if isinstance(c, dict) else c
+              if isinstance(t, list): return [str(x).strip() for x in t if x is not None and str(x).strip()]
+              return [str(t).strip()] if t not in (None, '') else []
+
+          def rel_day(s):
+              s = s.lower()
+              d0 = now.date()
+              if 'heute' in s: return d0
+              if 'morgen' in s: return d0 + timedelta(days=1)
+              if 'gestern' in s: return d0 - timedelta(days=1)
+              m = re.search(r'(\d{1,2})\.(\d{1,2})\.(\d{2,4})', s)
+              if m:
+                  y = int(m.group(3)); y = y + 2000 if y < 100 else y
+                  try: return datetime(y, int(m.group(2)), int(m.group(1))).date()
+                  except ValueError: return None
+              return None
+
+          shown = {'n': 0}
+          def table_games(tid, tname):
+              rows, seen_pages, params = [], set(), {'mode': 'team', 'team_id': tid, 'season': season}
+              heads = []
+              for step in range(12):
+                  key = json.dumps(params, sort_keys=True)
+                  if key in seen_pages: break
+                  seen_pages.add(key)
+                  d = json.loads(get('/games', **params)).get('data', {})
+                  heads = d.get('headers') or heads
+                  new = 0
+                  for reg in d.get('regions') or []:
+                      for r in reg.get('rows') or []:
+                          rows.append(r); new += 1
+                  if shown['n'] < 1:
+                      shown['n'] += 1
+                      print('     [Format] Spalten:', [(h.get('key'), h.get('text')) for h in heads if isinstance(h, dict)])
+                      if rows: print('     [Format] erste Zeile:', json.dumps(rows[0], ensure_ascii=False)[:700])
+                  nxt = ((d.get('slider') or {}).get('next') or {}).get('set_in_context')
+                  if not nxt or not new: break
+                  params = {**params, **nxt}
+              hk = [((h.get('key') or '') + ' ' + (h.get('text') or '')).lower() if isinstance(h, dict) else '' for h in heads]
+              def col(*names):
+                  for i, k in enumerate(hk):
+                      if any(n in k for n in names) and 'logo' not in k: return i
+                  return None
+              ci_home, ci_away, ci_loc = col('home', 'heim'), col('away', 'gast'), col('location', 'ort', 'halle')
+              ci_res = col('result', 'resultat')
+              games, ids = [], set()
+              for r in rows:
+                  cells = r.get('cells') or []
+                  txts = [cell_txt(c) for c in cells]
+                  flat = ' '.join(' '.join(t) for t in txts)
+                  day = None; hm = None
+                  for t in txts:
+                      for x in t:
+                          day = day or rel_day(x)
+                          m = re.fullmatch(r'(\d{1,2}):(\d{2})', x)
+                          if m and not hm: hm = (int(m.group(1)), int(m.group(2)))
+                  if not day: continue
+                  st = datetime(day.year, day.month, day.day, *(hm or (12, 0)), tzinfo=ZH)
+                  loc = ''
+                  if ci_loc is not None and ci_loc < len(txts): loc = ', '.join(txts[ci_loc])
+                  else:
+                      for c, t in zip(cells, txts):
+                          if isinstance(c, dict) and isinstance(c.get('link'), dict) and c['link'].get('type') == 'map': loc = ', '.join(t)
+                  home_n = ' '.join(txts[ci_home]) if ci_home is not None and ci_home < len(txts) else ''
+                  away_n = ' '.join(txts[ci_away]) if ci_away is not None and ci_away < len(txts) else ''
+                  if not (home_n and away_n):
+                      cand = [' '.join(t) for t in txts if t and not rel_day(' '.join(t)) and not re.search(r'\d+\s*:\s*\d+', ' '.join(t)) and ', '.join(t) != loc]
+                      if len(cand) >= 2: home_n, away_n = cand[0], cand[1]
+                  home, opp = None, (away_n or home_n or flat)
+                  if home_n and away_n:
+                      a, b = ours(home_n), ours(away_n)
+                      if a and not b: home, opp = True, away_n
+                      elif b and not a: home, opp = False, home_n
+                  link = r.get('link') or {}
+                  lids = link.get('ids') or []
+                  gid = str(lids[0]) if lids and link.get('page') in (None, 'game_detail') else hashlib.sha1((flat).encode()).hexdigest()[:12]
+                  if gid in ids: continue
+                  ids.add(gid)
+                  res = ' '.join(txts[ci_res]) if ci_res is not None and ci_res < len(txts) else ''
+                  games.append({'id': gid, 'start': st.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                                'title': (home_n + ' - ' + away_n) if home_n and away_n else flat[:120], 'opp': opp, 'home': home,
+                                'place': loc, 'info': tname, 'url': '', 'result': res if re.search(r'\d', res) else ''})
+              return games
+
           out_teams = []
           for tname, tid in teams:
+              ics = ''
               try:
                   ics = get('/calendars', team_id=tid)
-              except Exception as e:
-                  print('  Kalender fehlt für', tname, e); continue
+                  if 'BEGIN:VCALENDAR' not in ics: ics = ''
+              except Exception:
+                  ics = ''
+              if not ics:
+                  try:
+                      games = table_games(tid, tname)
+                  except Exception as e:
+                      print('  Spiele nicht lesbar für', tname, '-', e); games = []
+                  games.sort(key=lambda g: g['start'])
+                  print('  %-40s %3d Spiele (Spielliste)' % (tname, len(games)))
+                  if games: print('     Beispiel:', games[0]['title'], '|', games[0]['start'], '|', games[0]['place'])
+                  out_teams.append({'id': str(tid), 'name': tname, 'games': games})
+                  continue
               games = []
               for ev in parse_ics(ics):
                   if 'DTSTART' not in ev: continue
@@ -160,7 +263,7 @@ jobs:
               if games: print('     Beispiel:', games[0]['title'], '|', games[0]['start'], '|', games[0]['place'])
               out_teams.append({'id': str(tid), 'name': tname, 'games': games})
 
-          data = {'source': 'swiss unihockey (api-v2.swissunihockey.ch, öffentlicher Team-Kalender)',
+          data = {'source': 'swiss unihockey (' + API + ', öffentliche Daten)',
                   'club': {'id': str(club_id), 'name': club_name}, 'season': season, 'teams': out_teams}
           old = None
           if os.path.exists('spielplan.json'):
