@@ -1,0 +1,1958 @@
+{
+ "source": "swiss unihockey (https://wc.swissunihockey.ch, öffentliche Daten)",
+ "club": {
+  "id": "463843",
+  "name": "Unihockey Emme"
+ },
+ "season": 2026,
+ "teams": [
+  {
+   "id": "432505",
+   "name": "Herren GF 1. Liga",
+   "games": [
+    {
+     "id": "1098643",
+     "start": "2026-10-18T17:30:00Z",
+     "title": "Lions Konolfingen - Unihockey Emme",
+     "opp": "Lions Konolfingen",
+     "home": false,
+     "place": "SLM Arena, Konolfingen",
+     "info": "Herren GF 1. Liga",
+     "url": "",
+     "result": "5:6 n.V."
+    },
+    {
+     "id": "1098648",
+     "start": "2026-10-31T16:00:00Z",
+     "title": "Unihockey Emme - Corcelles-Cormondrèche",
+     "opp": "Corcelles-Cormondrèche",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren GF 1. Liga",
+     "url": "",
+     "result": "9:4"
+    },
+    {
+     "id": "1098654",
+     "start": "2026-11-07T18:30:00Z",
+     "title": "Unihockey Emme - LUC Floorball Epalinges",
+     "opp": "LUC Floorball Epalinges",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren GF 1. Liga",
+     "url": "",
+     "result": "10:6"
+    },
+    {
+     "id": "1098665",
+     "start": "2026-11-14T16:00:00Z",
+     "title": "Unihockey Emme - Unihockey Limmattal",
+     "opp": "Unihockey Limmattal",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren GF 1. Liga",
+     "url": "",
+     "result": "6:5"
+    },
+    {
+     "id": "1098666",
+     "start": "2026-11-15T16:00:00Z",
+     "title": "Black Creek Schwarzenbach - Unihockey Emme",
+     "opp": "Black Creek Schwarzenbach",
+     "home": false,
+     "place": "Campus Perspektiven (Naspo), Huttwil",
+     "info": "Herren GF 1. Liga",
+     "url": "",
+     "result": "2:9"
+    },
+    {
+     "id": "1098676",
+     "start": "2026-11-21T15:00:00Z",
+     "title": "Unihockey Emme - Züri Süd",
+     "opp": "Züri Süd",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren GF 1. Liga",
+     "url": "",
+     "result": "8:3"
+    },
+    {
+     "id": "1098678",
+     "start": "2026-11-29T15:00:00Z",
+     "title": "Unihockey Luzern - Unihockey Emme",
+     "opp": "Unihockey Luzern",
+     "home": false,
+     "place": "Sporthalle Gersag, Emmenbrücke",
+     "info": "Herren GF 1. Liga",
+     "url": "",
+     "result": "4:7"
+    },
+    {
+     "id": "1098687",
+     "start": "2026-12-05T16:00:00Z",
+     "title": "Unihockey Emme - Team Aarau",
+     "opp": "Team Aarau",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren GF 1. Liga",
+     "url": "",
+     "result": "10:6"
+    },
+    {
+     "id": "1098690",
+     "start": "2026-12-20T14:30:00Z",
+     "title": "Unihockey Mittelland - Unihockey Emme",
+     "opp": "Unihockey Mittelland",
+     "home": false,
+     "place": "Giroud Olma - Turnhallen BBZ, Olten",
+     "info": "Herren GF 1. Liga",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098698",
+     "start": "2027-01-09T16:00:00Z",
+     "title": "Eagles UHC-Aigle - Unihockey Emme",
+     "opp": "Eagles UHC-Aigle",
+     "home": false,
+     "place": "La Planchette, Aigle",
+     "info": "Herren GF 1. Liga",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098702",
+     "start": "2027-01-16T15:00:00Z",
+     "title": "Unihockey Emme - Bern Capitals",
+     "opp": "Bern Capitals",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren GF 1. Liga",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098709",
+     "start": "2027-01-17T16:00:00Z",
+     "title": "Unihockey Emme - Lions Konolfingen",
+     "opp": "Lions Konolfingen",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren GF 1. Liga",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098714",
+     "start": "2027-01-23T19:00:00Z",
+     "title": "Corcelles-Cormondrèche - Unihockey Emme",
+     "opp": "Corcelles-Cormondrèche",
+     "home": false,
+     "place": "Complexe Maladière-La Riveraine, Neuchâtel",
+     "info": "Herren GF 1. Liga",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098720",
+     "start": "2027-01-30T16:00:00Z",
+     "title": "LUC Floorball Epalinges - Unihockey Emme",
+     "opp": "LUC Floorball Epalinges",
+     "home": false,
+     "place": "Salle omnisports UNIL Dorigny, Lausanne",
+     "info": "Herren GF 1. Liga",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098731",
+     "start": "2027-01-31T17:00:00Z",
+     "title": "Unihockey Limmattal - Unihockey Emme",
+     "opp": "Unihockey Limmattal",
+     "home": false,
+     "place": "Zentrumshalle, Urdorf",
+     "info": "Herren GF 1. Liga",
+     "url": "",
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "432506",
+   "name": "Herren GF 2. Liga II",
+   "games": [
+    {
+     "id": "1098914",
+     "start": "2026-11-29T18:00:00Z",
+     "title": "UH Zulgtal Eagles - Unihockey Emme II",
+     "opp": "UH Zulgtal Eagles",
+     "home": false,
+     "place": "RAIFFEISEN Arena Gürbetal, Seftigen",
+     "info": "Herren GF 2. Liga II",
+     "url": "",
+     "result": "7:4"
+    },
+    {
+     "id": "1098923",
+     "start": "2026-12-19T16:00:00Z",
+     "title": "Unihockey Emme II - UHC W.W. Schüpfen-Busswil",
+     "opp": "UHC W.W. Schüpfen-Busswil",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren GF 2. Liga II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098925",
+     "start": "2027-01-17T13:00:00Z",
+     "title": "Unihockey Emme II - SC Laupen",
+     "opp": "SC Laupen",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren GF 2. Liga II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098929",
+     "start": "2027-01-23T17:30:00Z",
+     "title": "Visper Lions - Unihockey Emme II",
+     "opp": "Visper Lions",
+     "home": false,
+     "place": "BFO Visp, Visp",
+     "info": "Herren GF 2. Liga II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098938",
+     "start": "2027-01-30T19:00:00Z",
+     "title": "Unihockey Emme II - UHT Arni",
+     "opp": "UHT Arni",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren GF 2. Liga II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098943",
+     "start": "2027-02-06T17:30:00Z",
+     "title": "UHC Biel-Seeland - Unihockey Emme II",
+     "opp": "UHC Biel-Seeland",
+     "home": false,
+     "place": "Berufs Bildungs Zentrum BBZ, Biel, Biel/Bienne",
+     "info": "Herren GF 2. Liga II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098948",
+     "start": "2027-02-14T18:30:00Z",
+     "title": "Unihockey Emme II - UHC Gruyeres",
+     "opp": "UHC Gruyeres",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren GF 2. Liga II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098953",
+     "start": "2027-02-21T12:00:00Z",
+     "title": "Bern Capitals Ost - Unihockey Emme II",
+     "opp": "Bern Capitals Ost",
+     "home": false,
+     "place": "Sporthalle Moos, Gümligen",
+     "info": "Herren GF 2. Liga II",
+     "url": "",
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "432507",
+   "name": "Herren GF 4. Liga III",
+   "games": [
+    {
+     "id": "1102469",
+     "start": "2026-09-27T13:25:00Z",
+     "title": "UHT Uetigen - Unihockey Emme III",
+     "opp": "UHT Uetigen",
+     "home": false,
+     "place": "Forum Sumiswald AG, Sumiswald",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": "1:3"
+    },
+    {
+     "id": "1102471",
+     "start": "2026-09-27T15:15:00Z",
+     "title": "Oberland 84 Interlaken II - Unihockey Emme III",
+     "opp": "Oberland 84 Interlaken II",
+     "home": false,
+     "place": "Forum Sumiswald AG, Sumiswald",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": "1:4"
+    },
+    {
+     "id": "1102478",
+     "start": "2026-10-18T12:30:00Z",
+     "title": "Unihockey Emme III - UHC Grünenmatt II",
+     "opp": "UHC Grünenmatt II",
+     "home": true,
+     "place": "Berufsschulzentrum (BZI), Interlaken",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": "3:4"
+    },
+    {
+     "id": "1102480",
+     "start": "2026-10-18T14:20:00Z",
+     "title": "Floorball Köniz Bern II - Unihockey Emme III",
+     "opp": "Floorball Köniz Bern II",
+     "home": false,
+     "place": "Berufsschulzentrum (BZI), Interlaken",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": "3:2"
+    },
+    {
+     "id": "1102483",
+     "start": "2026-11-08T08:55:00Z",
+     "title": "Unihockey Emme III - UHC Wolhusen I",
+     "opp": "UHC Wolhusen I",
+     "home": true,
+     "place": "Sporthalle Moosmättili, Schüpfheim",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": "5:1"
+    },
+    {
+     "id": "1102486",
+     "start": "2026-11-08T11:40:00Z",
+     "title": "Unihockey Emme III - Gladiators Münsingen",
+     "opp": "Gladiators Münsingen",
+     "home": true,
+     "place": "Sporthalle Moosmättili, Schüpfheim",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": "1:3"
+    },
+    {
+     "id": "1102496",
+     "start": "2026-11-29T11:40:00Z",
+     "title": "Unihockey Emme III - Unihockey Schüpfheim II",
+     "opp": "Unihockey Schüpfheim II",
+     "home": true,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": "6:2"
+    },
+    {
+     "id": "1102499",
+     "start": "2026-11-29T14:25:00Z",
+     "title": "UHT Arni II - Unihockey Emme III",
+     "opp": "UHT Arni II",
+     "home": false,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": "2:4"
+    },
+    {
+     "id": "1102502",
+     "start": "2026-12-20T08:00:00Z",
+     "title": "Unihockey Emme III - UHT Uetigen",
+     "opp": "UHT Uetigen",
+     "home": true,
+     "place": "Lerbermatt, Köniz",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1102504",
+     "start": "2026-12-20T09:50:00Z",
+     "title": "UH Zulgtal Eagles II - Unihockey Emme III",
+     "opp": "UH Zulgtal Eagles II",
+     "home": false,
+     "place": "Lerbermatt, Köniz",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1102512",
+     "start": "2027-01-24T08:00:00Z",
+     "title": "Unihockey Emme III - Floorball Köniz Bern II",
+     "opp": "Floorball Köniz Bern II",
+     "home": true,
+     "place": "MZH Chrümig, Wimmis",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1102515",
+     "start": "2027-01-24T10:45:00Z",
+     "title": "Unihockey Emme III - Oberland 84 Interlaken II",
+     "opp": "Oberland 84 Interlaken II",
+     "home": true,
+     "place": "MZH Chrümig, Wimmis",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1102528",
+     "start": "2027-02-14T13:30:00Z",
+     "title": "UHC Grünenmatt II - Unihockey Emme III",
+     "opp": "UHC Grünenmatt II",
+     "home": false,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1102531",
+     "start": "2027-02-14T16:15:00Z",
+     "title": "UHC Wolhusen I - Unihockey Emme III",
+     "opp": "UHC Wolhusen I",
+     "home": false,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1102534",
+     "start": "2027-03-14T09:50:00Z",
+     "title": "Unihockey Schüpfheim II - Unihockey Emme III",
+     "opp": "Unihockey Schüpfheim II",
+     "home": false,
+     "place": "Preisegg, Hasle-Rüegsau",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1102537",
+     "start": "2027-03-14T12:35:00Z",
+     "title": "Gladiators Münsingen - Unihockey Emme III",
+     "opp": "Gladiators Münsingen",
+     "home": false,
+     "place": "Preisegg, Hasle-Rüegsau",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1102548",
+     "start": "2027-04-04T12:30:00Z",
+     "title": "Unihockey Emme III - UHT Arni II",
+     "opp": "UHT Arni II",
+     "home": true,
+     "place": "Berghof, Wolhusen",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1102550",
+     "start": "2027-04-04T14:20:00Z",
+     "title": "Unihockey Emme III - UH Zulgtal Eagles II",
+     "opp": "UH Zulgtal Eagles II",
+     "home": true,
+     "place": "Berghof, Wolhusen",
+     "info": "Herren GF 4. Liga III",
+     "url": "",
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "432546",
+   "name": "Herren KF 4. Liga IV",
+   "games": [
+    {
+     "id": "1095984",
+     "start": "2026-05-31T12:00:00Z",
+     "title": "Unihockey Emme IV - Tigers Langnau II",
+     "opp": "Tigers Langnau II",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": "7:38"
+    },
+    {
+     "id": "1105534",
+     "start": "2026-09-20T12:30:00Z",
+     "title": "Unihockey Emme IV - UHT Krattigen",
+     "opp": "UHT Krattigen",
+     "home": true,
+     "place": "SLM Arena, Konolfingen",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": "10:6"
+    },
+    {
+     "id": "1105536",
+     "start": "2026-09-20T14:20:00Z",
+     "title": "Unihockey Emme IV - UH Zulgtal Eagles IV",
+     "opp": "UH Zulgtal Eagles IV",
+     "home": true,
+     "place": "SLM Arena, Konolfingen",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": "7:7"
+    },
+    {
+     "id": "1105543",
+     "start": "2026-10-11T11:35:00Z",
+     "title": "Unihockey Emme IV - UHC Meiersmaad II",
+     "opp": "UHC Meiersmaad II",
+     "home": true,
+     "place": "Preisegg, Hasle-Rüegsau",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": "11:6"
+    },
+    {
+     "id": "1105546",
+     "start": "2026-10-11T14:20:00Z",
+     "title": "Unihockey Emme IV - UHT Uetigen III",
+     "opp": "UHT Uetigen III",
+     "home": true,
+     "place": "Preisegg, Hasle-Rüegsau",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": "3:3"
+    },
+    {
+     "id": "1105548",
+     "start": "2026-11-01T08:00:00Z",
+     "title": "Unihockey Emme IV - UHC Linden",
+     "opp": "UHC Linden",
+     "home": true,
+     "place": "MZH Chrümig, Wimmis",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": "8:6"
+    },
+    {
+     "id": "1105550",
+     "start": "2026-11-01T09:50:00Z",
+     "title": "Unihockey Emme IV - UHT Arni III",
+     "opp": "UHT Arni III",
+     "home": true,
+     "place": "MZH Chrümig, Wimmis",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": "9:8"
+    },
+    {
+     "id": "1105560",
+     "start": "2026-11-22T09:50:00Z",
+     "title": "Unihockey Emme IV - Lions Konolfingen IV",
+     "opp": "Lions Konolfingen IV",
+     "home": true,
+     "place": "Hasennäscht, Heimenschwand",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": "8:6"
+    },
+    {
+     "id": "1105563",
+     "start": "2026-11-22T12:35:00Z",
+     "title": "Unihockey Emme IV - TV Allmendingen",
+     "opp": "TV Allmendingen",
+     "home": true,
+     "place": "Hasennäscht, Heimenschwand",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": "12:3"
+    },
+    {
+     "id": "1105569",
+     "start": "2027-01-10T08:55:00Z",
+     "title": "UHT Krattigen - Unihockey Emme IV",
+     "opp": "UHT Krattigen",
+     "home": false,
+     "place": "Mehrzweckhalle Lenk, Lenk",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1105572",
+     "start": "2027-01-10T11:40:00Z",
+     "title": "Unihockey Emme IV - UHC Obersimmental Boltigen",
+     "opp": "UHC Obersimmental Boltigen",
+     "home": true,
+     "place": "Mehrzweckhalle Lenk, Lenk",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1105578",
+     "start": "2027-01-31T08:00:00Z",
+     "title": "UHT Uetigen III - Unihockey Emme IV",
+     "opp": "UHT Uetigen III",
+     "home": false,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1105580",
+     "start": "2027-01-31T09:50:00Z",
+     "title": "UH Zulgtal Eagles IV - Unihockey Emme IV",
+     "opp": "UH Zulgtal Eagles IV",
+     "home": false,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1105593",
+     "start": "2027-02-28T12:35:00Z",
+     "title": "UHC Meiersmaad II - Unihockey Emme IV",
+     "opp": "UHC Meiersmaad II",
+     "home": false,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1105596",
+     "start": "2027-02-28T15:20:00Z",
+     "title": "UHC Linden - Unihockey Emme IV",
+     "opp": "UHC Linden",
+     "home": false,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1105605",
+     "start": "2027-03-21T14:25:00Z",
+     "title": "UHT Arni III - Unihockey Emme IV",
+     "opp": "UHT Arni III",
+     "home": false,
+     "place": "MZH Schwanden, Schwanden (Sigriswil)",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1105607",
+     "start": "2027-03-21T16:15:00Z",
+     "title": "Lions Konolfingen IV - Unihockey Emme IV",
+     "opp": "Lions Konolfingen IV",
+     "home": false,
+     "place": "MZH Schwanden, Schwanden (Sigriswil)",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1105608",
+     "start": "2027-04-18T07:00:00Z",
+     "title": "TV Allmendingen - Unihockey Emme IV",
+     "opp": "TV Allmendingen",
+     "home": false,
+     "place": "Turnhalle Dorf Linden, Linden",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1105611",
+     "start": "2027-04-18T09:45:00Z",
+     "title": "UHC Obersimmental Boltigen - Unihockey Emme IV",
+     "opp": "UHC Obersimmental Boltigen",
+     "home": false,
+     "place": "Turnhalle Dorf Linden, Linden",
+     "info": "Herren KF 4. Liga IV",
+     "url": "",
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "432512",
+   "name": "Unihockey Emme",
+   "games": []
+  },
+  {
+   "id": "432508",
+   "name": "Junioren U21 C",
+   "games": [
+    {
+     "id": "1098432",
+     "start": "2026-09-19T12:00:00Z",
+     "title": "Unihockey Emme - Aergera Giffers",
+     "opp": "Aergera Giffers",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren U21 C",
+     "url": "",
+     "result": "6:4"
+    },
+    {
+     "id": "1098437",
+     "start": "2026-09-27T13:00:00Z",
+     "title": "Lions Konolfingen - Unihockey Emme",
+     "opp": "Lions Konolfingen",
+     "home": false,
+     "place": "SLM Arena, Konolfingen",
+     "info": "Junioren U21 C",
+     "url": "",
+     "result": "4:5 n.V."
+    },
+    {
+     "id": "1098442",
+     "start": "2026-10-10T08:00:00Z",
+     "title": "Unihockey Emme - UHC Grünenmatt",
+     "opp": "UHC Grünenmatt",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren U21 C",
+     "url": "",
+     "result": "4:6"
+    },
+    {
+     "id": "1098447",
+     "start": "2026-10-24T12:00:00Z",
+     "title": "Unihockey Emme - UHC Biel-Seeland",
+     "opp": "UHC Biel-Seeland",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren U21 C",
+     "url": "",
+     "result": "11:6"
+    },
+    {
+     "id": "1098450",
+     "start": "2026-11-07T13:30:00Z",
+     "title": "Corcelles-Cormondrèche - Unihockey Emme",
+     "opp": "Corcelles-Cormondrèche",
+     "home": false,
+     "place": "Complexe Maladière-La Riveraine, Neuchâtel",
+     "info": "Junioren U21 C",
+     "url": "",
+     "result": "5:7"
+    },
+    {
+     "id": "1098453",
+     "start": "2026-11-21T14:00:00Z",
+     "title": "UHC W.W. Schüpfen-Busswil - Unihockey Emme",
+     "opp": "UHC W.W. Schüpfen-Busswil",
+     "home": false,
+     "place": "Sporthalle, Schüpfen",
+     "info": "Junioren U21 C",
+     "url": "",
+     "result": "5:4"
+    },
+    {
+     "id": "1098456",
+     "start": "2026-12-05T13:00:00Z",
+     "title": "Unihockey Emme - Bern Capitals",
+     "opp": "Bern Capitals",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren U21 C",
+     "url": "",
+     "result": "3:7"
+    },
+    {
+     "id": "1098460",
+     "start": "2026-12-19T16:00:00Z",
+     "title": "Aergera Giffers - Unihockey Emme",
+     "opp": "Aergera Giffers",
+     "home": false,
+     "place": "Sporthalle Giffers-Tentlingen, Giffers",
+     "info": "Junioren U21 C",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098465",
+     "start": "2027-01-09T16:00:00Z",
+     "title": "Unihockey Emme - Lions Konolfingen",
+     "opp": "Lions Konolfingen",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren U21 C",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098470",
+     "start": "2027-01-23T13:30:00Z",
+     "title": "UHC Grünenmatt - Unihockey Emme",
+     "opp": "UHC Grünenmatt",
+     "home": false,
+     "place": "Forum Sumiswald AG, Sumiswald",
+     "info": "Junioren U21 C",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098475",
+     "start": "2027-02-06T14:30:00Z",
+     "title": "UHC Biel-Seeland - Unihockey Emme",
+     "opp": "UHC Biel-Seeland",
+     "home": false,
+     "place": "Berufs Bildungs Zentrum BBZ, Biel, Biel/Bienne",
+     "info": "Junioren U21 C",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098478",
+     "start": "2027-02-20T13:00:00Z",
+     "title": "Unihockey Emme - Corcelles-Cormondrèche",
+     "opp": "Corcelles-Cormondrèche",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren U21 C",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098481",
+     "start": "2027-02-27T13:00:00Z",
+     "title": "Unihockey Emme - UHC W.W. Schüpfen-Busswil",
+     "opp": "UHC W.W. Schüpfen-Busswil",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren U21 C",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1098484",
+     "start": "2027-03-14T12:00:00Z",
+     "title": "Bern Capitals - Unihockey Emme",
+     "opp": "Bern Capitals",
+     "home": false,
+     "place": "Sporthalle Moos, Gümligen",
+     "info": "Junioren U21 C",
+     "url": "",
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "432509",
+   "name": "Junioren U18 C",
+   "games": [
+    {
+     "id": "1099463",
+     "start": "2026-09-27T08:50:00Z",
+     "title": "Oberland 84 Interlaken - Unihockey Emme",
+     "opp": "Oberland 84 Interlaken",
+     "home": false,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren U18 C",
+     "url": "",
+     "result": "3:5"
+    },
+    {
+     "id": "1099467",
+     "start": "2026-09-27T12:30:00Z",
+     "title": "Unihockey Schüpfheim - Unihockey Emme",
+     "opp": "Unihockey Schüpfheim",
+     "home": false,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren U18 C",
+     "url": "",
+     "result": "0:3"
+    },
+    {
+     "id": "1099474",
+     "start": "2026-11-01T12:35:00Z",
+     "title": "Lions Konolfingen - Unihockey Emme",
+     "opp": "Lions Konolfingen",
+     "home": false,
+     "place": "SLM Arena, Konolfingen",
+     "info": "Junioren U18 C",
+     "url": "",
+     "result": "2:3"
+    },
+    {
+     "id": "1099476",
+     "start": "2026-11-01T14:25:00Z",
+     "title": "UHT Arni - Unihockey Emme",
+     "opp": "UHT Arni",
+     "home": false,
+     "place": "SLM Arena, Konolfingen",
+     "info": "Junioren U18 C",
+     "url": "",
+     "result": "2:10"
+    },
+    {
+     "id": "1099477",
+     "start": "2026-11-29T09:00:00Z",
+     "title": "Unihockey Emme - Visper Lions",
+     "opp": "Visper Lions",
+     "home": true,
+     "place": "Berufsschulzentrum (BZI), Interlaken",
+     "info": "Junioren U18 C",
+     "url": "",
+     "result": "5:3"
+    },
+    {
+     "id": "1099479",
+     "start": "2026-11-29T10:50:00Z",
+     "title": "Unihockey Emme - UHT Tornados Frutigen",
+     "opp": "UHT Tornados Frutigen",
+     "home": true,
+     "place": "Berufsschulzentrum (BZI), Interlaken",
+     "info": "Junioren U18 C",
+     "url": "",
+     "result": "7:0"
+    },
+    {
+     "id": "1099485",
+     "start": "2026-12-13T09:00:00Z",
+     "title": "Unihockey Emme - UHC Thun II",
+     "opp": "UHC Thun II",
+     "home": true,
+     "place": "Sporthalle Moosmättili, Schüpfheim",
+     "info": "Junioren U18 C",
+     "url": "",
+     "result": "2:2"
+    },
+    {
+     "id": "1099488",
+     "start": "2026-12-13T11:45:00Z",
+     "title": "Unihockey Emme - Unihockey Schüpfheim",
+     "opp": "Unihockey Schüpfheim",
+     "home": true,
+     "place": "Sporthalle Moosmättili, Schüpfheim",
+     "info": "Junioren U18 C",
+     "url": "",
+     "result": "7:7"
+    },
+    {
+     "id": "1099493",
+     "start": "2027-01-24T09:00:00Z",
+     "title": "Unihockey Emme - Oberland 84 Interlaken",
+     "opp": "Oberland 84 Interlaken",
+     "home": true,
+     "place": "MUR, Thun",
+     "info": "Junioren U18 C",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1099495",
+     "start": "2027-01-24T10:50:00Z",
+     "title": "Unihockey Emme - UHT Arni",
+     "opp": "UHT Arni",
+     "home": true,
+     "place": "MUR, Thun",
+     "info": "Junioren U18 C",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1099506",
+     "start": "2027-02-28T13:35:00Z",
+     "title": "Visper Lions - Unihockey Emme",
+     "opp": "Visper Lions",
+     "home": false,
+     "place": "BFO Visp, Visp",
+     "info": "Junioren U18 C",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1099508",
+     "start": "2027-02-28T15:25:00Z",
+     "title": "Unihockey Emme - Lions Konolfingen",
+     "opp": "Lions Konolfingen",
+     "home": true,
+     "place": "BFO Visp, Visp",
+     "info": "Junioren U18 C",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1099514",
+     "start": "2027-04-04T12:35:00Z",
+     "title": "UHC Thun II - Unihockey Emme",
+     "opp": "UHC Thun II",
+     "home": false,
+     "place": "Sporthalle Widi, Frutigen",
+     "info": "Junioren U18 C",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1099516",
+     "start": "2027-04-04T14:25:00Z",
+     "title": "UHT Tornados Frutigen - Unihockey Emme",
+     "opp": "UHT Tornados Frutigen",
+     "home": false,
+     "place": "Sporthalle Widi, Frutigen",
+     "info": "Junioren U18 C",
+     "url": "",
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "432510",
+   "name": "Junioren U16 B",
+   "games": [
+    {
+     "id": "1103263",
+     "start": "2026-09-12T14:45:00Z",
+     "title": "Hornets R.Moosseedorf Worblental - Unihockey Emme",
+     "opp": "Hornets R.Moosseedorf Worblental",
+     "home": false,
+     "place": "RAIFFEISEN unihockeyARENA, Urtenen Schönbühl",
+     "info": "Junioren U16 B",
+     "url": "",
+     "result": "3:4"
+    },
+    {
+     "id": "1103264",
+     "start": "2026-09-26T07:00:00Z",
+     "title": "LUC Floorball Epalinges - Unihockey Emme",
+     "opp": "LUC Floorball Epalinges",
+     "home": false,
+     "place": "Sporthalle Moos, Gümligen",
+     "info": "Junioren U16 B",
+     "url": "",
+     "result": "14:1"
+    },
+    {
+     "id": "1103270",
+     "start": "2026-10-11T12:30:00Z",
+     "title": "UHC Thun II - Unihockey Emme",
+     "opp": "UHC Thun II",
+     "home": false,
+     "place": "MUR, Thun",
+     "info": "Junioren U16 B",
+     "url": "",
+     "result": "5:2"
+    },
+    {
+     "id": "1103274",
+     "start": "2026-11-01T12:30:00Z",
+     "title": "Unihockey Emme - SV Wiler-Ersigen II",
+     "opp": "SV Wiler-Ersigen II",
+     "home": true,
+     "place": "Sportanlage Grossmatt, Kirchberg BE",
+     "info": "Junioren U16 B",
+     "url": "",
+     "result": "0:6"
+    },
+    {
+     "id": "1103279",
+     "start": "2026-11-07T14:45:00Z",
+     "title": "Unihockey Langenthal Aarwangen - Unihockey Emme",
+     "opp": "Unihockey Langenthal Aarwangen",
+     "home": false,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren U16 B",
+     "url": "",
+     "result": "7:6"
+    },
+    {
+     "id": "1103280",
+     "start": "2026-11-21T08:00:00Z",
+     "title": "Unihockey Emme - Bern Capitals Ost",
+     "opp": "Bern Capitals Ost",
+     "home": true,
+     "place": "Salle omnisports UNIL Dorigny, Lausanne",
+     "info": "Junioren U16 B",
+     "url": "",
+     "result": "6:9"
+    },
+    {
+     "id": "1103286",
+     "start": "2026-12-06T12:30:00Z",
+     "title": "Unihockey Emme - Unihockey Mittelland",
+     "opp": "Unihockey Mittelland",
+     "home": true,
+     "place": "Dreifachturnhalle Kreuzfeld, Langenthal",
+     "info": "Junioren U16 B",
+     "url": "",
+     "result": "7:6 n.V."
+    },
+    {
+     "id": "1103288",
+     "start": "2026-12-20T08:00:00Z",
+     "title": "Unihockey Emme - Hornets R.Moosseedorf Worblental",
+     "opp": "Hornets R.Moosseedorf Worblental",
+     "home": true,
+     "place": "Sportanlage Grossmatt, Kirchberg BE",
+     "info": "Junioren U16 B",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1103294",
+     "start": "2027-01-09T13:30:00Z",
+     "title": "Unihockey Emme - LUC Floorball Epalinges",
+     "opp": "LUC Floorball Epalinges",
+     "home": true,
+     "place": "Salle omnisports UNIL Dorigny, Lausanne",
+     "info": "Junioren U16 B",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1103298",
+     "start": "2027-01-24T12:30:00Z",
+     "title": "Unihockey Emme - UHC Thun II",
+     "opp": "UHC Thun II",
+     "home": true,
+     "place": "Dreifachturnhalle Kreuzfeld, Langenthal",
+     "info": "Junioren U16 B",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1103300",
+     "start": "2027-02-06T08:00:00Z",
+     "title": "SV Wiler-Ersigen II - Unihockey Emme",
+     "opp": "SV Wiler-Ersigen II",
+     "home": false,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren U16 B",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1103305",
+     "start": "2027-02-14T10:15:00Z",
+     "title": "Unihockey Emme - Unihockey Langenthal Aarwangen",
+     "opp": "Unihockey Langenthal Aarwangen",
+     "home": true,
+     "place": "Sporthalle Moos, Gümligen",
+     "info": "Junioren U16 B",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1103311",
+     "start": "2027-02-27T14:45:00Z",
+     "title": "Bern Capitals Ost - Unihockey Emme",
+     "opp": "Bern Capitals Ost",
+     "home": false,
+     "place": "Salle omnisports UNIL Dorigny, Lausanne",
+     "info": "Junioren U16 B",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1103315",
+     "start": "2027-03-21T15:45:00Z",
+     "title": "Unihockey Mittelland - Unihockey Emme",
+     "opp": "Unihockey Mittelland",
+     "home": false,
+     "place": "Dreifachturnhalle Kreuzfeld, Langenthal",
+     "info": "Junioren U16 B",
+     "url": "",
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "432511",
+   "name": "Junioren U14 B",
+   "games": [
+    {
+     "id": "1100505",
+     "start": "2026-09-13T10:40:00Z",
+     "title": "Unihockey Emme - UHT Arni",
+     "opp": "UHT Arni",
+     "home": true,
+     "place": "Sporthalle Oberfeld, Langnau im Emmental",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": "8:1"
+    },
+    {
+     "id": "1100508",
+     "start": "2026-09-13T13:25:00Z",
+     "title": "Racoons Herzogenbuchsee - Unihockey Emme",
+     "opp": "Racoons Herzogenbuchsee",
+     "home": false,
+     "place": "Sporthalle Oberfeld, Langnau im Emmental",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": "0:7"
+    },
+    {
+     "id": "1100517",
+     "start": "2026-10-11T12:30:00Z",
+     "title": "Unihockey Emme - Tigers Langnau",
+     "opp": "Tigers Langnau",
+     "home": true,
+     "place": "Campus Perspektiven (Naspo), Huttwil",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": "4:0"
+    },
+    {
+     "id": "1100519",
+     "start": "2026-10-11T14:20:00Z",
+     "title": "UHC Lenzburg - Unihockey Emme",
+     "opp": "UHC Lenzburg",
+     "home": false,
+     "place": "Campus Perspektiven (Naspo), Huttwil",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": "2:11"
+    },
+    {
+     "id": "1100522",
+     "start": "2026-11-01T08:55:00Z",
+     "title": "Unihockey Emme - SV Wiler-Ersigen II",
+     "opp": "SV Wiler-Ersigen II",
+     "home": true,
+     "place": "Angelrain, Lenzburg",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": "5:1"
+    },
+    {
+     "id": "1100525",
+     "start": "2026-11-01T11:40:00Z",
+     "title": "Unihockey Luzern II - Unihockey Emme",
+     "opp": "Unihockey Luzern II",
+     "home": false,
+     "place": "Angelrain, Lenzburg",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": "4:8"
+    },
+    {
+     "id": "1100537",
+     "start": "2026-11-29T13:30:00Z",
+     "title": "Unihockey Emme - Unihockey Langenthal Aarwangen",
+     "opp": "Unihockey Langenthal Aarwangen",
+     "home": true,
+     "place": "Dreifachturnhalle Kreuzfeld, Langenthal",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": "7:2"
+    },
+    {
+     "id": "1100540",
+     "start": "2026-11-29T16:15:00Z",
+     "title": "Unihockey Mittelland - Unihockey Emme",
+     "opp": "Unihockey Mittelland",
+     "home": false,
+     "place": "Dreifachturnhalle Kreuzfeld, Langenthal",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": "6:6"
+    },
+    {
+     "id": "1100541",
+     "start": "2026-12-20T08:00:00Z",
+     "title": "Unihockey Emme - Black Creek Schwarzenbach",
+     "opp": "Black Creek Schwarzenbach",
+     "home": true,
+     "place": "Sporthalle Mittelholz, Herzogenbuchsee",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "432559",
+   "name": "Junioren D I",
+   "games": [
+    {
+     "id": "1109861",
+     "start": "2026-09-13T10:40:00Z",
+     "title": "Unihockey Emme I - SV Wiler-Ersigen II",
+     "opp": "SV Wiler-Ersigen II",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren D I",
+     "url": "",
+     "result": "11:2"
+    },
+    {
+     "id": "1109864",
+     "start": "2026-09-13T13:25:00Z",
+     "title": "UHT Uetigen I - Unihockey Emme I",
+     "opp": "UHT Uetigen I",
+     "home": false,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren D I",
+     "url": "",
+     "result": "7:4"
+    },
+    {
+     "id": "1109873",
+     "start": "2026-10-18T12:30:00Z",
+     "title": "Unihockey Emme I - Black Creek Schwarzenbach",
+     "opp": "Black Creek Schwarzenbach",
+     "home": true,
+     "place": "Forum Sumiswald AG, Sumiswald",
+     "info": "Junioren D I",
+     "url": "",
+     "result": "8:3"
+    },
+    {
+     "id": "1109875",
+     "start": "2026-10-18T14:20:00Z",
+     "title": "UHC Grünenmatt - Unihockey Emme I",
+     "opp": "UHC Grünenmatt",
+     "home": false,
+     "place": "Forum Sumiswald AG, Sumiswald",
+     "info": "Junioren D I",
+     "url": "",
+     "result": "2:4"
+    },
+    {
+     "id": "1109878",
+     "start": "2026-11-08T08:55:00Z",
+     "title": "Unihockey Emme I - Bern Capitals Ost II",
+     "opp": "Bern Capitals Ost II",
+     "home": true,
+     "place": "RAIFFEISEN unihockeyARENA, Urtenen Schönbühl",
+     "info": "Junioren D I",
+     "url": "",
+     "result": "6:3"
+    },
+    {
+     "id": "1109881",
+     "start": "2026-11-08T11:40:00Z",
+     "title": "Hornets R.Moosseedorf Worblental I - Unihockey Emme I",
+     "opp": "Hornets R.Moosseedorf Worblental I",
+     "home": false,
+     "place": "RAIFFEISEN unihockeyARENA, Urtenen Schönbühl",
+     "info": "Junioren D I",
+     "url": "",
+     "result": "0:9"
+    },
+    {
+     "id": "1109893",
+     "start": "2026-11-28T13:30:00Z",
+     "title": "Unihockey Emme I - Tigers Langnau II",
+     "opp": "Tigers Langnau II",
+     "home": true,
+     "place": "Sporthalle Moos, Gümligen",
+     "info": "Junioren D I",
+     "url": "",
+     "result": "7:4"
+    },
+    {
+     "id": "1109896",
+     "start": "2026-11-28T16:15:00Z",
+     "title": "UHC Burgdorf I - Unihockey Emme I",
+     "opp": "UHC Burgdorf I",
+     "home": false,
+     "place": "Sporthalle Moos, Gümligen",
+     "info": "Junioren D I",
+     "url": "",
+     "result": "7:7"
+    },
+    {
+     "id": "1109897",
+     "start": "2026-12-20T08:00:00Z",
+     "title": "Unihockey Emme I - Floorball Köniz Bern IV",
+     "opp": "Floorball Köniz Bern IV",
+     "home": true,
+     "place": "Preisegg, Hasle-Rüegsau",
+     "info": "Junioren D I",
+     "url": "",
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "432560",
+   "name": "Junioren D II",
+   "games": [
+    {
+     "id": "1109942",
+     "start": "2026-09-12T07:00:00Z",
+     "title": "Unihockey Emme II - Bern Capitals Ost III",
+     "opp": "Bern Capitals Ost III",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren D II",
+     "url": "",
+     "result": "17:1"
+    },
+    {
+     "id": "1109945",
+     "start": "2026-09-12T09:45:00Z",
+     "title": "SV Wiler-Ersigen IV - Unihockey Emme II",
+     "opp": "SV Wiler-Ersigen IV",
+     "home": false,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren D II",
+     "url": "",
+     "result": "5:11"
+    },
+    {
+     "id": "1109957",
+     "start": "2026-10-18T12:30:00Z",
+     "title": "Unihockey Emme II - Tigers Langnau III",
+     "opp": "Tigers Langnau III",
+     "home": true,
+     "place": "Preisegg, Hasle-Rüegsau",
+     "info": "Junioren D II",
+     "url": "",
+     "result": "11:9"
+    },
+    {
+     "id": "1109959",
+     "start": "2026-10-18T14:20:00Z",
+     "title": "Unihockey Emme II - UHC W.W. Schüpfen-Busswil I",
+     "opp": "UHC W.W. Schüpfen-Busswil I",
+     "home": true,
+     "place": "Preisegg, Hasle-Rüegsau",
+     "info": "Junioren D II",
+     "url": "",
+     "result": "5:6"
+    },
+    {
+     "id": "1109964",
+     "start": "2026-11-14T11:40:00Z",
+     "title": "Hornets R.Moosseedorf Worblental II - Unihockey Emme II",
+     "opp": "Hornets R.Moosseedorf Worblental II",
+     "home": false,
+     "place": "Sportanlage Grossmatt, Kirchberg BE",
+     "info": "Junioren D II",
+     "url": "",
+     "result": "2:3"
+    },
+    {
+     "id": "1109967",
+     "start": "2026-11-14T14:25:00Z",
+     "title": "UHT Uetigen II - Unihockey Emme II",
+     "opp": "UHT Uetigen II",
+     "home": false,
+     "place": "Sportanlage Grossmatt, Kirchberg BE",
+     "info": "Junioren D II",
+     "url": "",
+     "result": "5:15"
+    },
+    {
+     "id": "1109974",
+     "start": "2026-12-06T12:35:00Z",
+     "title": "Racoons Herzogenbuchsee I - Unihockey Emme II",
+     "opp": "Racoons Herzogenbuchsee I",
+     "home": false,
+     "place": "Sporthalle Mittelholz, Herzogenbuchsee",
+     "info": "Junioren D II",
+     "url": "",
+     "result": "6:5"
+    },
+    {
+     "id": "1109976",
+     "start": "2026-12-06T14:25:00Z",
+     "title": "Unihockey Emme II - UHC Burgdorf II",
+     "opp": "UHC Burgdorf II",
+     "home": true,
+     "place": "Sporthalle Mittelholz, Herzogenbuchsee",
+     "info": "Junioren D II",
+     "url": "",
+     "result": "10:2"
+    },
+    {
+     "id": "1109983",
+     "start": "2027-01-09T12:45:00Z",
+     "title": "Unihockey Emme II - UHC W.W. Schüpfen-Busswil I",
+     "opp": "UHC W.W. Schüpfen-Busswil I",
+     "home": true,
+     "place": "Sporthalle, Schüpfen",
+     "info": "Junioren D II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1109985",
+     "start": "2027-01-09T14:35:00Z",
+     "title": "Racoons Herzogenbuchsee I - Unihockey Emme II",
+     "opp": "Racoons Herzogenbuchsee I",
+     "home": false,
+     "place": "Sporthalle, Schüpfen",
+     "info": "Junioren D II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1109987",
+     "start": "2027-01-23T08:00:00Z",
+     "title": "Unihockey Emme II - Hornets R.Moosseedorf Worblental II",
+     "opp": "Hornets R.Moosseedorf Worblental II",
+     "home": true,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Junioren D II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1109990",
+     "start": "2027-01-23T10:45:00Z",
+     "title": "Tigers Langnau III - Unihockey Emme II",
+     "opp": "Tigers Langnau III",
+     "home": false,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Junioren D II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1110001",
+     "start": "2027-03-14T12:45:00Z",
+     "title": "UHC W.W. Schüpfen-Busswil I - Unihockey Emme II",
+     "opp": "UHC W.W. Schüpfen-Busswil I",
+     "home": false,
+     "place": "Sporthalle Schützenmatt, Burgdorf",
+     "info": "Junioren D II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1110003",
+     "start": "2027-03-14T14:35:00Z",
+     "title": "Unihockey Emme II - Racoons Herzogenbuchsee I",
+     "opp": "Racoons Herzogenbuchsee I",
+     "home": true,
+     "place": "Sporthalle Schützenmatt, Burgdorf",
+     "info": "Junioren D II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1110006",
+     "start": "2027-04-04T07:55:00Z",
+     "title": "Hornets R.Moosseedorf Worblental II - Unihockey Emme II",
+     "opp": "Hornets R.Moosseedorf Worblental II",
+     "home": false,
+     "place": "Eisengasse, Bolligen",
+     "info": "Junioren D II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1110008",
+     "start": "2027-04-04T09:45:00Z",
+     "title": "Unihockey Emme II - Tigers Langnau III",
+     "opp": "Tigers Langnau III",
+     "home": true,
+     "place": "Eisengasse, Bolligen",
+     "info": "Junioren D II",
+     "url": "",
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "432561",
+   "name": "Junioren E I",
+   "games": [
+    {
+     "id": "1112845",
+     "start": "2026-11-28T09:00:00Z",
+     "title": "UHT Uetigen I - Unihockey Emme I",
+     "opp": "UHT Uetigen I",
+     "home": false,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Junioren E I",
+     "url": "",
+     "result": "8:4"
+    },
+    {
+     "id": "1112848",
+     "start": "2026-11-28T10:30:00Z",
+     "title": "Unihockey Emme I - Tigers Langnau I",
+     "opp": "Tigers Langnau I",
+     "home": true,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Junioren E I",
+     "url": "",
+     "result": "1:10"
+    },
+    {
+     "id": "1112855",
+     "start": "2026-12-20T08:00:00Z",
+     "title": "UHC Grünenmatt I - Unihockey Emme I",
+     "opp": "UHC Grünenmatt I",
+     "home": false,
+     "place": "Neue Schützenmatt, Burgdorf",
+     "info": "Junioren E I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1112858",
+     "start": "2026-12-20T09:30:00Z",
+     "title": "UHT Uetigen I - Unihockey Emme I",
+     "opp": "UHT Uetigen I",
+     "home": false,
+     "place": "Neue Schützenmatt, Burgdorf",
+     "info": "Junioren E I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1112859",
+     "start": "2026-12-20T10:00:00Z",
+     "title": "Unihockey Emme I - SV Wiler-Ersigen III",
+     "opp": "SV Wiler-Ersigen III",
+     "home": true,
+     "place": "Neue Schützenmatt, Burgdorf",
+     "info": "Junioren E I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1112873",
+     "start": "2027-01-17T11:00:00Z",
+     "title": "UHT Arni II - Unihockey Emme I",
+     "opp": "UHT Arni II",
+     "home": false,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Junioren E I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1112876",
+     "start": "2027-01-17T12:30:00Z",
+     "title": "Tigers Langnau I - Unihockey Emme I",
+     "opp": "Tigers Langnau I",
+     "home": false,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Junioren E I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1112877",
+     "start": "2027-01-17T13:00:00Z",
+     "title": "Unihockey Emme I - SV Wiler-Ersigen III",
+     "opp": "SV Wiler-Ersigen III",
+     "home": true,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Junioren E I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1112880",
+     "start": "2027-02-27T08:30:00Z",
+     "title": "Unihockey Emme I - Tigers Langnau I",
+     "opp": "Tigers Langnau I",
+     "home": true,
+     "place": "Preisegg, Hasle-Rüegsau",
+     "info": "Junioren E I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1112882",
+     "start": "2027-02-27T09:30:00Z",
+     "title": "Unihockey Emme I - UHT Arni II",
+     "opp": "UHT Arni II",
+     "home": true,
+     "place": "Preisegg, Hasle-Rüegsau",
+     "info": "Junioren E I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1112884",
+     "start": "2027-02-27T10:30:00Z",
+     "title": "UHT Uetigen I - Unihockey Emme I",
+     "opp": "UHT Uetigen I",
+     "home": false,
+     "place": "Preisegg, Hasle-Rüegsau",
+     "info": "Junioren E I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1112892",
+     "start": "2027-03-14T08:30:00Z",
+     "title": "UHC Burgdorf - Unihockey Emme I",
+     "opp": "UHC Burgdorf",
+     "home": false,
+     "place": "Sporthalle Oberfeld, Langnau im Emmental",
+     "info": "Junioren E I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1112893",
+     "start": "2027-03-14T09:00:00Z",
+     "title": "UHT Arni I - Unihockey Emme I",
+     "opp": "UHT Arni I",
+     "home": false,
+     "place": "Sporthalle Oberfeld, Langnau im Emmental",
+     "info": "Junioren E I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1112895",
+     "start": "2027-03-14T10:00:00Z",
+     "title": "SV Wiler-Ersigen III - Unihockey Emme I",
+     "opp": "SV Wiler-Ersigen III",
+     "home": false,
+     "place": "Sporthalle Oberfeld, Langnau im Emmental",
+     "info": "Junioren E I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1112910",
+     "start": "2027-04-11T10:30:00Z",
+     "title": "UHT Uetigen I - Unihockey Emme I",
+     "opp": "UHT Uetigen I",
+     "home": false,
+     "place": "Turnhalle Biglen, Biglen",
+     "info": "Junioren E I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1112911",
+     "start": "2027-04-11T11:00:00Z",
+     "title": "Unihockey Emme I - UHT Arni I",
+     "opp": "UHT Arni I",
+     "home": true,
+     "place": "Turnhalle Biglen, Biglen",
+     "info": "Junioren E I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1112913",
+     "start": "2027-04-11T12:00:00Z",
+     "title": "UHC Burgdorf - Unihockey Emme I",
+     "opp": "UHC Burgdorf",
+     "home": false,
+     "place": "Turnhalle Biglen, Biglen",
+     "info": "Junioren E I",
+     "url": "",
+     "result": ""
+    }
+   ]
+  },
+  {
+   "id": "432562",
+   "name": "Junioren E II",
+   "games": [
+    {
+     "id": "1113062",
+     "start": "2026-11-21T09:30:00Z",
+     "title": "Hornets R.Moosseedorf Worblental III - Unihockey Emme II",
+     "opp": "Hornets R.Moosseedorf Worblental III",
+     "home": false,
+     "place": "Forum Sumiswald AG, Sumiswald",
+     "info": "Junioren E II",
+     "url": "",
+     "result": "10:4"
+    },
+    {
+     "id": "1113063",
+     "start": "2026-11-21T10:00:00Z",
+     "title": "Unihockey Emme II - Bern Capitals Ost I",
+     "opp": "Bern Capitals Ost I",
+     "home": true,
+     "place": "Forum Sumiswald AG, Sumiswald",
+     "info": "Junioren E II",
+     "url": "",
+     "result": "22:1"
+    },
+    {
+     "id": "1113078",
+     "start": "2026-12-05T11:30:00Z",
+     "title": "Unihockey Emme II - Hornets R.Moosseedorf Worblental III",
+     "opp": "Hornets R.Moosseedorf Worblental III",
+     "home": true,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Junioren E II",
+     "url": "",
+     "result": "4:5"
+    },
+    {
+     "id": "1113080",
+     "start": "2026-12-05T12:30:00Z",
+     "title": "Unihockey Emme II - Bern Capitals Ost IV",
+     "opp": "Bern Capitals Ost IV",
+     "home": true,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Junioren E II",
+     "url": "",
+     "result": "8:9"
+    },
+    {
+     "id": "1113082",
+     "start": "2026-12-05T13:30:00Z",
+     "title": "Tigers Langnau II - Unihockey Emme II",
+     "opp": "Tigers Langnau II",
+     "home": false,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Junioren E II",
+     "url": "",
+     "result": "6:0"
+    },
+    {
+     "id": "1113084",
+     "start": "2027-01-09T08:30:00Z",
+     "title": "Unihockey Emme II - Bern Capitals Ost I",
+     "opp": "Bern Capitals Ost I",
+     "home": true,
+     "place": "Sporthalle Moos, Gümligen",
+     "info": "Junioren E II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1113086",
+     "start": "2027-01-09T09:30:00Z",
+     "title": "Unihockey Emme II - UHC Grünenmatt II",
+     "opp": "UHC Grünenmatt II",
+     "home": true,
+     "place": "Sporthalle Moos, Gümligen",
+     "info": "Junioren E II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1113088",
+     "start": "2027-01-09T10:30:00Z",
+     "title": "Tigers Langnau II - Unihockey Emme II",
+     "opp": "Tigers Langnau II",
+     "home": false,
+     "place": "Sporthalle Moos, Gümligen",
+     "info": "Junioren E II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1113101",
+     "start": "2027-01-30T11:00:00Z",
+     "title": "UHC Grünenmatt II - Unihockey Emme II",
+     "opp": "UHC Grünenmatt II",
+     "home": false,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Junioren E II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1113104",
+     "start": "2027-01-30T12:30:00Z",
+     "title": "Floorball Köniz Bern I - Unihockey Emme II",
+     "opp": "Floorball Köniz Bern I",
+     "home": false,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Junioren E II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1113105",
+     "start": "2027-01-30T13:00:00Z",
+     "title": "Unihockey Emme II - Tigers Langnau II",
+     "opp": "Tigers Langnau II",
+     "home": true,
+     "place": "Unihoc Arena, Biglen",
+     "info": "Junioren E II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1113107",
+     "start": "2027-02-28T08:00:00Z",
+     "title": "Unihockey Emme II - Floorball Köniz Bern I",
+     "opp": "Floorball Köniz Bern I",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren E II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1113109",
+     "start": "2027-02-28T09:00:00Z",
+     "title": "Unihockey Emme II - SV Wiler-Ersigen IV",
+     "opp": "SV Wiler-Ersigen IV",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren E II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1113112",
+     "start": "2027-02-28T10:30:00Z",
+     "title": "Unihockey Emme II - Tigers Langnau II",
+     "opp": "Tigers Langnau II",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren E II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1113125",
+     "start": "2027-03-21T11:00:00Z",
+     "title": "Unihockey Emme II - Tigers Langnau II",
+     "opp": "Tigers Langnau II",
+     "home": true,
+     "place": "RAIFFEISEN unihockeyARENA, Urtenen Schönbühl",
+     "info": "Junioren E II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1113127",
+     "start": "2027-03-21T12:00:00Z",
+     "title": "SV Wiler-Ersigen IV - Unihockey Emme II",
+     "opp": "SV Wiler-Ersigen IV",
+     "home": false,
+     "place": "RAIFFEISEN unihockeyARENA, Urtenen Schönbühl",
+     "info": "Junioren E II",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1113130",
+     "start": "2027-03-21T13:30:00Z",
+     "title": "Unihockey Emme II - Bern Capitals Ost I",
+     "opp": "Bern Capitals Ost I",
+     "home": true,
+     "place": "RAIFFEISEN unihockeyARENA, Urtenen Schönbühl",
+     "info": "Junioren E II",
+     "url": "",
+     "result": ""
+    }
+   ]
+  }
+ ],
+ "updated": "2026-12-17T09:21:34Z"
+}
