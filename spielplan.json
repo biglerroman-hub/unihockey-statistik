@@ -201,7 +201,7 @@
      "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
      "info": "Herren GF 2. Liga II",
      "url": "",
-     "result": ""
+     "result": "10:5"
     },
     {
      "id": "1098925",
@@ -275,116 +275,6 @@
    "id": "432507",
    "name": "Herren GF 4. Liga III",
    "games": [
-    {
-     "id": "1102469",
-     "start": "2026-09-27T13:25:00Z",
-     "title": "UHT Uetigen - Unihockey Emme III",
-     "opp": "UHT Uetigen",
-     "home": false,
-     "place": "Forum Sumiswald AG, Sumiswald",
-     "info": "Herren GF 4. Liga III",
-     "url": "",
-     "result": "1:3"
-    },
-    {
-     "id": "1102471",
-     "start": "2026-09-27T15:15:00Z",
-     "title": "Oberland 84 Interlaken II - Unihockey Emme III",
-     "opp": "Oberland 84 Interlaken II",
-     "home": false,
-     "place": "Forum Sumiswald AG, Sumiswald",
-     "info": "Herren GF 4. Liga III",
-     "url": "",
-     "result": "1:4"
-    },
-    {
-     "id": "1102478",
-     "start": "2026-10-18T12:30:00Z",
-     "title": "Unihockey Emme III - UHC Grünenmatt II",
-     "opp": "UHC Grünenmatt II",
-     "home": true,
-     "place": "Berufsschulzentrum (BZI), Interlaken",
-     "info": "Herren GF 4. Liga III",
-     "url": "",
-     "result": "3:4"
-    },
-    {
-     "id": "1102480",
-     "start": "2026-10-18T14:20:00Z",
-     "title": "Floorball Köniz Bern II - Unihockey Emme III",
-     "opp": "Floorball Köniz Bern II",
-     "home": false,
-     "place": "Berufsschulzentrum (BZI), Interlaken",
-     "info": "Herren GF 4. Liga III",
-     "url": "",
-     "result": "3:2"
-    },
-    {
-     "id": "1102483",
-     "start": "2026-11-08T08:55:00Z",
-     "title": "Unihockey Emme III - UHC Wolhusen I",
-     "opp": "UHC Wolhusen I",
-     "home": true,
-     "place": "Sporthalle Moosmättili, Schüpfheim",
-     "info": "Herren GF 4. Liga III",
-     "url": "",
-     "result": "5:1"
-    },
-    {
-     "id": "1102486",
-     "start": "2026-11-08T11:40:00Z",
-     "title": "Unihockey Emme III - Gladiators Münsingen",
-     "opp": "Gladiators Münsingen",
-     "home": true,
-     "place": "Sporthalle Moosmättili, Schüpfheim",
-     "info": "Herren GF 4. Liga III",
-     "url": "",
-     "result": "1:3"
-    },
-    {
-     "id": "1102496",
-     "start": "2026-11-29T11:40:00Z",
-     "title": "Unihockey Emme III - Unihockey Schüpfheim II",
-     "opp": "Unihockey Schüpfheim II",
-     "home": true,
-     "place": "Unihoc Arena, Biglen",
-     "info": "Herren GF 4. Liga III",
-     "url": "",
-     "result": "6:2"
-    },
-    {
-     "id": "1102499",
-     "start": "2026-11-29T14:25:00Z",
-     "title": "UHT Arni II - Unihockey Emme III",
-     "opp": "UHT Arni II",
-     "home": false,
-     "place": "Unihoc Arena, Biglen",
-     "info": "Herren GF 4. Liga III",
-     "url": "",
-     "result": "2:4"
-    },
-    {
-     "id": "1102502",
-     "start": "2026-12-20T08:00:00Z",
-     "title": "Unihockey Emme III - UHT Uetigen",
-     "opp": "UHT Uetigen",
-     "home": true,
-     "place": "Lerbermatt, Köniz",
-     "info": "Herren GF 4. Liga III",
-     "url": "",
-     "result": ""
-    },
-    {
-     "id": "1102504",
-     "start": "2026-12-20T09:50:00Z",
-     "title": "UH Zulgtal Eagles II - Unihockey Emme III",
-     "opp": "UH Zulgtal Eagles II",
-     "home": false,
-     "place": "Lerbermatt, Köniz",
-     "info": "Herren GF 4. Liga III",
-     "url": "",
-     "result": ""
-    },
     {
      "id": "1102512",
      "start": "2027-01-24T08:00:00Z",
@@ -785,7 +675,7 @@
      "place": "Sporthalle Giffers-Tentlingen, Giffers",
      "info": "Junioren U21 C",
      "url": "",
-     "result": ""
+     "result": "7:5"
     },
     {
      "id": "1098465",
@@ -1954,5 +1844,5 @@
    ]
   }
  ],
- "updated": "2026-12-17T09:21:34Z"
+ "updated": "2026-12-20T04:21:15Z"
 }
