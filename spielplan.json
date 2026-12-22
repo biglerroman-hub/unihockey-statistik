@@ -1167,6 +1167,94 @@
      "info": "Junioren U14 B",
      "url": "",
      "result": "7:1"
+    },
+    {
+     "id": "1100547",
+     "start": "2027-01-10T08:55:00Z",
+     "title": "Unihockey Emme - Tigers Langnau",
+     "opp": "Tigers Langnau",
+     "home": true,
+     "place": "Sporthalle Sportzentrum Zuchwil, Zuchwil",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1100549",
+     "start": "2027-01-10T10:45:00Z",
+     "title": "SV Wiler-Ersigen II - Unihockey Emme",
+     "opp": "SV Wiler-Ersigen II",
+     "home": false,
+     "place": "Sporthalle Sportzentrum Zuchwil, Zuchwil",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1100561",
+     "start": "2027-01-24T12:35:00Z",
+     "title": "Unihockey Emme - Unihockey Langenthal Aarwangen",
+     "opp": "Unihockey Langenthal Aarwangen",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1100564",
+     "start": "2027-01-24T15:20:00Z",
+     "title": "Unihockey Mittelland - Unihockey Emme",
+     "opp": "Unihockey Mittelland",
+     "home": false,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1100567",
+     "start": "2027-03-07T08:55:00Z",
+     "title": "Unihockey Emme - SV Wiler-Ersigen II",
+     "opp": "SV Wiler-Ersigen II",
+     "home": true,
+     "place": "Turnhalle Biglen, Biglen",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1100569",
+     "start": "2027-03-07T10:45:00Z",
+     "title": "Tigers Langnau - Unihockey Emme",
+     "opp": "Tigers Langnau",
+     "home": false,
+     "place": "Turnhalle Biglen, Biglen",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1100582",
+     "start": "2027-03-21T13:30:00Z",
+     "title": "Unihockey Langenthal Aarwangen - Unihockey Emme",
+     "opp": "Unihockey Langenthal Aarwangen",
+     "home": false,
+     "place": "Giroud Olma - Turnhallen BBZ, Olten",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1100584",
+     "start": "2027-03-21T15:20:00Z",
+     "title": "Unihockey Emme - Unihockey Mittelland",
+     "opp": "Unihockey Mittelland",
+     "home": true,
+     "place": "Giroud Olma - Turnhallen BBZ, Olten",
+     "info": "Junioren U14 B",
+     "url": "",
+     "result": ""
     }
    ]
   },
@@ -1272,6 +1360,94 @@
      "info": "Junioren D I",
      "url": "",
      "result": "21:0"
+    },
+    {
+     "id": "1109903",
+     "start": "2027-01-23T08:55:00Z",
+     "title": "Unihockey Emme I - Black Creek Schwarzenbach",
+     "opp": "Black Creek Schwarzenbach",
+     "home": true,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren D I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1109905",
+     "start": "2027-01-23T10:45:00Z",
+     "title": "SV Wiler-Ersigen II - Unihockey Emme I",
+     "opp": "SV Wiler-Ersigen II",
+     "home": false,
+     "place": "Ballsporthalle Oberemmental (BOE), Zollbrück",
+     "info": "Junioren D I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1109917",
+     "start": "2027-02-28T12:35:00Z",
+     "title": "Unihockey Emme I - Tigers Langnau II",
+     "opp": "Tigers Langnau II",
+     "home": true,
+     "place": "MZH (Schulhaus), Utzenstorf",
+     "info": "Junioren D I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1109920",
+     "start": "2027-02-28T15:20:00Z",
+     "title": "UHT Uetigen I - Unihockey Emme I",
+     "opp": "UHT Uetigen I",
+     "home": false,
+     "place": "MZH (Schulhaus), Utzenstorf",
+     "info": "Junioren D I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1109923",
+     "start": "2027-03-20T08:55:00Z",
+     "title": "Unihockey Emme I - SV Wiler-Ersigen II",
+     "opp": "SV Wiler-Ersigen II",
+     "home": true,
+     "place": "Campus Perspektiven (Naspo), Huttwil",
+     "info": "Junioren D I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1109925",
+     "start": "2027-03-20T10:45:00Z",
+     "title": "Black Creek Schwarzenbach - Unihockey Emme I",
+     "opp": "Black Creek Schwarzenbach",
+     "home": false,
+     "place": "Campus Perspektiven (Naspo), Huttwil",
+     "info": "Junioren D I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1109938",
+     "start": "2027-04-04T12:30:00Z",
+     "title": "Tigers Langnau II - Unihockey Emme I",
+     "opp": "Tigers Langnau II",
+     "home": false,
+     "place": "Sporthalle Schützenmatt, Burgdorf",
+     "info": "Junioren D I",
+     "url": "",
+     "result": ""
+    },
+    {
+     "id": "1109940",
+     "start": "2027-04-04T14:20:00Z",
+     "title": "Unihockey Emme I - UHT Uetigen I",
+     "opp": "UHT Uetigen I",
+     "home": true,
+     "place": "Sporthalle Schützenmatt, Burgdorf",
+     "info": "Junioren D I",
+     "url": "",
+     "result": ""
     }
    ]
   },
@@ -1844,5 +2020,5 @@
    ]
   }
  ],
- "updated": "2026-12-21T04:42:21Z"
+ "updated": "2026-12-22T04:30:48Z"
 }
